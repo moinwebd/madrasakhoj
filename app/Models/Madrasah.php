@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Madrasah extends Model
+{
+    /**
+     * Types (Moin, 9 Dec 2026 12:33): all six — alia, qawmi, nurani,
+     * hifz, kindergarten, ebtedayee.
+     */
+    public const TYPES = [
+        'alia' => 'আলিয়া',
+        'qawmi' => 'কওমি',
+        'nurani' => 'নূরানী',
+        'hifz' => 'হিফজ',
+        'kindergarten' => 'কিন্ডারগার্টেন',
+        'ebtedayee' => 'এবতেদায়ী',
+    ];
+
+    public const GENDERS = [
+        'boys' => 'ছেলে',
+        'girls' => 'মেয়ে',
+        'both' => 'ছেলে ও মেয়ে',
+    ];
+
+    /** Levels offered (highest level stored for MVP). */
+    public const LEVELS = [
+        'nurani' => 'নূরানী',
+        'ebtedayee' => 'এবতেদায়ী',
+        'hifz' => 'হিফজ',
+        'dakhil' => 'দাখিল',
+        'alim' => 'আলিম',
+        'fazil' => 'ফাজিল',
+        'kamil' => 'কামিল',
+        'dawra' => 'দাওরা (স্নাতকোত্তর সমমান)',
+    ];
+
+    protected $fillable = [
+        'name', 'name_bn', 'slug', 'type', 'gender', 'level',
+        'residential', 'admission_open', 'address',
+        'district_id', 'upazila_id', 'division_id', 'phone', 'email', 'website',
+        'founded_year', 'muhtamim', 'teachers_count', 'students_count',
+        'description', 'verified', 'eiin', 'source', 'last_verified_at',
+        'data_notes',
+    ];
+
+    protected $casts = [
+        'residential' => 'boolean',
+        'admission_open' => 'boolean',
+        'verified' => 'boolean',
+        'last_verified_at' => 'date',
+    ];
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function upazila(): BelongsTo
+    {
+        return $this->belongsTo(Upazila::class);
+    }
+
+    public function division(): BelongsTo
+    {
+        return $this->belongsTo(Division::class);
+    }
+
+    public function jobs(): HasMany
+    {
+        return $this->hasMany(Job::class);
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? $this->type;
+    }
+
+    public function genderLabel(): ?string
+    {
+        return $this->gender ? (self::GENDERS[$this->gender] ?? $this->gender) : null;
+    }
+
+    public function levelLabel(): ?string
+    {
+        return $this->level ? (self::LEVELS[$this->level] ?? $this->level) : null;
+    }
+}

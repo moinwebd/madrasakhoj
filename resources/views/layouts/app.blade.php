@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Full titles are passed as-is: SEO pages (e.g. "ময়মনসিংহের মাদ্রাসা |
+         MadrasaKhoj") must not get a site-name suffix appended. --}}
+    <title>@yield('title', 'মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়')</title>
+    <meta name="description" content="@yield('meta_description', 'বাংলাদেশের সব মাদ্রাসার যাচাই করা তথ্য এক জায়গায় — নাম, ঠিকানা, ফোন, ধরন, স্তর ও ভর্তির তথ্য খুঁজুন।')">
+    @hasSection('canonical')
+        <link rel="canonical" href="@yield('canonical')">
+    @endif
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @endif
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', 'মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়')))">
+    <meta property="og:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', 'বাংলাদেশের সব মাদ্রাসার যাচাই করা তথ্য এক জায়গায় — নাম, ঠিকানা, ফোন, ধরন, স্তর ও ভর্তির তথ্য খুঁজুন।')))">
+    @hasSection('og_url')
+        <meta property="og:url" content="@yield('og_url')">
+    @endif
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
+</head>
+<body class="min-h-screen bg-emerald-50/60 font-sans text-stone-800">
+    <header class="bg-emerald-900 text-white">
+        <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="text-xl font-bold tracking-tight">মাদ্রাসাখোঁজ</a>
+            <nav class="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
+                <a href="{{ route('madrasahs.index') }}" class="hover:underline">মাদ্রাসা খুঁজুন</a>
+                <a href="{{ route('jobs.index') }}" class="hover:underline">চাকরি</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-6">
+        @yield('content')
+    </main>
+
+    <footer class="border-t border-emerald-100 bg-white">
+        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-stone-500">
+            <p class="font-semibold text-emerald-900">মাদ্রাসাখোঁজ — madrasakhoj.com</p>
+            <p>বাংলাদেশের মাদ্রাসার যাচাই করা তথ্য এক জায়গায়। যাচাই হয়নি এমন তথ্য খালি রাখা হয়, বানানো হয় না।</p>
+        </div>
+    </footer>
+</body>
+</html>
