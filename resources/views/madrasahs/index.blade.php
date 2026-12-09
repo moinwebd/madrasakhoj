@@ -77,22 +77,36 @@
         <p class="mt-1 text-sm text-stone-500">ফিল্টার বদলে আবার চেষ্টা করুন, অথবা সব মাদ্রাসা দেখুন।</p>
     </div>
 @else
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        @foreach($madrasahs as $madrasah)
-            <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="block rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
-                <span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">{{ $madrasah->typeLabel() }}</span>
-                @if($madrasah->levelLabel())
-                    <span class="ml-1 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{{ $madrasah->levelLabel() }}</span>
-                @endif
-                <h2 class="mt-3 text-lg font-bold leading-snug text-emerald-950">{{ $madrasah->name_bn ?? $madrasah->name }}</h2>
-                <p class="text-sm text-stone-500">{{ $madrasah->name }}</p>
-                <p class="mt-2 text-sm text-stone-600">{{ $madrasah->district?->name_bn }}{{ $madrasah->division ? ', '.$madrasah->division->name_bn.' বিভাগ' : '' }}</p>
-                @if($madrasah->admission_open)
-                    <p class="mt-2 text-sm font-semibold text-emerald-700">ভর্তি খোলা আছে</p>
-                @endif
-            </a>
-        @endforeach
-    </div>
+    {{-- Comparison (Phase 3): tick 2 or 3 madrasahs, then compare side by side. --}}
+    <form action="{{ route('madrasahs.compare') }}" method="GET" class="mt-6">
+        <p class="text-sm text-stone-600">তুলনা করতে ২ বা ৩টি মাদ্রাসা বেছে নিন, তারপর “তুলনা করুন” চাপুন।</p>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($madrasahs as $madrasah)
+                <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
+                    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-emerald-800">
+                        <input type="checkbox" name="ids[]" value="{{ $madrasah->id }}"> তুলনা করুন
+                    </label>
+                    <div class="mt-3">
+                        <span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">{{ $madrasah->typeLabel() }}</span>
+                        @if($madrasah->levelLabel())
+                            <span class="ml-1 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{{ $madrasah->levelLabel() }}</span>
+                        @endif
+                    </div>
+                    <h2 class="mt-3 text-lg font-bold leading-snug text-emerald-950">
+                        <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="hover:underline">{{ $madrasah->name_bn ?? $madrasah->name }}</a>
+                    </h2>
+                    <p class="text-sm text-stone-500">{{ $madrasah->name }}</p>
+                    <p class="mt-2 text-sm text-stone-600">{{ $madrasah->district?->name_bn }}{{ $madrasah->division ? ', '.$madrasah->division->name_bn.' বিভাগ' : '' }}</p>
+                    @if($madrasah->admission_open)
+                        <p class="mt-2 text-sm font-semibold text-emerald-700">ভর্তি খোলা আছে</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">তুলনা করুন</button>
+        </div>
+    </form>
     <div class="mt-6">{{ $madrasahs->links() }}</div>
 @endif
 @endsection

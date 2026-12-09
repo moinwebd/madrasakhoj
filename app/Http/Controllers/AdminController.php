@@ -6,6 +6,7 @@ use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\Madrasah;
 use App\Models\Notice;
+use App\Models\Review;
 use App\Models\Submission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,6 +31,8 @@ class AdminController extends Controller
                 ->orderByDesc('created_at')->get(),
             'pendingApplications' => JobApplication::with('job.madrasah')
                 ->where('status', 'pending')->orderByDesc('created_at')->get(),
+            'pendingReviews' => Review::pending()->with('madrasah')
+                ->orderByDesc('created_at')->get(),
             'notices' => Notice::with('madrasah')->orderByDesc('created_at')->get(),
         ]);
     }
@@ -110,6 +113,32 @@ class AdminController extends Controller
         $application->update(['status' => 'reviewed']);
 
         return back()->with('success', 'আবেদনটি পর্যালোচিত হিসেবে চিহ্নিত করা হয়েছে।');
+    }
+
+    /**
+     * Reviews (Phase 3). Approving publishes the review on the profile;
+     * rejecting hides it forever. Pending reviews are never public.
+     */
+    public function approveReview(Review $review)
+    {
+        if ($review->status !== 'pending') {
+            return back()->with('error', 'এই রিভিউটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+        }
+
+        $review->update(['status' => 'approved']);
+
+        return back()->with('success', 'রিভিউটি প্রকাশিত হয়েছে।');
+    }
+
+    public function rejectReview(Review $review)
+    {
+        if ($review->status !== 'pending') {
+            return back()->with('error', 'এই রিভিউটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+        }
+
+        $review->update(['status' => 'rejected']);
+
+        return back()->with('success', 'রিভিউটি বাতিল করা হয়েছে।');
     }
 
     /**

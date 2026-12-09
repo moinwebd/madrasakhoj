@@ -5,11 +5,12 @@
 <h1 class="text-2xl font-bold text-emerald-950">অ্যাডমিন ড্যাশবোর্ড</h1>
 <p class="mt-1 text-sm text-stone-500">লগইন করেছেন: {{ auth()->user()->name }} ({{ auth()->user()->email }})</p>
 
-<div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+<div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $totalMadrasahs }}</p><p class="text-sm text-stone-500">মোট মাদ্রাসা</p></div>
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $verifiedMadrasahs }}</p><p class="text-sm text-stone-500">যাচাই করা</p></div>
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingSubmissions->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ জমা/দাবি</p></div>
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingApplications->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ আবেদন</p></div>
+    <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingReviews->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ রিভিউ</p></div>
 </div>
 
 <section class="mt-8">
@@ -43,6 +44,34 @@
                         </form>
                     </div>
                     <p class="mt-1 text-xs text-amber-800">অনুমোদন করলে নতুন মাদ্রাসা যাচাই ছাড়াই (verified=false) তৈরি হবে; দাবির ক্ষেত্রে প্রোফাইলে কোনো পরিবর্তন হবে না।</p>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</section>
+
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">অপেক্ষমাণ রিভিউ ({{ $pendingReviews->count() }}টি)</h2>
+    <p class="mt-1 text-sm text-stone-500">অনুমোদন করলেই রিভিউ প্রোফাইলে দেখা যাবে; বাতিল করলে আর কখনো দেখা যাবে না।</p>
+    @if($pendingReviews->isEmpty())
+        <p class="mt-2 text-sm text-stone-500">কোনো অপেক্ষমাণ রিভিউ নেই।</p>
+    @else
+        <ul class="mt-2 space-y-3">
+            @foreach($pendingReviews as $review)
+                <li class="rounded-lg bg-white px-4 py-3 shadow-sm ring-1 ring-stone-100">
+                    <p class="font-semibold text-emerald-900">{{ $review->name }} — {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</p>
+                    <p class="mt-1 text-sm text-stone-600">{{ $review->comment }}</p>
+                    <p class="mt-1 text-xs text-stone-400">{{ $review->madrasah->name_bn ?? $review->madrasah->name }} · {{ $review->created_at->format('d/m/Y H:i') }}</p>
+                    <div class="mt-2 flex gap-2">
+                        <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">প্রকাশ করুন</button>
+                        </form>
+                        <form action="{{ route('admin.reviews.reject', $review) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">বাতিল করুন</button>
+                        </form>
+                    </div>
                 </li>
             @endforeach
         </ul>

@@ -31,6 +31,15 @@
             'addressCountry' => 'BD',
         ], fn ($v) => $v !== null && $v !== '');
     }
+    // AggregateRating only when at least one APPROVED review exists —
+    // never a made-up rating.
+    if ($averageRating !== null) {
+        $schema['aggregateRating'] = [
+            '@type' => 'AggregateRating',
+            'ratingValue' => $averageRating,
+            'reviewCount' => $reviewsCount,
+        ];
+    }
 @endphp
 <script type="application/ld+json">
 {!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
@@ -122,6 +131,68 @@
             </ul>
         </section>
     @endif
+
+    {{-- Verified reviews (Phase 3): only admin-approved reviews are shown,
+         with the average rating. A pending review is never visible here. --}}
+    <section class="mt-8 border-t border-stone-100 pt-6">
+        <h2 class="text-lg font-bold text-emerald-950">রিভিউ</h2>
+
+        @if($averageRating !== null)
+            <p class="mt-2 text-lg">
+                <span class="font-bold text-amber-600">{{ str_repeat('★', (int) round($averageRating)) }}{{ str_repeat('☆', 5 - (int) round($averageRating)) }}</span>
+                <span class="font-bold">{{ \App\Support\Bengali::digits(number_format($averageRating, 1)) }}</span>
+                <span class="text-sm text-stone-500">({{ \App\Support\Bengali::digits($reviewsCount) }}টি রিভিউ)</span>
+            </p>
+        @else
+            <p class="mt-2 text-sm text-stone-500">এখনো কোনো রিভিউ নেই — প্রথম রিভিউটি আপনিই লিখুন।</p>
+        @endif
+
+        @if($madrasah->approvedReviews->isNotEmpty())
+            <ul class="mt-4 space-y-3">
+                @foreach($madrasah->approvedReviews as $review)
+                    <li class="rounded-lg bg-stone-50 p-4 ring-1 ring-stone-100">
+                        <p class="text-sm">
+                            <span class="font-bold text-emerald-900">{{ $review->name }}</span>
+                            <span class="ml-2 font-bold text-amber-600">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                            <span class="ml-2 text-stone-400">{{ $review->created_at->format('d/m/Y') }}</span>
+                        </p>
+                        <p class="mt-2">{{ $review->comment }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+
+        <form action="{{ route('reviews.store', $madrasah->slug) }}" method="POST" class="mt-6 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
+            @csrf
+            <h3 class="font-bold text-emerald-950">রিভিউ লিখুন</h3>
+            <p class="mt-1 text-xs text-stone-500">রিভিউটি যাচাইয়ের পর প্রোফাইলে দেখা যাবে।</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label for="review-name" class="text-sm font-bold">আপনার নাম *</label>
+                    <input id="review-name" type="text" name="name" value="{{ old('name') }}" required maxlength="255" class="mt-1 w-full rounded-lg border px-3 py-2">
+                    @error('name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="review-rating" class="text-sm font-bold">রেটিং *</label>
+                    <select id="review-rating" name="rating" required class="mt-1 w-full rounded-lg border px-3 py-2">
+                        <option value="">বেছে নিন</option>
+                        <option value="5" @selected(old('rating') == '5')>৫ — খুব ভালো</option>
+                        <option value="4" @selected(old('rating') == '4')>৪ — ভালো</option>
+                        <option value="3" @selected(old('rating') == '3')>৩ — মোটামুটি</option>
+                        <option value="2" @selected(old('rating') == '2')>২ — খারাপ</option>
+                        <option value="1" @selected(old('rating') == '1')>১ — খুব খারাপ</option>
+                    </select>
+                    @error('rating')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+            </div>
+            <div class="mt-3">
+                <label for="review-comment" class="text-sm font-bold">আপনার মতামত *</label>
+                <textarea id="review-comment" name="comment" required maxlength="2000" rows="3" class="mt-1 w-full rounded-lg border px-3 py-2">{{ old('comment') }}</textarea>
+                @error('comment')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <button type="submit" class="mt-3 rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">রিভিউ জমা দিন</button>
+        </form>
+    </section>
 
     <footer class="mt-8 border-t border-stone-100 pt-4 text-sm text-stone-500">
         @if($madrasah->source)

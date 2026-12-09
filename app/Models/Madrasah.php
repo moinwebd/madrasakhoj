@@ -86,6 +86,35 @@ class Madrasah extends Model
         return $this->hasMany(Submission::class)->where('kind', 'claim');
     }
 
+    /** All reviews for this madrasah (any status). */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /** Only admin-approved reviews — the only ones shown publicly. */
+    public function approvedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->where('status', 'approved');
+    }
+
+    /**
+     * Average rating (1-5) over APPROVED reviews only. Returns null when
+     * there is no approved review — the profile then shows no rating at
+     * all, never a made-up number.
+     */
+    public function averageRating(): ?float
+    {
+        $avg = $this->approvedReviews()->avg('rating');
+
+        return $avg === null ? null : round((float) $avg, 1);
+    }
+
+    public function approvedReviewsCount(): int
+    {
+        return $this->approvedReviews()->count();
+    }
+
     public function typeLabel(): string
     {
         return self::TYPES[$this->type] ?? $this->type;

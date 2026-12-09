@@ -84,10 +84,19 @@ class MadrasahController extends Controller
     /** Single madrasah profile page (+ EducationalOrganization JSON-LD in the view). */
     public function show(string $slug)
     {
-        $madrasah = Madrasah::with(['district', 'division', 'upazila', 'jobs' => fn ($q) => $q->approved()])
+        $madrasah = Madrasah::with([
+                'district', 'division', 'upazila',
+                'jobs' => fn ($q) => $q->approved(),
+                'approvedReviews' => fn ($q) => $q->orderByDesc('created_at'),
+            ])
             ->where('slug', $slug)->where('verified', true)->firstOrFail();
 
-        return view('madrasahs.show', compact('madrasah'));
+        // Average rating over approved reviews only; null when none exist
+        // (the view then shows no rating at all — never a made-up number).
+        $averageRating = $madrasah->averageRating();
+        $reviewsCount = $madrasah->approvedReviews->count();
+
+        return view('madrasahs.show', compact('madrasah', 'averageRating', 'reviewsCount'));
     }
 
     /** District page, e.g. /jela/mymensingh — "ময়মনসিংহের মাদ্রাসা" (SEO). */
