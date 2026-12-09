@@ -33,6 +33,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MadrasahController::class, 'home'])->name('home');
 
+// Offline fallback page for the PWA service worker (no DB needed).
+Route::view('/offline', 'offline')->name('offline');
+
 // Language switcher (বাংলা / English). Session + cookie based —
 // no locale URL prefix, so existing SEO URLs and canonicals stay
 // unchanged. Only bn/en are accepted (validated in the controller).

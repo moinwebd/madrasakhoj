@@ -656,4 +656,11 @@ return [
         'not_image' => 'The file is not a valid image.',
         'too_large' => 'The image is too large — at most 6000 pixels.',
     ],
+
+    'pwa' => [
+        'offline_title' => 'You are offline',
+        'offline_heading' => 'No internet connection',
+        'offline_text' => 'There is no internet connection right now. Please try again once you are back online.',
+        'offline_retry' => 'Try again',
+    ],
 ];
