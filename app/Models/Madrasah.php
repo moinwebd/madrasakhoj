@@ -75,6 +75,17 @@ class Madrasah extends Model
         return $this->hasMany(Job::class);
     }
 
+    public function notices(): HasMany
+    {
+        return $this->hasMany(Notice::class);
+    }
+
+    /** Claim requests ("এই প্রোফাইলটি আমার") for this madrasah. */
+    public function claims(): HasMany
+    {
+        return $this->hasMany(Submission::class)->where('kind', 'claim');
+    }
+
     public function typeLabel(): string
     {
         return self::TYPES[$this->type] ?? $this->type;

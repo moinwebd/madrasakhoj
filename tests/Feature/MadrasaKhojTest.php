@@ -81,8 +81,10 @@ class MadrasaKhojTest extends TestCase
         }
     }
 
-    public function test_admin_dashboard_loads(): void
+    public function test_admin_dashboard_requires_login(): void
     {
-        $this->get('/admin')->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
+        // Phase 2: /admin is behind auth+admin middleware — guests are
+        // sent to /login. Logged-in admin access is covered in Phase2Test.
+        $this->get('/admin')->assertRedirect('/login');
     }
 }

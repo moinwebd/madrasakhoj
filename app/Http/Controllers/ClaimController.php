@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Madrasah;
+use App\Models\Submission;
+use Illuminate\Http\Request;
+
+/**
+ * "এই প্রোফাইলটি আমার" — claim a madrasah profile (Phase 2).
+ *
+ * A claim only creates a pending review request. It NEVER changes the
+ * profile — not on submit, not even when the admin approves it. The admin
+ * contacts the claimant separately to verify ownership.
+ */
+class ClaimController extends Controller
+{
+    public function create(string $slug)
+    {
+        $madrasah = Madrasah::where('slug', $slug)->where('verified', true)->firstOrFail();
+
+        return view('claims.create', compact('madrasah'));
+    }
+
+    public function store(Request $request, string $slug)
+    {
+        $madrasah = Madrasah::where('slug', $slug)->where('verified', true)->firstOrFail();
+
+        $validated = $request->validate([
+            'claimant_name' => ['required', 'string', 'max:255'],
+            'claimant_phone' => ['nullable', 'string', 'max:50', 'required_without:claimant_email'],
+            'claimant_email' => ['nullable', 'email', 'max:255', 'required_without:claimant_phone'],
+            'relation' => ['required', 'string', 'max:255'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        Submission::create(array_merge($validated, [
+            'kind' => 'claim',
+            'status' => 'pending',
+            'madrasah_id' => $madrasah->id,
+        ]));
+
+        return redirect()->route('madrasahs.show', $madrasah->slug)->with(
+            'success',
+            'আপনার দাবি জমা হয়েছে। অ্যাডমিন যাচাই করে আপনার সঙ্গে যোগাযোগ করবেন।'
+        );
+    }
+}

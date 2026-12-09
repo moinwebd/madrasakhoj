@@ -31,7 +31,7 @@
     ], fn ($v) => $v !== null && $v !== '');
 @endphp
 <script type="application/ld+json">
-{!! json_encode($jobSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+{!! json_encode($jobSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
 @endpush
 @section('content')
@@ -65,6 +65,39 @@
         <p class="mt-6 leading-relaxed">{{ $job->description }}</p>
     @endif
 
-    <p class="mt-6 text-sm text-stone-500">আবেদন করতে উপরের যোগাযোগের মাধ্যমে মাদ্রাসার সঙ্গে সরাসরি যোগাযোগ করুন। অনলাইনে আবেদনের ব্যবস্থা পরে আসবে।</p>
+    <section class="mt-8 border-t border-stone-100 pt-6">
+        <h2 class="text-lg font-bold text-emerald-950">অনলাইনে আবেদন করুন</h2>
+        <p class="mt-1 text-sm text-stone-500">আবেদন শুধু ডাটাবেসে জমা হয় — কোনো ইমেইল পাঠানো হয় না। অ্যাডমিন আবেদনটি দেখে মাদ্রাসাকে জানাবেন।</p>
+
+        @if($errors->any())
+            <div class="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-900">
+                <ul class="list-disc pl-5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('jobs.apply', $job->id) }}" method="POST" class="mt-4 space-y-4">
+            @csrf
+            <div>
+                <label for="name" class="block text-sm font-bold text-stone-700">আপনার নাম *</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required maxlength="255"
+                       class="mt-1 w-full rounded-lg border border-stone-300 px-4 py-2">
+            </div>
+            <div>
+                <label for="phone" class="block text-sm font-bold text-stone-700">ফোন *</label>
+                <input id="phone" type="text" name="phone" value="{{ old('phone') }}" required maxlength="50"
+                       class="mt-1 w-full rounded-lg border border-stone-300 px-4 py-2">
+            </div>
+            <div>
+                <label for="message" class="block text-sm font-bold text-stone-700">বার্তা</label>
+                <textarea id="message" name="message" rows="3" maxlength="2000"
+                          class="mt-1 w-full rounded-lg border border-stone-300 px-4 py-2">{{ old('message') }}</textarea>
+            </div>
+            <button type="submit" class="rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">আবেদন জমা দিন</button>
+        </form>
+    </section>
 </article>
 @endsection

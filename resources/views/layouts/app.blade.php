@@ -29,11 +29,28 @@
             <nav class="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
                 <a href="{{ route('madrasahs.index') }}" class="hover:underline">মাদ্রাসা খুঁজুন</a>
                 <a href="{{ route('jobs.index') }}" class="hover:underline">চাকরি</a>
+                <a href="{{ route('notices.index') }}" class="hover:underline">নোটিশ</a>
+                <a href="{{ route('submissions.create') }}" class="hover:underline">মাদ্রাসা জমা দিন</a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}" class="hover:underline">অ্যাডমিন</a>
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="hover:underline">লগআউট</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="hover:underline">লগইন</a>
+                @endauth
             </nav>
         </div>
     </header>
 
     <main class="mx-auto max-w-6xl px-4 py-6">
+        @if(session('success'))
+            <p class="mb-4 rounded-lg bg-green-100 px-4 py-3 font-semibold text-green-900">{{ session('success') }}</p>
+        @endif
+        @if(session('error'))
+            <p class="mb-4 rounded-lg bg-red-100 px-4 py-3 font-semibold text-red-900">{{ session('error') }}</p>
+        @endif
         @yield('content')
     </main>
 

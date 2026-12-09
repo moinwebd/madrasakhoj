@@ -33,7 +33,7 @@
     }
 @endphp
 <script type="application/ld+json">
-{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
 @endpush
 
@@ -134,6 +134,9 @@
             <p class="mt-2 rounded-lg bg-amber-50 p-3 text-amber-900">যাচাই বাকি তথ্য: {{ $madrasah->data_notes }}</p>
         @endif
         <p class="mt-2">তথ্য ভুল মনে হলে মাদ্রাসা কর্তৃপক্ষ সংশোধনের অনুরোধ করতে পারেন।</p>
+        <p class="mt-2">
+            <a href="{{ route('claims.create', $madrasah->slug) }}" class="font-semibold text-emerald-800 underline">এই প্রোফাইলটি আমার — দাবি করুন</a>
+        </p>
     </footer>
 </article>
 @endsection

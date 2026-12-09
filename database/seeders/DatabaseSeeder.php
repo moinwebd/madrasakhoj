@@ -10,7 +10,8 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      *
      * Order matters: divisions/districts first (madrasahs reference them).
-     * No test user is created — admin login comes with the auth step.
+     * The admin user is created last (AdminUserSeeder). No fake notices,
+     * submissions or job applications are seeded — those come from real use.
      */
     public function run(): void
     {
@@ -20,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
             MadrasahSeeder::class,
             JobSeeder::class,
+            AdminUserSeeder::class,
         ]);
     }
 }

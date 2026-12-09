@@ -3,14 +3,51 @@
 @section('title', 'অ্যাডমিন — মাদ্রাসাখোঁজ')
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">অ্যাডমিন ড্যাশবোর্ড</h1>
-<p class="mt-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">সতর্কতা: এই পাতায় এখনো লগইন নেই — লাইভে তোলার আগে অবশ্যই অথেনটিকেশন (লগইন) যোগ করতে হবে।</p>
+<p class="mt-1 text-sm text-stone-500">লগইন করেছেন: {{ auth()->user()->name }} ({{ auth()->user()->email }})</p>
 
 <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $totalMadrasahs }}</p><p class="text-sm text-stone-500">মোট মাদ্রাসা</p></div>
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $verifiedMadrasahs }}</p><p class="text-sm text-stone-500">যাচাই করা</p></div>
-    <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingJobs->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ চাকরি</p></div>
-    <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $approvedJobs }}</p><p class="text-sm text-stone-500">প্রকাশিত চাকরি</p></div>
+    <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingSubmissions->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ জমা/দাবি</p></div>
+    <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingApplications->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ আবেদন</p></div>
 </div>
+
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">অপেক্ষমাণ জমা ও দাবি ({{ $pendingSubmissions->count() }}টি)</h2>
+    @if($pendingSubmissions->isEmpty())
+        <p class="mt-2 text-sm text-stone-500">কোনো অপেক্ষমাণ জমা নেই।</p>
+    @else
+        <ul class="mt-2 space-y-3">
+            @foreach($pendingSubmissions as $s)
+                <li class="rounded-lg bg-white px-4 py-3 shadow-sm ring-1 ring-stone-100">
+                    <p class="font-semibold text-emerald-900">{{ $s->kindLabel() }} — {{ $s->name_bn ?? $s->name ?? ($s->madrasah->name_bn ?? $s->madrasah->name ?? '') }}</p>
+                    <p class="mt-1 text-sm text-stone-600">
+                        @if($s->kind === 'claim')
+                            দাবিদার: {{ $s->claimant_name }} ({{ $s->relation }}) · {{ $s->claimant_phone ?? $s->claimant_email }} · {{ $s->message }}
+                        @else
+                            {{ $s->type ? \App\Models\Madrasah::TYPES[$s->type] : '' }}
+                            @if($s->district) · {{ $s->district->name_bn }} @endif
+                            @if($s->phone) · ফোন: {{ $s->phone }} @endif
+                            @if($s->description) · {{ $s->description }} @endif
+                        @endif
+                    </p>
+                    <p class="mt-1 text-xs text-stone-400">{{ $s->created_at->format('d/m/Y H:i') }}</p>
+                    <div class="mt-2 flex gap-2">
+                        <form action="{{ route('admin.submissions.approve', $s) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">অনুমোদন করুন</button>
+                        </form>
+                        <form action="{{ route('admin.submissions.reject', $s) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">বাতিল করুন</button>
+                        </form>
+                    </div>
+                    <p class="mt-1 text-xs text-amber-800">অনুমোদন করলে নতুন মাদ্রাসা যাচাই ছাড়াই (verified=false) তৈরি হবে; দাবির ক্ষেত্রে প্রোফাইলে কোনো পরিবর্তন হবে না।</p>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</section>
 
 <section class="mt-8">
     <h2 class="text-lg font-bold text-emerald-950">যাচাই হয়নি এমন মাদ্রাসা ({{ $unverifiedMadrasahs->count() }}টি)</h2>
@@ -19,7 +56,13 @@
     @else
         <ul class="mt-2 space-y-2">
             @foreach($unverifiedMadrasahs as $m)
-                <li class="rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">{{ $m->name_bn ?? $m->name }} — {{ $m->typeLabel() }}</li>
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">
+                    <span>{{ $m->name_bn ?? $m->name }} — {{ $m->typeLabel() }}</span>
+                    <form action="{{ route('admin.madrasahs.verify', $m) }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">যাচাই করুন</button>
+                    </form>
+                </li>
             @endforeach
         </ul>
     @endif
@@ -32,7 +75,55 @@
     @else
         <ul class="mt-2 space-y-2">
             @foreach($pendingJobs as $job)
-                <li class="rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">{{ $job->title }} — {{ $job->madrasah->name_bn ?? $job->madrasah->name }}</li>
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">
+                    <span>{{ $job->title }} — {{ $job->madrasah->name_bn ?? $job->madrasah->name }}</span>
+                    <span class="flex gap-2">
+                        <form action="{{ route('admin.jobs.approve', $job) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">প্রকাশ করুন</button>
+                        </form>
+                        <form action="{{ route('admin.jobs.reject', $job) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">বাতিল করুন</button>
+                        </form>
+                    </span>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</section>
+
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">চাকরির আবেদন (অপেক্ষমাণ)</h2>
+    @if($pendingApplications->isEmpty())
+        <p class="mt-2 text-sm text-stone-500">কোনো অপেক্ষমাণ আবেদন নেই।</p>
+    @else
+        <ul class="mt-2 space-y-2">
+            @foreach($pendingApplications as $app)
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">
+                    <span>{{ $app->name }} ({{ $app->phone }}) — {{ $app->job->title }} · {{ $app->job->madrasah->name_bn ?? $app->job->madrasah->name }}@if($app->message) — “{{ $app->message }}”@endif</span>
+                    <form action="{{ route('admin.applications.reviewed', $app) }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">পর্যালোচিত</button>
+                    </form>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</section>
+
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">নোটিশ বোর্ড</h2>
+    <p class="mt-2"><a href="{{ route('admin.notices.create') }}" class="font-semibold text-emerald-800 underline">+ নতুন নোটিশ লিখুন</a></p>
+    @if($notices->isEmpty())
+        <p class="mt-2 text-sm text-stone-500">কোনো নোটিশ নেই।</p>
+    @else
+        <ul class="mt-2 space-y-2">
+            @foreach($notices as $notice)
+                <li class="rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">
+                    <span class="font-semibold">{{ $notice->title }}</span>
+                    <span class="text-sm text-stone-500">— {{ $notice->status === 'published' ? 'প্রকাশিত' : 'খসড়া' }}{{ $notice->madrasah ? ' · ' . ($notice->madrasah->name_bn ?? $notice->madrasah->name) : '' }}</span>
+                </li>
             @endforeach
         </ul>
     @endif
