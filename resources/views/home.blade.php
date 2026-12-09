@@ -46,6 +46,15 @@
     @endif
 </section>
 
+{{-- Map: only madrasahs with verified coordinates get a pin. --}}
+@if(! empty($mapMarkers))
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.map.heading') }}</h2>
+    <p class="mt-1 text-sm text-stone-500">{{ __('ui.map.note', ['count' => \App\Support\Numbers::format(count($mapMarkers))]) }}</p>
+    <div class="mt-3">@include('partials.map', ['markers' => $mapMarkers, 'height' => 'h-96', 'id' => 'map-home'])</div>
+</section>
+@endif
+
 <section class="mt-8">
     <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.home.browse_division') }}</h2>
     <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">

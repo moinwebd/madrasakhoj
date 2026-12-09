@@ -1,4 +1,5 @@
 import './bootstrap';
+import './map';
 
 // PWA: register the service worker (only in browsers that support it).
 // The worker lives at /sw.js so its scope is the whole site. Registration

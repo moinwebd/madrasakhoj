@@ -37,6 +37,12 @@ class MadrasahController extends Controller
             'districts' => $districts,
             'topDistricts' => $topDistricts,
             'cities' => City::orderBy('name_bn')->get(),
+            // Map markers: verified madrasahs WITH verified coordinates
+            // only — the 3 without coordinates get no pin at all.
+            'mapMarkers' => Madrasah::where('verified', true)
+                ->whereNotNull('latitude')->whereNotNull('longitude')
+                ->orderBy('name_bn')->get()
+                ->map(fn (Madrasah $m) => $m->mapMarker())->values()->all(),
         ]);
     }
 
@@ -99,8 +105,17 @@ class MadrasahController extends Controller
             $query->where('admission_open', true);
         }
 
+        $madrasahs = $query->orderBy('name_bn')->paginate(24)->withQueryString();
+
+        // Map markers for THIS page of the (possibly filtered) listing —
+        // only madrasahs with verified coordinates get a pin.
+        $mapMarkers = $madrasahs->getCollection()
+            ->filter(fn (Madrasah $m) => $m->hasCoordinates())
+            ->map(fn (Madrasah $m) => $m->mapMarker())->values()->all();
+
         return view('madrasahs.index', [
-            'madrasahs' => $query->orderBy('name_bn')->paginate(24)->withQueryString(),
+            'madrasahs' => $madrasahs,
+            'mapMarkers' => $mapMarkers,
             'divisions' => Division::orderBy('name_bn')->get(),
             'districts' => District::orderBy('name_bn')->get(),
             'upazilas' => $upazilas,

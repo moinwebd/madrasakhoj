@@ -104,6 +104,12 @@
     </div>
 </form>
 
+{{-- Map of this page of results — only madrasahs with verified
+     coordinates get a pin. --}}
+@if(! empty($mapMarkers))
+    <div class="mt-6">@include('partials.map', ['markers' => $mapMarkers, 'height' => 'h-80', 'id' => 'map-listing'])</div>
+@endif
+
 @if($madrasahs->isEmpty())
     <div class="mt-6 rounded-xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
         <p class="text-lg font-semibold">{{ __('ui.listing.empty_title') }}</p>

@@ -62,6 +62,41 @@ class VerificationController extends Controller
         return view('admin.verification.show', ['madrasah' => $madrasah]);
     }
 
+    /**
+     * Set (or clear) the map coordinates — admin only. Reps may only
+     * propose coordinates through an update request. A pin needs BOTH
+     * values, so a half-filled pair is rejected; clearing both is
+     * allowed (unknown stays empty, never guessed).
+     */
+    public function updateCoordinates(Request $request, Madrasah $madrasah)
+    {
+        $validated = $request->validate([
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'coordinates_source' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (($validated['latitude'] === null) xor ($validated['longitude'] === null)) {
+            return back()->withInput()
+                ->withErrors(['latitude' => __('ui.admin.coordinates_both_required')]);
+        }
+
+        $madrasah->update([
+            'latitude' => $validated['latitude'] === null ? null : (float) $validated['latitude'],
+            'longitude' => $validated['longitude'] === null ? null : (float) $validated['longitude'],
+            'coordinates_source' => $validated['coordinates_source'] ?? $madrasah->coordinates_source,
+        ]);
+
+        $note = $madrasah->latitude !== null
+            ? 'স্থানাংক: '.$madrasah->latitude.', '.$madrasah->longitude
+                .($madrasah->coordinates_source ? ' ('.$madrasah->coordinates_source.')' : '')
+            : 'স্থানাংক সরানো হয়েছে';
+        AdminLog::verifyHistory($madrasah, 'updated', $note);
+        AdminLog::record('madrasah.coordinates', $madrasah, 'স্থানাংক হালনাগাদ: '.($madrasah->name_bn ?? $madrasah->name));
+
+        return back()->with('success', __('ui.flash.coordinates_saved'));
+    }
+
     // Note: verifying uses the existing admin.madrasahs.verify route
     // (AdminController::verifyMadrasah) — it also writes the history
     // row and the activity log. Only unverify lives here.

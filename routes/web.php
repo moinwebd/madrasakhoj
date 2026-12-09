@@ -154,6 +154,9 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
     Route::get('/jachai', [VerificationController::class, 'index'])->name('admin.verification.index');
     Route::get('/madrasahs/{madrasah}', [VerificationController::class, 'show'])->name('admin.madrasahs.show');
     Route::post('/madrasahs/{madrasah}/unverify', [VerificationController::class, 'unverify'])->name('admin.madrasahs.unverify');
+    // Map coordinates (admin only — reps propose them via update requests).
+    Route::post('/madrasahs/{madrasah}/coordinates', [VerificationController::class, 'updateCoordinates'])
+        ->middleware('throttle:10,1')->name('admin.madrasahs.coordinates');
     // Cover image: ONE compressed photo per madrasah (admin-only).
     Route::post('/madrasahs/{madrasah}/cover', [CoverImageController::class, 'store'])
         ->middleware('throttle:10,1')->name('admin.madrasahs.cover.store');

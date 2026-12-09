@@ -47,6 +47,7 @@ class Madrasah extends Model
         'founded_year', 'muhtamim', 'teachers_count', 'students_count',
         'description', 'departments', 'facilities', 'boards',
         'admission_info', 'views_count',
+        'latitude', 'longitude', 'coordinates_source',
         'cover_image_path', 'cover_image_width', 'cover_image_height',
         'verified', 'eiin', 'source', 'last_verified_at',
         'data_notes',
@@ -57,7 +58,44 @@ class Madrasah extends Model
         'admission_open' => 'boolean',
         'verified' => 'boolean',
         'last_verified_at' => 'date',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
+
+    /** True only when BOTH coordinates are set — a pin needs both. */
+    public function hasCoordinates(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
+    }
+
+    /**
+     * Google Maps directions link (no API key needed — the
+     * google.com/maps/dir/?api=1 form works without one).
+     * Null when there are no verified coordinates.
+     */
+    public function directionsUrl(): ?string
+    {
+        if (! $this->hasCoordinates()) {
+            return null;
+        }
+
+        return 'https://www.google.com/maps/dir/?api=1&destination='.$this->latitude.','.$this->longitude;
+    }
+
+    /** One map marker: position + display name + profile link. */
+    public function mapMarker(): ?array
+    {
+        if (! $this->hasCoordinates()) {
+            return null;
+        }
+
+        return [
+            'lat' => $this->latitude,
+            'lng' => $this->longitude,
+            'name' => $this->displayName(),
+            'url' => url('/madrasahs/'.$this->slug),
+        ];
+    }
 
     public function district(): BelongsTo
     {

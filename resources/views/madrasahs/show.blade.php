@@ -37,6 +37,14 @@
             'addressCountry' => 'BD',
         ], fn ($v) => $v !== null && $v !== '');
     }
+    // Geo coordinates only when verified coordinates exist.
+    if ($madrasah->hasCoordinates()) {
+        $schema['geo'] = [
+            '@type' => 'GeoCoordinates',
+            'latitude' => $madrasah->latitude,
+            'longitude' => $madrasah->longitude,
+        ];
+    }
     // AggregateRating only when at least one APPROVED review exists —
     // never a made-up rating.
     if ($averageRating !== null) {
@@ -170,7 +178,17 @@
         </section>
     @endif
 
-    @if($madrasah->address)
+    {{-- Map + directions: only when verified coordinates exist. Without
+         them there is no pin and no directions link — the name search
+         link below is kept as the fallback. --}}
+    @if($madrasah->hasCoordinates())
+        <section class="mt-6">
+            <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.map.heading') }}</h2>
+            <div class="mt-3">@include('partials.map', ['markers' => [$madrasah->mapMarker()], 'height' => 'h-72', 'id' => 'map-profile'])</div>
+            <a class="mt-3 inline-block rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white"
+               href="{{ $madrasah->directionsUrl() }}" target="_blank" rel="noopener">{{ __('ui.map.directions') }}</a>
+        </section>
+    @elseif($madrasah->address)
         <a class="mt-6 inline-block rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white"
            href="https://www.google.com/maps/search/?api=1&query={{ urlencode($madrasah->name . ' ' . $madrasah->address) }}" target="_blank" rel="noopener">{{ __('ui.profile.view_on_map') }}</a>
     @endif

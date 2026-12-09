@@ -172,6 +172,14 @@ return [
         'favorite_remove' => '★ Favorited — remove from list',
     ],
 
+    'map' => [
+        'heading' => 'Madrasahs on the Map',
+        'note' => ':count madrasahs with verified locations are shown on the map.',
+        'directions' => 'Directions on Google Maps',
+        'map_aria' => 'Map of madrasah locations',
+        'no_js' => 'Enable JavaScript to see the map — every madrasah is still listed below.',
+    ],
+
     'location' => [
         'division' => 'Division',
         'division_suffix' => 'Division',
@@ -341,6 +349,8 @@ return [
         'description' => 'Description',
         'admission_open' => 'Admission open',
         'residential' => 'Residential',
+        'latitude' => 'Latitude',
+        'longitude' => 'Longitude',
     ],
 
     'types' => [
@@ -384,6 +394,7 @@ return [
         'action_unverified' => 'Verification revoked',
         'action_created' => 'Created',
         'action_imported' => 'Imported from CSV',
+        'action_updated' => 'Information updated',
         'channel_phone' => 'Phone',
         'channel_email' => 'Email',
         'channel_website' => 'Website',
@@ -443,6 +454,7 @@ return [
         'already_verified' => 'This madrasah is already verified.',
         'verification_request_pending' => 'A verification request is already submitted — waiting for the admin\'s decision.',
         'verification_request_submitted' => 'The verification request has been submitted — the admin will decide after reviewing it in the verification center.',
+        'coordinates_saved' => 'Coordinates saved.',
     ],
 
     'admin' => [
@@ -575,6 +587,12 @@ return [
         'link_check' => 'Link check',
         'cover_title' => 'Cover Photo',
         'cover_intro' => 'One verified photo of the madrasah itself — max 2 MB, JPEG/PNG/WebP. The photo is automatically shrunk to within 200 KB (WebP, max 1200 pixels). With no photo, nothing shows on the profile.',
+        'coordinates_title' => 'Map Coordinates',
+        'coordinates_intro' => 'The madrasah appears as a pin on the map only with verified latitude and longitude. Without coordinates there is no pin — never guess a location.',
+        'coordinates_current' => 'Current coordinates',
+        'coordinates_source_label' => 'Coordinates source',
+        'coordinates_source_ph' => 'e.g. Wikipedia, Place listing',
+        'coordinates_both_required' => 'Latitude and longitude must both be given, or both left empty.',
         'no_cover' => 'No cover photo yet.',
         'remove_cover' => 'Remove cover photo',
         'upload_cover' => 'Upload cover photo',

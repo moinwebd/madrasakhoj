@@ -40,6 +40,15 @@ class UpdateRequestController extends Controller
 
         $validated = $request->validate(UpdateRequestFields::rules());
 
+        // A map pin needs BOTH coordinates — reject a half-filled
+        // pair (setting one while clearing the other would break it).
+        $latSet = $validated['latitude'] ?? null;
+        $lngSet = $validated['longitude'] ?? null;
+        if (($latSet === null) xor ($lngSet === null)) {
+            return back()->withInput()
+                ->withErrors(['latitude' => __('ui.admin.coordinates_both_required')]);
+        }
+
         $changes = UpdateRequestFields::diff($madrasah, $validated);
 
         if ($changes === []) {

@@ -38,6 +38,32 @@ class MadrasahSeeder extends Seeder
     {
         $verifiedAt = '2026-12-09';
 
+        // Verified coordinates — ONLY the 17 "sure" rows from
+        // ~/workspace/madrasah-directory/research-coordinates.md
+        // (9 Dec 2026). Copy the values exactly; the 3 madrasahs
+        // NOT listed here (Ar Rayhan, Jamia Islamia Yunusia,
+        // Bilchali Ebtedayee) keep NULL coordinates — no guessing,
+        // no district-centre pins, no Madaris BD data.
+        $coordinates = [
+            'jamia-qurania-arabia-lalbagh' => [23.717888, 90.389546, 'Place listing (lalbaghjamia.com)'],
+            'government-madrasah-e-alia-dhaka' => [23.7227, 90.3942, 'Wikipedia'],
+            'tamirul-millat-kamil-madrasah' => [23.70607, 90.428778, 'Place listing (tamirulmillat.com)'],
+            'darunnazat-siddikia-kamil-madrasah' => [23.707597, 90.49811, 'Place listing (dskm.ac.bd)'],
+            'jamia-rahmania-arabia' => [23.7575146, 90.3587233, 'Wikipedia'],
+            'hathazari-madrasah' => [22.504404, 91.807477, 'Place listing (darululoomhathazari.com)'],
+            'patiya-madrasah' => [22.29611, 91.983066, 'Place listing (jamiahislamiahpatiya.com)'],
+            'jamea-ahmadia-sunnia-kamil-madrasah' => [22.374923, 91.836793, 'Place listing (jaskm.edu.bd)'],
+            'jamia-tawakkulia-renga' => [24.788973, 91.908178, 'Instagram place listing'],
+            'sylhet-government-alia-madrasah' => [24.899796, 91.868172, 'Place listing (sylgovaliamadrasa.edu.bd)'],
+            'jhalakathi-ns-kamil-madrasah' => [22.658071, 90.195761, 'Wikipedia'],
+            'dhap-satgara-baitul-mukarram-kamil-madrasah' => [25.757887, 89.227814, 'Place listing (dsmkmr.edu.bd)'],
+            'khulna-alia-kamil-madrasah' => [22.806996, 89.571185, 'Place listing (kakm.edu.bd)'],
+            'madinatul-ulum-kamil-madrasah' => [24.370411, 88.623871, 'Place listing (BMEB subdomain)'],
+            'jamia-islamia-momenshahi' => [24.74671, 90.409878, 'Instagram place listing'],
+            'jamia-mohammadia-tahfijul-quran' => [24.694307, 90.36762, 'Facebook place listing'],
+            'markazun-nur-madrasah' => [24.461079, 90.212262, 'Place listing'],
+        ];
+
         $rows = [
             [
                 'name' => 'Jamia Qurania Arabia Lalbagh',
@@ -382,6 +408,11 @@ class MadrasahSeeder extends Seeder
                     'source' => $row['source'],
                     'last_verified_at' => $verifiedAt,
                     'data_notes' => $row['data_notes'],
+                    // Coordinates only for the 17 verified rows above;
+                    // the other 3 stay NULL.
+                    'latitude' => $coordinates[$row['slug']][0] ?? null,
+                    'longitude' => $coordinates[$row['slug']][1] ?? null,
+                    'coordinates_source' => $coordinates[$row['slug']][2] ?? null,
                 ]
             );
         }

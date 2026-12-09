@@ -47,6 +47,39 @@
     </div>
 </section>
 
+{{-- Map coordinates (admin only). A pin needs BOTH values; with
+     none there is no pin anywhere — never guess a location. --}}
+<section class="mt-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+    <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.admin.coordinates_title') }}</h2>
+    <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.coordinates_intro') }}</p>
+    <p class="mt-2 text-sm"><span class="font-bold">{{ __('ui.admin.coordinates_current') }}:</span>
+        {{ $madrasah->hasCoordinates() ? $madrasah->latitude.', '.$madrasah->longitude : '—' }}
+        @if($madrasah->coordinates_source) · {{ $madrasah->coordinates_source }} @endif
+    </p>
+    <form action="{{ route('admin.madrasahs.coordinates', $madrasah) }}" method="POST" class="mt-3 grid gap-2 sm:grid-cols-3">
+        @csrf
+        <div>
+            <label for="coord-lat" class="text-sm font-bold">{{ __('ui.fields.latitude') }} *</label>
+            <input id="coord-lat" type="number" name="latitude" value="{{ old('latitude', $madrasah->latitude) }}" step="0.0000001" min="-90" max="90" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('latitude')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="coord-lng" class="text-sm font-bold">{{ __('ui.fields.longitude') }} *</label>
+            <input id="coord-lng" type="number" name="longitude" value="{{ old('longitude', $madrasah->longitude) }}" step="0.0000001" min="-180" max="180" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('longitude')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="coord-src" class="text-sm font-bold">{{ __('ui.admin.coordinates_source_label') }}</label>
+            <input id="coord-src" type="text" name="coordinates_source" value="{{ old('coordinates_source', $madrasah->coordinates_source) }}" maxlength="255" placeholder="{{ __('ui.admin.coordinates_source_ph') }}" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('coordinates_source')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div class="sm:col-span-3">
+            <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white">{{ __('ui.common.save') }}</button>
+            <p class="mt-1 text-xs text-stone-500">{{ __('ui.admin.coordinates_intro') }}</p>
+        </div>
+    </form>
+</section>
+
 {{-- Cover image: ONE compressed photo per madrasah (not a gallery).
      Admin-only. Only the madrasah's own verified photo — never a
      stock photo or another madrasah's photo. Uploaded files are

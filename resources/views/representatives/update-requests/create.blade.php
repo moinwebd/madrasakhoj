@@ -107,6 +107,19 @@
         <textarea id="f-boards" name="boards" rows="2" maxlength="5000" class="mt-1 w-full rounded-lg border px-3 py-2">{{ old('boards', $madrasah->boards) }}</textarea>
         @error('boards')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
     </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="f-latitude" class="text-sm font-bold">{{ $labels['latitude'] }}</label>
+            <input id="f-latitude" type="number" name="latitude" value="{{ old('latitude', $madrasah->latitude) }}" step="0.0000001" min="-90" max="90" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('latitude')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="f-longitude" class="text-sm font-bold">{{ $labels['longitude'] }}</label>
+            <input id="f-longitude" type="number" name="longitude" value="{{ old('longitude', $madrasah->longitude) }}" step="0.0000001" min="-180" max="180" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('longitude')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+    </div>
+    <p class="text-xs text-stone-500">{{ __('ui.admin.coordinates_intro') }}</p>
 
     <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ __('ui.rep.submit_request') }}</button>
 </form>

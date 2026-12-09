@@ -16,7 +16,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   site itself needs. No inline scripts are used anywhere in the Blade
  *   views except the JSON-LD blocks, which are JSON (not executable JS)
  *   — so script-src 'self' is safe here. Images may come from the site's
- *   own domain; upgrade img-src only if external images are ever added.
+ *   own domain, plus OpenStreetMap tiles (tile.openstreetmap.org) for
+ *   the Leaflet map — the map library itself is bundled locally, so
+ *   script-src stays 'self'.
  * - Permissions-Policy: camera/microphone/geolocation off (unused).
  */
 class SecurityHeaders
@@ -32,7 +34,7 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         );
 
         return $response;

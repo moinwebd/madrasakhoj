@@ -19,6 +19,9 @@ class UpdateRequestFields
         'founded_year', 'muhtamim', 'teachers_count', 'students_count',
         'description', 'departments', 'facilities', 'boards',
         'admission_open', 'admission_info', 'gender', 'level', 'residential',
+        // Map coordinates: a rep may propose them, but they only apply
+        // after admin approval — same as every other field here.
+        'latitude', 'longitude',
     ];
 
     /** Bengali labels, also used in the admin approval view. */
@@ -40,6 +43,8 @@ class UpdateRequestFields
         'gender' => 'লিঙ্গ (ছেলে/মেয়ে)',
         'level' => 'স্তর',
         'residential' => 'আবাসিক',
+        'latitude' => 'অক্ষাংশ',
+        'longitude' => 'দ্রাঘিমাংশ',
     ];
 
     /** Label for a field in the current locale. */
@@ -70,6 +75,10 @@ class UpdateRequestFields
             'gender' => ['nullable', 'in:'.implode(',', array_keys(Madrasah::GENDERS))],
             'level' => ['nullable', 'in:'.implode(',', array_keys(Madrasah::LEVELS))],
             'residential' => ['boolean'],
+            // Coordinates: a pin needs both, so the controller also
+            // rejects a half-filled pair (see diff() note below).
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ];
     }
 
@@ -109,6 +118,10 @@ class UpdateRequestFields
 
         if (in_array($field, ['founded_year', 'teachers_count', 'students_count'], true)) {
             return $value === null || $value === '' ? null : (int) $value;
+        }
+
+        if (in_array($field, ['latitude', 'longitude'], true)) {
+            return $value === null || $value === '' ? null : (float) $value;
         }
 
         if ($value === null) {

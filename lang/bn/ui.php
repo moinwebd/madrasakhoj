@@ -172,6 +172,14 @@ return [
         'favorite_remove' => '★ পছন্দ করা হয়েছে — তালিকা থেকে সরান',
     ],
 
+    'map' => [
+        'heading' => 'ম্যাপে মাদ্রাসা',
+        'note' => 'যাচাই করা অবস্থান আছে এমন :countটি মাদ্রাসা ম্যাপে দেখানো হয়েছে।',
+        'directions' => 'Google Maps-এ দিকনির্দেশ',
+        'map_aria' => 'মাদ্রাসার অবস্থানের ম্যাপ',
+        'no_js' => 'ম্যাপ দেখতে জাভাস্ক্রিপ্ট চালু করুন — নিচের তালিকায় সব মাদ্রাসা এমনিতেই দেখা যাবে।',
+    ],
+
     'location' => [
         'division' => 'বিভাগ',
         'division_suffix' => 'বিভাগ',
@@ -340,6 +348,8 @@ return [
         'description' => 'বিবরণ',
         'admission_open' => 'ভর্তি চলছে',
         'residential' => 'আবাসিক',
+        'latitude' => 'অক্ষাংশ',
+        'longitude' => 'দ্রাঘিমাংশ',
     ],
 
     'types' => [
@@ -383,6 +393,7 @@ return [
         'action_unverified' => 'যাচাই বাতিল করা হয়েছে',
         'action_created' => 'তৈরি করা হয়েছে',
         'action_imported' => 'CSV থেকে আমদানি করা হয়েছে',
+        'action_updated' => 'তথ্য হালনাগাদ করা হয়েছে',
         'channel_phone' => 'ফোন',
         'channel_email' => 'ইমেইল',
         'channel_website' => 'ওয়েবসাইট',
@@ -442,6 +453,7 @@ return [
         'already_verified' => 'এই মাদ্রাসাটি ইতিমধ্যে যাচাই করা হয়েছে।',
         'verification_request_pending' => 'যাচাইয়ের অনুরোধ ইতিমধ্যে জমা আছে — অ্যাডমিনের সিদ্ধান্তের অপেক্ষায় আছে।',
         'verification_request_submitted' => 'যাচাইয়ের অনুরোধ জমা হয়েছে — অ্যাডমিন যাচাই কেন্দ্রে দেখে সিদ্ধান্ত নেবেন।',
+        'coordinates_saved' => 'স্থানাংক সংরক্ষণ করা হয়েছে।',
     ],
 
     'admin' => [
@@ -574,6 +586,12 @@ return [
         'link_check' => 'লিংক চেক',
         'cover_title' => 'কভার ছবি',
         'cover_intro' => 'মাদ্রাসার নিজের একটি যাচাই করা ছবি — সর্বোচ্চ ২ MB, JPEG/PNG/WebP। ছবি নিজে থেকেই ছোট হয়ে ২০০ KB-র মধ্যে আসবে (WebP, সর্বোচ্চ ১২০০ পিক্সেল)। ছবি না থাকলে প্রোফাইলে কিছু দেখাবে না।',
+        'coordinates_title' => 'ম্যাপের স্থানাংক',
+        'coordinates_intro' => 'যাচাই করা অক্ষাংশ-দ্রাঘিমাংশ থাকলেই মাদ্রাসাটি ম্যাপে পিন হিসেবে দেখাবে। স্থানাংক না থাকলে কোনো পিন বসবে না — অনুমান করে বসানো যাবে না।',
+        'coordinates_current' => 'বর্তমান স্থানাংক',
+        'coordinates_source_label' => 'স্থানাংকের উৎস',
+        'coordinates_source_ph' => 'যেমন: Wikipedia, Place listing',
+        'coordinates_both_required' => 'অক্ষাংশ ও দ্রাঘিমাংশ — দুটোই দিতে হবে, অথবা দুটোই খালি রাখতে হবে।',
         'no_cover' => 'এখনো কোনো কভার ছবি নেই।',
         'remove_cover' => 'কভার ছবি সরান',
         'upload_cover' => 'কভার ছবি আপলোড করুন',
