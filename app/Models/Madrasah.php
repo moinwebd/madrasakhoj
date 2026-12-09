@@ -44,7 +44,8 @@ class Madrasah extends Model
         'residential', 'admission_open', 'address',
         'district_id', 'upazila_id', 'division_id', 'phone', 'email', 'website',
         'founded_year', 'muhtamim', 'teachers_count', 'students_count',
-        'description', 'verified', 'eiin', 'source', 'last_verified_at',
+        'description', 'departments', 'facilities', 'boards',
+        'verified', 'eiin', 'source', 'last_verified_at',
         'data_notes',
     ];
 

@@ -6,6 +6,8 @@ use App\Models\City;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\Madrasah;
+use App\Models\Upazila;
+use App\Support\Favorites;
 use Illuminate\Http\Request;
 
 class MadrasahController extends Controller
@@ -44,14 +46,39 @@ class MadrasahController extends Controller
 
         if ($request->filled('q')) {
             $q = $request->string('q');
+            // Partial-name search, plus area search against the address
+            // (e.g. "Kahalgaon" finds the madrasah located there).
             $query->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
-                    ->orWhere('name_bn', 'like', "%{$q}%");
+                    ->orWhere('name_bn', 'like', "%{$q}%")
+                    ->orWhere('address', 'like', "%{$q}%");
             });
         }
         if ($request->filled('division')) {
             $query->whereHas('division', fn ($d) => $d->where('slug', $request->string('division')));
         }
+
+        // Upazila filter: the dropdown only ever lists upazilas of the
+        // selected district, and a submitted upazila is applied only
+        // when it really belongs to that district (a mismatched one
+        // is ignored instead of returning an empty list).
+        $selectedDistrict = null;
+        $upazilas = collect();
+        if ($request->filled('district')) {
+            $selectedDistrict = District::where('slug', $request->string('district'))->first();
+            if ($selectedDistrict) {
+                $upazilas = $selectedDistrict->upazilas()->orderBy('name_bn')->get();
+            }
+        }
+        $selectedUpazila = null;
+        if ($request->filled('upazila')) {
+            $upazila = Upazila::where('slug', $request->string('upazila'))->first();
+            if ($upazila && ($selectedDistrict === null || $upazila->district_id === $selectedDistrict->id)) {
+                $query->where('upazila_id', $upazila->id);
+                $selectedUpazila = $upazila;
+            }
+        }
+
         if ($request->filled('district')) {
             $query->whereHas('district', fn ($d) => $d->where('slug', $request->string('district')));
         }
@@ -75,9 +102,13 @@ class MadrasahController extends Controller
             'madrasahs' => $query->orderBy('name_bn')->paginate(24)->withQueryString(),
             'divisions' => Division::orderBy('name_bn')->get(),
             'districts' => District::orderBy('name_bn')->get(),
+            'upazilas' => $upazilas,
+            'selectedDistrict' => $selectedDistrict,
+            'selectedUpazila' => $selectedUpazila,
             'types' => Madrasah::TYPES,
             'genders' => Madrasah::GENDERS,
             'levels' => Madrasah::LEVELS,
+            'favoriteIds' => Favorites::ids($request),
         ]);
     }
 
@@ -95,8 +126,9 @@ class MadrasahController extends Controller
         // (the view then shows no rating at all — never a made-up number).
         $averageRating = $madrasah->averageRating();
         $reviewsCount = $madrasah->approvedReviews->count();
+        $isFavorite = Favorites::has(request(), $madrasah->id);
 
-        return view('madrasahs.show', compact('madrasah', 'averageRating', 'reviewsCount'));
+        return view('madrasahs.show', compact('madrasah', 'averageRating', 'reviewsCount', 'isFavorite'));
     }
 
     /** District page, e.g. /jela/mymensingh — "ময়মনসিংহের মাদ্রাসা" (SEO). */

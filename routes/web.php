@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\MadrasahController;
@@ -20,6 +21,12 @@ Route::get('/jela/{slug}', [MadrasahController::class, 'district'])->name('distr
 
 // Comparison — side-by-side table for 2 or 3 madrasahs (/tulona?ids[]=1&ids[]=2).
 Route::get('/tulona', [ComparisonController::class, 'show'])->name('madrasahs.compare');
+
+// Favorites — guest bookmarks, no accounts. IDs live in an encrypted
+// cookie on the visitor's own browser; no personal data is stored.
+Route::get('/pochondo', [FavoriteController::class, 'index'])->name('favorites.index');
+Route::post('/madrasahs/{slug}/pochondo', [FavoriteController::class, 'toggle'])
+    ->middleware('throttle:30,1')->name('favorites.toggle');
 
 // Upazila + city pages (SEO): all 503 upazilas, 12 city-corporation cities.
 Route::get('/upazila/{slug}', [UpazilaController::class, 'show'])->name('upazilas.show');

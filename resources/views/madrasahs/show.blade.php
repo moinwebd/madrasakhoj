@@ -69,6 +69,11 @@
     <h1 class="mt-4 text-2xl font-bold leading-snug text-emerald-950 sm:text-3xl">{{ $madrasah->name_bn ?? $madrasah->name }}</h1>
     <p class="text-stone-500">{{ $madrasah->name }}</p>
 
+    <form action="{{ route('favorites.toggle', $madrasah->slug) }}" method="POST" class="mt-4">
+        @csrf
+        <button type="submit" class="rounded-lg px-4 py-2 text-sm font-bold ring-1 {{ $isFavorite ? 'bg-amber-100 text-amber-800 ring-amber-300' : 'bg-white text-stone-700 ring-stone-200 hover:ring-amber-400' }}">{{ $isFavorite ? '★ পছন্দ করা হয়েছে — তালিকা থেকে সরান' : '☆ পছন্দের তালিকায় যোগ করুন' }}</button>
+    </form>
+
     @if($madrasah->description)
         <p class="mt-4 leading-relaxed">{{ $madrasah->description }}</p>
     @endif
@@ -113,6 +118,15 @@
         @endif
         @if($madrasah->eiin)
             <div><dt class="text-sm font-bold text-stone-500">EIIN</dt><dd class="mt-1">{{ $madrasah->eiin }}</dd></div>
+        @endif
+        @if($madrasah->departments)
+            <div><dt class="text-sm font-bold text-stone-500">বিভাগসমূহ</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->departments }}</dd></div>
+        @endif
+        @if($madrasah->facilities)
+            <div><dt class="text-sm font-bold text-stone-500">সুবিধা</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->facilities }}</dd></div>
+        @endif
+        @if($madrasah->boards)
+            <div><dt class="text-sm font-bold text-stone-500">শিক্ষা বোর্ড</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->boards }}</dd></div>
         @endif
     </dl>
 
@@ -201,6 +215,7 @@
         @if($madrasah->last_verified_at)
             <p>শেষ যাচাই: {{ $madrasah->last_verified_at->format('d/m/Y') }}</p>
         @endif
+        <p>শেষ আপডেট: {{ $madrasah->updated_at->format('d/m/Y') }}</p>
         @if($madrasah->data_notes)
             <p class="mt-2 rounded-lg bg-amber-50 p-3 text-amber-900">যাচাই বাকি তথ্য: {{ $madrasah->data_notes }}</p>
         @endif

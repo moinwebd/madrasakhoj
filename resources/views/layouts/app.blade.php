@@ -31,6 +31,7 @@
             <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight"><img src="{{ asset('images/logo.png') }}" alt="মাদ্রাসাখোঁজ লোগো" class="h-10 w-10">মাদ্রাসাখোঁজ</a>
             <nav class="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
                 <a href="{{ route('madrasahs.index') }}" class="hover:underline">মাদ্রাসা খুঁজুন</a>
+                <a href="{{ route('favorites.index') }}" class="hover:underline">পছন্দের তালিকা</a>
                 <a href="{{ route('jobs.index') }}" class="hover:underline">চাকরি</a>
                 <a href="{{ route('notices.index') }}" class="hover:underline">নোটিশ</a>
                 <a href="{{ route('submissions.create') }}" class="hover:underline">মাদ্রাসা জমা দিন</a>
