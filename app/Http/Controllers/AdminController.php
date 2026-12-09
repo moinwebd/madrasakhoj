@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\Division;
 use App\Models\Job;
 use App\Models\JobApplication;
+use App\Models\LinkCheck;
 use App\Models\Madrasah;
 use App\Models\Notice;
 use App\Models\Review;
 use App\Models\Submission;
+use App\Support\AdminLog;
+use App\Support\Duplicates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -34,6 +39,15 @@ class AdminController extends Controller
             'pendingReviews' => Review::pending()->with('madrasah')
                 ->orderByDesc('created_at')->get(),
             'notices' => Notice::with('madrasah')->orderByDesc('created_at')->get(),
+            // Phase 3 analytics — simple counts, no JS chart library.
+            'byType' => Madrasah::selectRaw('type, count(*) as total')
+                ->groupBy('type')->orderByDesc('total')->pluck('total', 'type'),
+            'byDivision' => Division::withCount('madrasahs')->orderByDesc('madrasahs_count')->get(),
+            'pendingNewCount' => Submission::pending()->where('kind', 'new_madrasah')->count(),
+            'pendingClaimsCount' => Submission::pending()->where('kind', 'claim')->count(),
+            'pendingJobsCount' => Job::where('status', 'pending')->count(),
+            'brokenLinksCount' => LinkCheck::whereIn('status', ['broken', 'unreachable'])->count(),
+            'recentActivity' => ActivityLog::with('user')->orderByDesc('created_at')->limit(10)->get(),
         ]);
     }
 
@@ -48,7 +62,23 @@ class AdminController extends Controller
 
         $madrasah = null;
         if ($submission->kind === 'new_madrasah') {
+            // Phase 3: never silently create a duplicate — if this
+            // submission matches an existing madrasah, keep it pending
+            // and show the candidates to the admin.
+            $candidates = Duplicates::findForRow([
+                'name' => $submission->name,
+                'name_bn' => $submission->name_bn,
+                'district_id' => $submission->district_id,
+                'phone' => $submission->phone,
+            ]);
+            if ($candidates !== []) {
+                $names = collect($candidates)
+                    ->map(fn ($c) => $c['madrasah']->name_bn ?? $c['madrasah']->name)
+                    ->implode(', ');
+                return back()->with('error', 'সম্ভাব্য ডুপ্লিকেট আছে — অনুমোদন করা হয়নি: '.$names.'। ডুপ্লিকেট পাতায় দেখে নিন।');
+            }
             $madrasah = $this->createMadrasahFromSubmission($submission);
+            AdminLog::verifyHistory($madrasah, 'created', 'জমা থেকে তৈরি');
         }
 
         $submission->update([
@@ -57,6 +87,7 @@ class AdminController extends Controller
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);
+        AdminLog::record('submission.approve', $submission, 'জমা অনুমোদন করা হয়েছে ('.$submission->kindLabel().')');
 
         $message = $submission->kind === 'new_madrasah'
             ? 'অনুমোদন করা হয়েছে — মাদ্রাসাটি তৈরি হয়েছে, তবে এখনো যাচাই করা হয়নি। আলাদাভাবে যাচাই করুন।'
@@ -79,6 +110,7 @@ class AdminController extends Controller
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);
+        AdminLog::record('submission.reject', $submission, 'জমা বাতিল করা হয়েছে ('.$submission->kindLabel().')');
 
         return back()->with('success', 'জমাটি বাতিল করা হয়েছে।');
     }
@@ -90,6 +122,8 @@ class AdminController extends Controller
             'verified' => true,
             'last_verified_at' => now(),
         ]);
+        AdminLog::verifyHistory($madrasah, 'verified');
+        AdminLog::record('madrasah.verify', $madrasah, 'যাচাই করা হয়েছে: '.($madrasah->name_bn ?? $madrasah->name));
 
         return back()->with('success', 'মাদ্রাসাটি যাচাই করা হয়েছে এবং এখন প্রকাশিত।');
     }
@@ -97,6 +131,7 @@ class AdminController extends Controller
     public function approveJob(Job $job)
     {
         $job->update(['status' => 'approved']);
+        AdminLog::record('job.approve', $job, 'চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে: '.$job->title);
 
         return back()->with('success', 'চাকরির বিজ্ঞপ্তিটি প্রকাশিত হয়েছে।');
     }
@@ -104,6 +139,7 @@ class AdminController extends Controller
     public function rejectJob(Job $job)
     {
         $job->update(['status' => 'rejected']);
+        AdminLog::record('job.reject', $job, 'চাকরির বিজ্ঞপ্তি বাতিল করা হয়েছে: '.$job->title);
 
         return back()->with('success', 'চাকরির বিজ্ঞপ্তিটি বাতিল করা হয়েছে।');
     }
@@ -111,6 +147,7 @@ class AdminController extends Controller
     public function markApplicationReviewed(JobApplication $application)
     {
         $application->update(['status' => 'reviewed']);
+        AdminLog::record('application.reviewed', $application, 'আবেদন পর্যালোচিত হিসেবে চিহ্নিত: '.$application->name);
 
         return back()->with('success', 'আবেদনটি পর্যালোচিত হিসেবে চিহ্নিত করা হয়েছে।');
     }
@@ -126,6 +163,7 @@ class AdminController extends Controller
         }
 
         $review->update(['status' => 'approved']);
+        AdminLog::record('review.approve', $review, 'রিভিউ প্রকাশিত হয়েছে: '.($review->madrasah->name_bn ?? $review->madrasah->name));
 
         return back()->with('success', 'রিভিউটি প্রকাশিত হয়েছে।');
     }
@@ -137,6 +175,7 @@ class AdminController extends Controller
         }
 
         $review->update(['status' => 'rejected']);
+        AdminLog::record('review.reject', $review, 'রিভিউ বাতিল করা হয়েছে: '.($review->madrasah->name_bn ?? $review->madrasah->name));
 
         return back()->with('success', 'রিভিউটি বাতিল করা হয়েছে।');
     }

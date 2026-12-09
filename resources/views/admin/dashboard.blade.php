@@ -13,6 +13,52 @@
     <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100"><p class="text-2xl font-bold">{{ $pendingReviews->count() }}</p><p class="text-sm text-stone-500">অপেক্ষমাণ রিভিউ</p></div>
 </div>
 
+<nav class="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+    <a href="{{ route('admin.verification.index') }}" class="rounded-lg bg-emerald-700 px-3 py-1 text-white">যাচাই কেন্দ্র</a>
+    <a href="{{ route('admin.duplicates.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">ডুপ্লিকেট</a>
+    <a href="{{ route('admin.import.create') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">CSV আমদানি / রপ্তানি</a>
+    <a href="{{ route('admin.activity.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">কার্যকলাপের লগ</a>
+    <a href="{{ route('admin.links.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">ভাঙা লিংক @if($brokenLinksCount > 0) ({{ $brokenLinksCount }}) @endif</a>
+    <a href="{{ route('admin.backups.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">ব্যাকআপ</a>
+</nav>
+
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">পরিসংখ্যান</h2>
+    <div class="mt-2 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+            <h3 class="font-bold text-emerald-950">ধরন অনুযায়ী মাদ্রাসা</h3>
+            <ul class="mt-2 space-y-1 text-sm text-stone-700">
+                @foreach($byType as $type => $count)
+                    <li class="flex justify-between"><span>{{ \App\Models\Madrasah::TYPES[$type] ?? $type }}</span><span class="font-bold">{{ $count }}টি</span></li>
+                @endforeach
+            </ul>
+        </div>
+        <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+            <h3 class="font-bold text-emerald-950">বিভাগ অনুযায়ী মাদ্রাসা</h3>
+            <ul class="mt-2 space-y-1 text-sm text-stone-700">
+                @foreach($byDivision as $division)
+                    <li class="flex justify-between"><span>{{ $division->name_bn }}</span><span class="font-bold">{{ $division->madrasahs_count }}টি</span></li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+    <p class="mt-2 text-sm text-stone-600">অপেক্ষমাণ: নতুন জমা {{ $pendingNewCount }}টি · দাবি {{ $pendingClaimsCount }}টি · চাকরির বিজ্ঞপ্তি {{ $pendingJobsCount }}টি · ভাঙা/খোলা-যায়-না লিংক {{ $brokenLinksCount }}টি।</p>
+</section>
+
+<section class="mt-8">
+    <h2 class="text-lg font-bold text-emerald-950">সাম্প্রতিক কার্যকলাপ</h2>
+    @if($recentActivity->isEmpty())
+        <p class="mt-2 text-sm text-stone-500">এখনো কোনো কার্যকলাপ লেখা হয়নি।</p>
+    @else
+        <ul class="mt-2 space-y-1 text-sm text-stone-600">
+            @foreach($recentActivity as $log)
+                <li class="rounded-lg bg-white px-3 py-2 ring-1 ring-stone-100">{{ $log->description ?? $log->action }} — <span class="text-xs text-stone-400">{{ $log->user?->name ?? 'সিস্টেম' }} · {{ $log->created_at->format('d/m/Y H:i') }}</span></li>
+            @endforeach
+        </ul>
+        <p class="mt-2"><a href="{{ route('admin.activity.index') }}" class="text-sm font-semibold text-emerald-800 underline">সব লগ দেখুন →</a></p>
+    @endif
+</section>
+
 <section class="mt-8">
     <h2 class="text-lg font-bold text-emerald-950">অপেক্ষমাণ জমা ও দাবি ({{ $pendingSubmissions->count() }}টি)</h2>
     @if($pendingSubmissions->isEmpty())

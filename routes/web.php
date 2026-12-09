@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\DuplicatesController;
+use App\Http\Controllers\Admin\ImportController;
+use App\Http\Controllers\Admin\LinkCheckController;
+use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ClaimController;
@@ -76,4 +82,29 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
     Route::post('/reviews/{review}/reject', [AdminController::class, 'rejectReview'])->name('admin.reviews.reject');
     Route::get('/notices/create', [NoticeController::class, 'create'])->name('admin.notices.create');
     Route::post('/notices', [NoticeController::class, 'store'])->name('admin.notices.store');
+
+    // Phase 3 — Advanced Admin Management.
+    // Verification center: unverified + recently verified + history.
+    Route::get('/jachai', [VerificationController::class, 'index'])->name('admin.verification.index');
+    Route::get('/madrasahs/{madrasah}', [VerificationController::class, 'show'])->name('admin.madrasahs.show');
+    Route::post('/madrasahs/{madrasah}/unverify', [VerificationController::class, 'unverify'])->name('admin.madrasahs.unverify');
+    // Duplicate report.
+    Route::get('/duplicates', [DuplicatesController::class, 'index'])->name('admin.duplicates.index');
+    // Admin activity log.
+    Route::get('/karjokolap', [ActivityLogController::class, 'index'])->name('admin.activity.index');
+    // Bulk CSV import / export.
+    Route::get('/amdani', [ImportController::class, 'create'])->name('admin.import.create');
+    Route::post('/amdani/preview', [ImportController::class, 'preview'])
+        ->middleware('throttle:10,1')->name('admin.import.preview');
+    Route::post('/amdani/confirm', [ImportController::class, 'confirm'])
+        ->middleware('throttle:10,1')->name('admin.import.confirm');
+    Route::get('/roptani', [ImportController::class, 'export'])->name('admin.export');
+    // Broken-link report (results come from the check-links command only).
+    Route::get('/link', [LinkCheckController::class, 'index'])->name('admin.links.index');
+    // Backup & restore.
+    Route::get('/backup', [BackupController::class, 'index'])->name('admin.backups.index');
+    Route::post('/backup', [BackupController::class, 'create'])->name('admin.backups.create');
+    Route::get('/backup/{name}/download', [BackupController::class, 'download'])->name('admin.backups.download');
+    Route::post('/backup/restore', [BackupController::class, 'restoreUpload'])
+        ->middleware('throttle:5,1')->name('admin.backups.restore');
 });

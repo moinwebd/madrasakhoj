@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Madrasah;
+use App\Support\AdminLog;
+use App\Support\CsvImport;
+use App\Support\Duplicates;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Bulk CSV import / export (Phase 3).
+ *
+ * Import flow (all admin-only, throttled):
+ *   upload → preview (validate every row + flag duplicates)
+ *   → confirm (imports only the rows the admin ticked).
+ * Imported madrasahs are always verified=false.
+ * Export: a streamed CSV of all madrasahs.
+ */
+class ImportController extends Controller
+{
+    public function create()
+    {
+        return view('admin.import.create');
+    }
+
+    /** Parse the uploaded CSV and show a row-by-row preview. */
+    public function preview(Request $request)
+    {
+        $request->validate([
+            'csv' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+        ]);
+
+        $token = Str::random(32);
+        // Local disk root is storage/app/private, so 'imports/...' lands in
+        // storage/app/private/imports/.
+        $request->file('csv')->storeAs('imports', $token.'.csv');
+        $fullPath = storage_path('app/private/imports/'.$token.'.csv');
+
+        try {
+            $parsed = CsvImport::parse($fullPath);
+        } catch (\RuntimeException $e) {
+            unlink($fullPath);
+            return back()->with('error', $e->getMessage());
+        }
+
+        $rows = [];
+        foreach ($parsed['rows'] as $i => $row) {
+            $validated = CsvImport::validateRow($row);
+            $duplicates = $validated['errors'] === []
+                ? Duplicates::findForRow($validated['data'])
+                : [];
+            $rows[] = [
+                'index' => $i,
+                'data' => $validated['data'],
+                'errors' => $validated['errors'],
+                'duplicates' => $duplicates,
+            ];
+        }
+
+        return view('admin.import.preview', [
+            'token' => $token,
+            'rows' => $rows,
+        ]);
+    }
+
+    /** Import the ticked rows from a previewed file. */
+    public function confirm(Request $request)
+    {
+        $request->validate([
+            'token' => ['required', 'string', 'size:32', 'regex:/^[A-Za-z0-9]+$/'],
+            'rows' => ['nullable', 'array'],
+            'rows.*' => ['integer', 'min:0'],
+        ]);
+
+        $fullPath = storage_path('app/private/imports/'.$request->input('token').'.csv');
+        if (! is_file($fullPath)) {
+            return back()->with('error', 'আমদানির ফাইলটি পাওয়া যায়নি — আবার আপলোড করুন।');
+        }
+
+        try {
+            $parsed = CsvImport::parse($fullPath);
+        } catch (\RuntimeException $e) {
+            unlink($fullPath);
+            return back()->with('error', $e->getMessage());
+        }
+
+        $selected = collect($request->input('rows', []))->map(fn ($v) => (int) $v)->all();
+        $imported = 0;
+        $skipped = 0;
+
+        foreach ($parsed['rows'] as $i => $row) {
+            if (! in_array($i, $selected, true)) {
+                continue;
+            }
+            $validated = CsvImport::validateRow($row);
+            if ($validated['errors'] !== []) {
+                $skipped++;
+                continue;
+            }
+            // Never silently create a duplicate: skip rows that now match
+            // an existing madrasah (e.g. imported twice in a row).
+            if (Duplicates::findForRow($validated['data']) !== []) {
+                $skipped++;
+                continue;
+            }
+
+            $madrasah = Madrasah::create(CsvImport::makeAttributes($validated['data']));
+            AdminLog::verifyHistory($madrasah, 'imported', 'CSV আমদানি');
+            $imported++;
+        }
+
+        unlink($fullPath);
+        AdminLog::record('madrasah.import', null, "CSV আমদানি: {$imported}টি মাদ্রাসা তৈরি হয়েছে, {$skipped}টি বাদ দেওয়া হয়েছে।");
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', "আমদানি সম্পূর্ণ হয়েছে: {$imported}টি মাদ্রাসা তৈরি হয়েছে (যাচাই হয়নি), {$skipped}টি সারি বাদ দেওয়া হয়েছে।");
+    }
+
+    /** Download all madrasahs as CSV. */
+    public function export(): StreamedResponse
+    {
+        AdminLog::record('madrasah.export', null, 'সব মাদ্রাসা CSV হিসেবে রপ্তানি করা হয়েছে।');
+
+        $columns = [
+            'name', 'name_bn', 'type', 'district', 'upazila', 'address',
+            'phone', 'email', 'website', 'founded_year', 'muhtamim',
+            'teachers_count', 'students_count', 'gender', 'level',
+            'residential', 'admission_open', 'eiin', 'description',
+            'departments', 'facilities', 'boards', 'verified', 'source',
+            'last_verified_at',
+        ];
+
+        return response()->streamDownload(function () use ($columns) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, $columns);
+            Madrasah::with(['district', 'upazila'])->orderBy('id')->chunk(200, function ($madrasahs) use ($out) {
+                foreach ($madrasahs as $m) {
+                    fputcsv($out, [
+                        $m->name, $m->name_bn, $m->type,
+                        $m->district?->slug, $m->upazila?->slug,
+                        $m->address, $m->phone, $m->email, $m->website,
+                        $m->founded_year, $m->muhtamim,
+                        $m->teachers_count, $m->students_count,
+                        $m->gender, $m->level,
+                        $m->residential === null ? '' : ($m->residential ? 'হ্যাঁ' : 'না'),
+                        $m->admission_open === null ? '' : ($m->admission_open ? 'হ্যাঁ' : 'না'),
+                        $m->eiin, $m->description,
+                        $m->departments, $m->facilities, $m->boards,
+                        $m->verified ? 'হ্যাঁ' : 'না', $m->source,
+                        $m->last_verified_at?->format('Y-m-d'),
+                    ]);
+                }
+            });
+            fclose($out);
+        }, 'madrasakhoj-madrasahs-'.now()->format('Y-m-d').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+}

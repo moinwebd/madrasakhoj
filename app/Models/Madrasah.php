@@ -99,6 +99,18 @@ class Madrasah extends Model
         return $this->hasMany(Review::class)->where('status', 'approved');
     }
 
+    /** Verification history (Phase 3, admin-only). */
+    public function verificationHistories(): HasMany
+    {
+        return $this->hasMany(VerificationHistory::class)->orderByDesc('created_at');
+    }
+
+    /** Latest broken-link check result (Phase 3, admin-only). */
+    public function linkCheck(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(LinkCheck::class);
+    }
+
     /**
      * Average rating (1-5) over APPROVED reviews only. Returns null when
      * there is no approved review — the profile then shows no rating at
