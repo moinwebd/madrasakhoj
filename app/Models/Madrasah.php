@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Madrasah extends Model
 {
@@ -45,6 +46,7 @@ class Madrasah extends Model
         'district_id', 'upazila_id', 'division_id', 'phone', 'email', 'website',
         'founded_year', 'muhtamim', 'teachers_count', 'students_count',
         'description', 'departments', 'facilities', 'boards',
+        'cover_image_path', 'cover_image_width', 'cover_image_height',
         'verified', 'eiin', 'source', 'last_verified_at',
         'data_notes',
     ];
@@ -126,6 +128,24 @@ class Madrasah extends Model
     public function approvedReviewsCount(): int
     {
         return $this->approvedReviews()->count();
+    }
+
+    /**
+     * Absolute URL of the single cover photo, or null when there is
+     * none. The path is relative to the public disk; a missing file
+     * is treated as no cover (never a broken image or placeholder).
+     */
+    public function coverImageUrl(): ?string
+    {
+        if (! $this->cover_image_path) {
+            return null;
+        }
+
+        if (! Storage::disk('public')->exists($this->cover_image_path)) {
+            return null;
+        }
+
+        return url(Storage::disk('public')->url($this->cover_image_path));
     }
 
     public function typeLabel(): string

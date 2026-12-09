@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\CoverImageController;
 use App\Http\Controllers\Admin\DuplicatesController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\LinkCheckController;
@@ -88,6 +89,11 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
     Route::get('/jachai', [VerificationController::class, 'index'])->name('admin.verification.index');
     Route::get('/madrasahs/{madrasah}', [VerificationController::class, 'show'])->name('admin.madrasahs.show');
     Route::post('/madrasahs/{madrasah}/unverify', [VerificationController::class, 'unverify'])->name('admin.madrasahs.unverify');
+    // Cover image: ONE compressed photo per madrasah (admin-only).
+    Route::post('/madrasahs/{madrasah}/cover', [CoverImageController::class, 'store'])
+        ->middleware('throttle:10,1')->name('admin.madrasahs.cover.store');
+    Route::delete('/madrasahs/{madrasah}/cover', [CoverImageController::class, 'destroy'])
+        ->middleware('throttle:10,1')->name('admin.madrasahs.cover.destroy');
     // Duplicate report.
     Route::get('/duplicates', [DuplicatesController::class, 'index'])->name('admin.duplicates.index');
     // Admin activity log.

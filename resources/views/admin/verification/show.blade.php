@@ -47,6 +47,32 @@
     </div>
 </section>
 
+{{-- Cover image: ONE compressed photo per madrasah (not a gallery).
+     Admin-only. Only the madrasah's own verified photo — never a
+     stock photo or another madrasah's photo. Uploaded files are
+     converted to WebP (max 1200px, ~200 KB) before storing. --}}
+<section class="mt-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+    <h2 class="text-lg font-bold text-emerald-950">কভার ছবি</h2>
+    <p class="mt-1 text-sm text-stone-500">মাদ্রাসার নিজের একটি যাচাই করা ছবি — সর্বোচ্চ ২ MB, JPEG/PNG/WebP। ছবি নিজে থেকেই ছোট হয়ে ২০০ KB-র মধ্যে আসবে (WebP, সর্বোচ্চ ১২০০ পিক্সেল)। ছবি না থাকলে প্রোফাইলে কিছু দেখাবে না।</p>
+    @if($madrasah->coverImageUrl())
+        <img src="{{ $madrasah->coverImageUrl() }}" alt="{{ ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি' }}" width="{{ $madrasah->cover_image_width ?? 1200 }}" height="{{ $madrasah->cover_image_height ?? 800 }}" class="mt-3 max-h-64 rounded-lg object-cover" decoding="async">
+        <p class="mt-2 text-xs text-stone-500">{{ $madrasah->cover_image_width }}×{{ $madrasah->cover_image_height }} পিক্সেল · {{ $madrasah->cover_image_path }}</p>
+        <form action="{{ route('admin.madrasahs.cover.destroy', $madrasah) }}" method="POST" class="mt-2 inline">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">কভার ছবি সরান</button>
+        </form>
+    @else
+        <p class="mt-2 text-sm text-stone-500">এখনো কোনো কভার ছবি নেই।</p>
+    @endif
+    <form action="{{ route('admin.madrasahs.cover.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
+        @csrf
+        <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+        <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">কভার ছবি আপলোড করুন</button>
+    </form>
+    @error('cover')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+</section>
+
 <section class="mt-8">
     <h2 class="text-lg font-bold text-emerald-950">যাচাইয়ের ইতিহাস ({{ $madrasah->verificationHistories->count() }}টি)</h2>
     @if($madrasah->verificationHistories->isEmpty())

@@ -118,6 +118,13 @@
     <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($madrasahs as $madrasah)
             <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
+                {{-- Cover thumbnail (one per madrasah). No image at all
+                     when there is no cover — no placeholder. --}}
+                @if($madrasah->coverImageUrl())
+                    <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="mb-4 block">
+                        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি', 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full rounded-lg object-cover'])
+                    </a>
+                @endif
                 <div class="flex items-center justify-between gap-2">
                     <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-emerald-800">
                         <input type="checkbox" name="ids[]" value="{{ $madrasah->id }}" form="compare-form"> তুলনা করুন

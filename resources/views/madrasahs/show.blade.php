@@ -5,6 +5,12 @@
 @section('canonical', url('/madrasahs/' . $madrasah->slug))
 @section('og_url', url('/madrasahs/' . $madrasah->slug))
 @section('og_type', 'profile')
+{{-- OG image: the cover photo when the madrasah has one, otherwise
+     the square logo fallback from the layout. --}}
+@if($madrasah->coverImageUrl())
+    @section('og_image', $madrasah->coverImageUrl())
+    @section('og_image_alt', ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি')
+@endif
 
 @push('head')
 {{-- JSON-LD: only fields that actually exist are emitted.
@@ -64,6 +70,11 @@
 <a href="{{ route('madrasahs.index') }}" class="text-sm text-emerald-800 underline">← সব মাদ্রাসা</a>
 
 <article class="mt-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
+    {{-- Cover photo (one per madrasah). Nothing is shown when there is
+         no cover — no placeholder, no fake image. --}}
+    @if($madrasah->coverImageUrl())
+        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি', 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'mb-5 w-full rounded-xl object-cover'])
+    @endif
     <div class="flex flex-wrap gap-2">
         <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">{{ $madrasah->typeLabel() }}</span>
         @if($madrasah->levelLabel())
