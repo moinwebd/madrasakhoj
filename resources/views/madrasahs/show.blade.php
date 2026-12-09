@@ -44,6 +44,20 @@
 <script type="application/ld+json">
 {!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
+{{-- Breadcrumb: Home > District > Upazila (when known) > Madrasah. --}}
+@php
+    $breadcrumbItems = [
+        ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+    ];
+    if ($madrasah->district) {
+        $breadcrumbItems[] = ['name' => $madrasah->district->genitiveName() . ' মাদ্রাসা', 'url' => url('/jela/' . $madrasah->district->slug)];
+    }
+    if ($madrasah->upazila) {
+        $breadcrumbItems[] = ['name' => $madrasah->upazila->genitiveName() . ' মাদ্রাসা', 'url' => url('/upazila/' . $madrasah->upazila->slug)];
+    }
+    $breadcrumbItems[] = ['name' => $madrasah->name_bn ?? $madrasah->name, 'url' => url('/madrasahs/' . $madrasah->slug)];
+@endphp
+@include('partials.breadcrumb-jsonld', ['items' => $breadcrumbItems])
 @endpush
 
 @section('content')

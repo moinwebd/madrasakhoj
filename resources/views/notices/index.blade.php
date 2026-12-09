@@ -4,6 +4,12 @@
 @section('meta_description', 'বাংলাদেশের মাদ্রাসার ভর্তি বিজ্ঞপ্তি ও নোটিশ — মাদ্রাসাখোঁজ।')
 @section('canonical', url('/notices'))
 @section('og_url', url('/notices'))
+@push('head')
+@include('partials.breadcrumb-jsonld', ['items' => [
+    ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+    ['name' => 'ভর্তি বিজ্ঞপ্তি', 'url' => url('/notices')],
+]])
+@endpush
 
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">ভর্তি বিজ্ঞপ্তি</h1>

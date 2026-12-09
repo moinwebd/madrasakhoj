@@ -33,6 +33,11 @@
 <script type="application/ld+json">
 {!! json_encode($jobSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
+@include('partials.breadcrumb-jsonld', ['items' => [
+    ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+    ['name' => 'মাদ্রাসার চাকরি', 'url' => url('/chakri')],
+    ['name' => $job->title, 'url' => url('/chakri/' . $job->id)],
+]])
 @endpush
 @section('content')
 <a href="{{ route('jobs.index') }}" class="text-sm text-emerald-800 underline">← সব চাকরি</a>

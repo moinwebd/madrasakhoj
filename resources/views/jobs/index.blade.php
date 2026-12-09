@@ -4,6 +4,12 @@
 @section('meta_description', 'বাংলাদেশের মাদ্রাসার শিক্ষক ও কর্মী নিয়োগের যাচাই করা বিজ্ঞপ্তি — পদ, বেতন ও আবেদনের শেষ তারিখসহ।')
 @section('canonical', url('/chakri'))
 @section('og_url', url('/chakri'))
+@push('head')
+@include('partials.breadcrumb-jsonld', ['items' => [
+    ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+    ['name' => 'মাদ্রাসার চাকরি', 'url' => url('/chakri')],
+]])
+@endpush
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">মাদ্রাসার চাকরি</h1>
 <p class="mt-1 text-sm text-stone-500">শুধু অ্যাডমিন-যাচাই করা বিজ্ঞপ্তিই এখানে প্রকাশিত হয়।</p>

@@ -22,7 +22,24 @@
         $listTitle = $filterDivision->name_bn . ' বিভাগের মাদ্রাসা | MadrasaKhoj';
         $listDesc = $filterDivision->name_bn . ' বিভাগের যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।';
     }
+    // Breadcrumb: Home > Listing, plus the active filter as a third crumb.
+    $breadcrumbItems = [
+        ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+        ['name' => 'মাদ্রাসার তালিকা', 'url' => url('/madrasahs')],
+    ];
+    if ($filterUpazila) {
+        $breadcrumbItems[] = ['name' => $filterUpazila->genitiveName() . ' মাদ্রাসা', 'url' => url()->full()];
+    } elseif ($filterDistrict) {
+        $breadcrumbItems[] = ['name' => $filterDistrict->genitiveName() . ' মাদ্রাসা', 'url' => url()->full()];
+    } elseif ($filterType) {
+        $breadcrumbItems[] = ['name' => $filterType . ' মাদ্রাসা', 'url' => url()->full()];
+    } elseif ($filterDivision) {
+        $breadcrumbItems[] = ['name' => $filterDivision->name_bn . ' বিভাগের মাদ্রাসা', 'url' => url()->full()];
+    }
 @endphp
+@push('head')
+@include('partials.breadcrumb-jsonld', ['items' => $breadcrumbItems])
+@endpush
 @section('title', $listTitle)
 @section('meta_description', $listDesc)
 @section('canonical', url('/madrasahs'))

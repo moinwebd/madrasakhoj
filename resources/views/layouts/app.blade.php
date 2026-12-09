@@ -19,6 +19,14 @@
     @hasSection('og_url')
         <meta property="og:url" content="@yield('og_url')">
     @endif
+    {{-- OG/Twitter image: the square MadrasaKhoj logo is the fallback for
+         every page (no per-madrasah images exist yet — never invent one).
+         A page may override via @section('og_image', ...) in future. --}}
+    <meta property="og:image" content="@yield('og_image', asset('images/favicon.png'))">
+    <meta property="og:image:alt" content="@yield('og_image_alt', 'মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়')">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/favicon.png'))">
+    <meta name="twitter:image:alt" content="@yield('og_image_alt', 'মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়')">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/favicon.png') }}">
@@ -28,7 +36,7 @@
 <body class="min-h-screen bg-emerald-50/60 font-sans text-stone-800">
     <header class="bg-emerald-900 text-white">
         <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight"><img src="{{ asset('images/logo.png') }}" alt="মাদ্রাসাখোঁজ লোগো" class="h-10 w-10">মাদ্রাসাখোঁজ</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight"><img src="{{ asset('images/logo.png') }}" alt="মাদ্রাসাখোঁজ লোগো" width="40" height="40" decoding="async" class="h-10 w-10">মাদ্রাসাখোঁজ</a>
             <nav class="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
                 <a href="{{ route('madrasahs.index') }}" class="hover:underline">মাদ্রাসা খুঁজুন</a>
                 <a href="{{ route('favorites.index') }}" class="hover:underline">পছন্দের তালিকা</a>

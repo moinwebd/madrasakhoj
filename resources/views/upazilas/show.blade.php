@@ -21,6 +21,11 @@
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
+@include('partials.breadcrumb-jsonld', ['items' => [
+    ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+    ['name' => $upazila->district->genitiveName() . ' মাদ্রাসা', 'url' => url('/jela/' . $upazila->district->slug)],
+    ['name' => $upazila->genitiveName() . ' মাদ্রাসা', 'url' => url('/upazila/' . $upazila->slug)],
+]])
 @endpush
 
 @section('content')
