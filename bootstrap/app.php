@@ -16,8 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SecurityHeaders::class,
         ]);
         // 'admin' = logged in + is_admin flag; used on all /admin routes.
+        // 'rep' = logged in + at least one approved representative link;
+        // used on all /protinihi (representative portal) routes.
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'rep' => \App\Http\Middleware\EnsureRepresentative::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

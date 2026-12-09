@@ -3,18 +3,27 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\CoverImageController;
+use App\Http\Controllers\Admin\CoverRequestController;
 use App\Http\Controllers\Admin\DuplicatesController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\LinkCheckController;
+use App\Http\Controllers\Admin\RepresentativeController;
+use App\Http\Controllers\Admin\UpdateRequestController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\ContactClickController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
+use App\Http\Controllers\Representative\DashboardController as RepDashboardController;
+use App\Http\Controllers\Representative\RepNoticeController;
+use App\Http\Controllers\Representative\UpdateRequestController as RepUpdateRequestController;
+use App\Http\Controllers\Representative\VerificationRequestController as RepVerificationRequestController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubmissionController;
@@ -69,6 +78,34 @@ Route::post('/madrasahs/{slug}/review', [ReviewController::class, 'store'])
 Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index');
 Route::redirect('/biggopti', '/notices', 301);
 
+// Contact-click tracking (Phase 2 analytics): counts the click, then
+// sends the visitor on to the phone / email / website itself.
+Route::get('/madrasahs/{slug}/jogajog/{channel}', [ContactClickController::class, 'track'])
+    ->middleware('throttle:20,1')->name('madrasahs.contact');
+
+// Representative portal (Phase 2, /protinihi). Login via the existing
+// /login; accounts are created by the admin only — public registration
+// stays OFF. A rep may only touch THEIR OWN madrasah (MadrasahPolicy).
+Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
+    Route::get('/', [RepDashboardController::class, 'index'])->name('rep.dashboard');
+    // Profile update requests — never a direct edit.
+    Route::get('/madrasahs/{madrasah}/halnagad', [RepUpdateRequestController::class, 'create'])->name('rep.update-requests.create');
+    Route::post('/madrasahs/{madrasah}/halnagad', [RepUpdateRequestController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.update-requests.store');
+    // Cover-photo requests — pending until the admin approves.
+    Route::post('/madrasahs/{madrasah}/cover', [RepCoverRequestController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.cover-requests.store');
+    Route::delete('/madrasahs/{madrasah}/cover', [RepCoverRequestController::class, 'destroy'])
+        ->middleware('throttle:10,1')->name('rep.cover-requests.destroy');
+    // Notices for their own madrasah — saved as draft, admin publishes.
+    Route::get('/madrasahs/{madrasah}/notices/notun', [RepNoticeController::class, 'create'])->name('rep.notices.create');
+    Route::post('/madrasahs/{madrasah}/notices', [RepNoticeController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.notices.store');
+    // Ask the admin to verify their madrasah.
+    Route::post('/madrasahs/{madrasah}/jachai', [RepVerificationRequestController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.verification-requests.store');
+});
+
 // Admin — login required (Fortify, /login) + is_admin flag. Every
 // public submission/claim/job stays pending until the admin acts here.
 Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
@@ -83,6 +120,25 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
     Route::post('/reviews/{review}/reject', [AdminController::class, 'rejectReview'])->name('admin.reviews.reject');
     Route::get('/notices/create', [NoticeController::class, 'create'])->name('admin.notices.create');
     Route::post('/notices', [NoticeController::class, 'store'])->name('admin.notices.store');
+    // Publish / reject notices (representative notices arrive as drafts).
+    Route::post('/notices/{notice}/publish', [NoticeController::class, 'publish'])->name('admin.notices.publish');
+    Route::post('/notices/{notice}/reject', [NoticeController::class, 'reject'])->name('admin.notices.reject');
+
+    // Phase 2 — Representative portal (admin side).
+    // Link / unlink a representative (admin creates the account).
+    Route::post('/madrasahs/{madrasah}/protinihi', [RepresentativeController::class, 'store'])->name('admin.representatives.store');
+    Route::delete('/madrasahs/{madrasah}/protinihi/{representative}', [RepresentativeController::class, 'destroy'])->name('admin.representatives.destroy');
+    // Review profile update requests.
+    Route::get('/update-requests', [UpdateRequestController::class, 'index'])->name('admin.update-requests.index');
+    Route::post('/update-requests/{updateRequest}/approve', [UpdateRequestController::class, 'approve'])->name('admin.update-requests.approve');
+    Route::post('/update-requests/{updateRequest}/reject', [UpdateRequestController::class, 'reject'])->name('admin.update-requests.reject');
+    // Review cover-photo requests.
+    Route::get('/cover-requests', [CoverRequestController::class, 'index'])->name('admin.cover-requests.index');
+    Route::post('/cover-requests/{coverRequest}/approve', [CoverRequestController::class, 'approve'])->name('admin.cover-requests.approve');
+    Route::post('/cover-requests/{coverRequest}/reject', [CoverRequestController::class, 'reject'])->name('admin.cover-requests.reject');
+    // Decline a verification request (approving happens by verifying
+    // the madrasah — see AdminController::verifyMadrasah).
+    Route::post('/verification-requests/{verificationRequest}/reject', [VerificationController::class, 'rejectVerificationRequest'])->name('admin.verification-requests.reject');
 
     // Phase 3 — Advanced Admin Management.
     // Verification center: unverified + recently verified + history.

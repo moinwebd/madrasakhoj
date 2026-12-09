@@ -46,6 +46,7 @@ class Madrasah extends Model
         'district_id', 'upazila_id', 'division_id', 'phone', 'email', 'website',
         'founded_year', 'muhtamim', 'teachers_count', 'students_count',
         'description', 'departments', 'facilities', 'boards',
+        'admission_info', 'views_count',
         'cover_image_path', 'cover_image_width', 'cover_image_height',
         'verified', 'eiin', 'source', 'last_verified_at',
         'data_notes',
@@ -111,6 +112,52 @@ class Madrasah extends Model
     public function linkCheck(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(LinkCheck::class);
+    }
+
+    /** Representative links (Phase 2 portal). */
+    public function representatives(): HasMany
+    {
+        return $this->hasMany(MadrasahRepresentative::class);
+    }
+
+    public function approvedRepresentatives(): HasMany
+    {
+        return $this->hasMany(MadrasahRepresentative::class)->where('status', 'approved');
+    }
+
+    /** Profile update requests from representatives. */
+    public function updateRequests(): HasMany
+    {
+        return $this->hasMany(MadrasahUpdateRequest::class)->orderByDesc('created_at');
+    }
+
+    /** Pending cover-photo requests from representatives. */
+    public function coverRequests(): HasMany
+    {
+        return $this->hasMany(CoverRequest::class)->orderByDesc('created_at');
+    }
+
+    /** Verification requests from representatives. */
+    public function verificationRequests(): HasMany
+    {
+        return $this->hasMany(VerificationRequest::class)->orderByDesc('created_at');
+    }
+
+    /** Contact-click log (phone / email / website). */
+    public function contactClicks(): HasMany
+    {
+        return $this->hasMany(ContactClick::class);
+    }
+
+    /** Click totals by channel, e.g. ['phone' => 3, 'email' => 1]. */
+    public function contactClickCounts(): array
+    {
+        $counts = ['phone' => 0, 'email' => 0, 'website' => 0];
+        foreach ($this->contactClicks()->selectRaw('channel, count(*) as total')->groupBy('channel')->get() as $row) {
+            $counts[$row->channel] = (int) $row->total;
+        }
+
+        return $counts;
     }
 
     /**

@@ -121,13 +121,13 @@
             </dd>
         </div>
         @if($madrasah->phone)
-            <div><dt class="text-sm font-bold text-stone-500">ফোন</dt><dd class="mt-1"><a href="tel:{{ preg_replace('/[^0-9+]/', '', explode(',', $madrasah->phone)[0]) }}" class="font-semibold text-emerald-800">{{ $madrasah->phone }}</a></dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">ফোন</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'phone']) }}" class="font-semibold text-emerald-800">{{ $madrasah->phone }}</a></dd></div>
         @endif
         @if($madrasah->email)
-            <div><dt class="text-sm font-bold text-stone-500">ইমেইল</dt><dd class="mt-1"><a href="mailto:{{ explode('/', $madrasah->email)[0] }}" class="text-emerald-800 underline">{{ $madrasah->email }}</a></dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">ইমেইল</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'email']) }}" class="text-emerald-800 underline">{{ $madrasah->email }}</a></dd></div>
         @endif
         @if($madrasah->website)
-            <div><dt class="text-sm font-bold text-stone-500">ওয়েবসাইট</dt><dd class="mt-1"><a href="{{ $madrasah->website }}" target="_blank" rel="noopener" class="text-emerald-800 underline">{{ $madrasah->website }}</a></dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">ওয়েবসাইট</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'website']) }}" target="_blank" rel="noopener" class="text-emerald-800 underline">{{ $madrasah->website }}</a></dd></div>
         @endif
         @if($madrasah->founded_year)
             <div><dt class="text-sm font-bold text-stone-500">প্রতিষ্ঠার সাল</dt><dd class="mt-1">{{ $madrasah->founded_year }}</dd></div>
@@ -154,6 +154,19 @@
             <div><dt class="text-sm font-bold text-stone-500">শিক্ষা বোর্ড</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->boards }}</dd></div>
         @endif
     </dl>
+
+    {{-- Admission info (Phase 2): open/closed + free-text details. --}}
+    @if($madrasah->admission_open || $madrasah->admission_info)
+        <section class="mt-6 rounded-xl bg-emerald-50/70 p-4 ring-1 ring-emerald-100">
+            <h2 class="font-bold text-emerald-950">ভর্তির তথ্য</h2>
+            @if($madrasah->admission_open)
+                <p class="mt-1 inline-block rounded-full bg-emerald-700 px-3 py-1 text-sm font-bold text-white">ভর্তি চলছে</p>
+            @endif
+            @if($madrasah->admission_info)
+                <p class="mt-2 whitespace-pre-line leading-relaxed">{{ $madrasah->admission_info }}</p>
+            @endif
+        </section>
+    @endif
 
     @if($madrasah->address)
         <a class="mt-6 inline-block rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white"

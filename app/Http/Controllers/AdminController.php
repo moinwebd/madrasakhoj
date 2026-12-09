@@ -48,6 +48,11 @@ class AdminController extends Controller
             'pendingJobsCount' => Job::where('status', 'pending')->count(),
             'brokenLinksCount' => LinkCheck::whereIn('status', ['broken', 'unreachable'])->count(),
             'recentActivity' => ActivityLog::with('user')->orderByDesc('created_at')->limit(10)->get(),
+            // Phase 2 portal — pending representative work.
+            'pendingUpdateRequestsCount' => \App\Models\MadrasahUpdateRequest::pending()->count(),
+            'pendingCoverRequestsCount' => \App\Models\CoverRequest::pending()->count(),
+            'pendingVerificationRequestsCount' => \App\Models\VerificationRequest::pending()->count(),
+            'draftNoticesCount' => Notice::where('status', 'draft')->count(),
         ]);
     }
 
@@ -124,6 +129,14 @@ class AdminController extends Controller
         ]);
         AdminLog::verifyHistory($madrasah, 'verified');
         AdminLog::record('madrasah.verify', $madrasah, 'যাচাই করা হয়েছে: '.($madrasah->name_bn ?? $madrasah->name));
+
+        // Phase 2: verifying resolves any pending verification request
+        // from the madrasah's representative.
+        $madrasah->verificationRequests()->pending()->update([
+            'status' => 'approved',
+            'reviewed_by' => auth()->id(),
+            'reviewed_at' => now(),
+        ]);
 
         return back()->with('success', 'মাদ্রাসাটি যাচাই করা হয়েছে এবং এখন প্রকাশিত।');
     }

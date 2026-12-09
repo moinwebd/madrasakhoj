@@ -326,7 +326,10 @@ class Phase3AdminTest extends TestCase
     {
         Artisan::call('madrasakhoj:backup');
         $files = glob(Backup::directory().'/*.sql');
-        $sql = file_get_contents($files[0]);
+        // Restore the backup this test just created (the newest file —
+        // names are timestamped). Older files may predate the current
+        // schema and cannot be restored against it.
+        $sql = file_get_contents(end($files));
 
         $target = Madrasah::where('slug', 'hathazari-madrasah')->firstOrFail();
         $target->delete();

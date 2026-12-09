@@ -7,6 +7,7 @@ use App\Models\District;
 use App\Models\Division;
 use App\Models\Madrasah;
 use App\Models\Upazila;
+use App\Support\BotCheck;
 use App\Support\Favorites;
 use Illuminate\Http\Request;
 
@@ -122,6 +123,10 @@ class MadrasahController extends Controller
             ])
             ->where('slug', $slug)->where('verified', true)->firstOrFail();
 
+        // Profile view counter (Phase 2 analytics): once per session
+        // per visitor, and known crawlers are not counted.
+        $this->countProfileView($madrasah);
+
         // Average rating over approved reviews only; null when none exist
         // (the view then shows no rating at all — never a made-up number).
         $averageRating = $madrasah->averageRating();
@@ -129,6 +134,23 @@ class MadrasahController extends Controller
         $isFavorite = Favorites::has(request(), $madrasah->id);
 
         return view('madrasahs.show', compact('madrasah', 'averageRating', 'reviewsCount', 'isFavorite'));
+    }
+
+    /**
+     * Count one profile view (Phase 2 analytics). Once per session
+     * per madrasah, and known crawlers are skipped — a refresh or a
+     * search-engine bot does not inflate the count.
+     */
+    protected function countProfileView(Madrasah $madrasah): void
+    {
+        $key = "viewed_madrasah_{$madrasah->id}";
+
+        if (BotCheck::isBot(request()->userAgent()) || session()->has($key)) {
+            return;
+        }
+
+        $madrasah->increment('views_count');
+        session()->put($key, true);
     }
 
     /** District page, e.g. /jela/mymensingh — "ময়মনসিংহের মাদ্রাসা" (SEO). */

@@ -20,7 +20,12 @@
     <a href="{{ route('admin.activity.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">কার্যকলাপের লগ</a>
     <a href="{{ route('admin.links.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">ভাঙা লিংক @if($brokenLinksCount > 0) ({{ $brokenLinksCount }}) @endif</a>
     <a href="{{ route('admin.backups.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">ব্যাকআপ</a>
+    <a href="{{ route('admin.update-requests.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">হালনাগাদের অনুরোধ @if($pendingUpdateRequestsCount > 0) ({{ $pendingUpdateRequestsCount }}) @endif</a>
+    <a href="{{ route('admin.cover-requests.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">কভার ছবির অনুরোধ @if($pendingCoverRequestsCount > 0) ({{ $pendingCoverRequestsCount }}) @endif</a>
 </nav>
+
+{{-- Phase 2 portal: pending representative work at a glance. --}}
+<p class="mt-4 text-sm text-stone-600">প্রতিনিধি পোর্টাল: অপেক্ষমাণ হালনাগাদের অনুরোধ {{ $pendingUpdateRequestsCount }}টি · কভার ছবির অনুরোধ {{ $pendingCoverRequestsCount }}টি · যাচাইয়ের অনুরোধ {{ $pendingVerificationRequestsCount }}টি · খসড়া নোটিশ {{ $draftNoticesCount }}টি।</p>
 
 <section class="mt-8">
     <h2 class="text-lg font-bold text-emerald-950">পরিসংখ্যান</h2>
@@ -195,9 +200,25 @@
     @else
         <ul class="mt-2 space-y-2">
             @foreach($notices as $notice)
-                <li class="rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">
-                    <span class="font-semibold">{{ $notice->title }}</span>
-                    <span class="text-sm text-stone-500">— {{ $notice->status === 'published' ? 'প্রকাশিত' : 'খসড়া' }}{{ $notice->madrasah ? ' · ' . ($notice->madrasah->name_bn ?? $notice->madrasah->name) : '' }}</span>
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-2 shadow-sm ring-1 ring-stone-100">
+                    <span>
+                        <span class="font-semibold">{{ $notice->title }}</span>
+                        <span class="text-sm text-stone-500">— {{ $notice->status === 'published' ? 'প্রকাশিত' : ($notice->status === 'rejected' ? 'বাতিল' : 'খসড়া') }}{{ $notice->madrasah ? ' · ' . ($notice->madrasah->name_bn ?? $notice->madrasah->name) : '' }}</span>
+                    </span>
+                    @if($notice->status !== 'published')
+                        <span class="flex gap-2">
+                            <form action="{{ route('admin.notices.publish', $notice) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">প্রকাশ করুন</button>
+                            </form>
+                            @if($notice->status === 'draft')
+                                <form action="{{ route('admin.notices.reject', $notice) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="submit" class="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">বাতিল করুন</button>
+                                </form>
+                            @endif
+                        </span>
+                    @endif
                 </li>
             @endforeach
         </ul>

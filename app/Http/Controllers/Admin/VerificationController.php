@@ -24,12 +24,40 @@ class VerificationController extends Controller
                 ->whereNotNull('last_verified_at')
                 ->with(['district', 'division'])
                 ->orderByDesc('last_verified_at')->limit(20)->get(),
+            // Phase 2: verification requests from representatives.
+            'pendingVerificationRequests' => \App\Models\VerificationRequest::pending()
+                ->with(['madrasah.district', 'user'])->orderBy('created_at')->get(),
         ]);
+    }
+
+    /** Decline a representative's verification request (madrasah stays as-is). */
+    public function rejectVerificationRequest(Request $request, \App\Models\VerificationRequest $verificationRequest)
+    {
+        $request->validate(['notes' => ['nullable', 'string', 'max:1000']]);
+
+        if ($verificationRequest->status !== 'pending') {
+            return back()->with('error', 'এই অনুরোধটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+        }
+
+        $verificationRequest->update([
+            'status' => 'rejected',
+            'notes' => $request->input('notes'),
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ]);
+
+        \App\Support\AdminLog::record(
+            'verification-request.reject',
+            $verificationRequest->madrasah,
+            'যাচাইয়ের অনুরোধ বাতিল: '.($verificationRequest->madrasah->name_bn ?? $verificationRequest->madrasah->name)
+        );
+
+        return back()->with('success', 'যাচাইয়ের অনুরোধটি বাতিল করা হয়েছে।');
     }
 
     public function show(Madrasah $madrasah)
     {
-        $madrasah->load(['district', 'division', 'upazila', 'verificationHistories.user', 'linkCheck']);
+        $madrasah->load(['district', 'division', 'upazila', 'verificationHistories.user', 'linkCheck', 'representatives.user']);
 
         return view('admin.verification.show', ['madrasah' => $madrasah]);
     }

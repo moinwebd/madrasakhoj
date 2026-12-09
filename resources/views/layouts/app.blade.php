@@ -44,7 +44,12 @@
                 <a href="{{ route('notices.index') }}" class="hover:underline">নোটিশ</a>
                 <a href="{{ route('submissions.create') }}" class="hover:underline">মাদ্রাসা জমা দিন</a>
                 @auth
-                    <a href="{{ route('admin.dashboard') }}" class="hover:underline">অ্যাডমিন</a>
+                    @if(auth()->user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="hover:underline">অ্যাডমিন</a>
+                    @endif
+                    @if(auth()->user()->isRepresentative())
+                        <a href="{{ route('rep.dashboard') }}" class="hover:underline">প্রতিনিধি ড্যাশবোর্ড</a>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit" class="hover:underline">লগআউট</button>

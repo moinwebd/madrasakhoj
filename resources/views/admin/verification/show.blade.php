@@ -73,6 +73,55 @@
     @error('cover')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
 </section>
 
+{{-- Representatives (Phase 2 portal). The admin links a user to this
+     madrasah by email; if no account exists, one is created with the
+     password the admin sets here. Public registration stays OFF. --}}
+<section class="mt-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+    <h2 class="text-lg font-bold text-emerald-950">প্রতিনিধি</h2>
+    @if($madrasah->representatives->isEmpty())
+        <p class="mt-2 text-sm text-stone-500">এখনো কোনো প্রতিনিধি যুক্ত করা হয়নি।</p>
+    @else
+        <ul class="mt-2 space-y-2">
+            @foreach($madrasah->representatives as $rep)
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 px-4 py-2 text-sm ring-1 ring-stone-100">
+                    <span><span class="font-semibold">{{ $rep->user?->name ?? '' }}</span> — {{ $rep->user?->email ?? '' }} · {{ $rep->statusLabel() }}</span>
+                    <form action="{{ route('admin.representatives.destroy', [$madrasah, $rep]) }}" method="POST" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">সরান</button>
+                    </form>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+    <form action="{{ route('admin.representatives.store', $madrasah) }}" method="POST" class="mt-3 grid gap-2 sm:grid-cols-2">
+        @csrf
+        <div>
+            <label for="rep-name" class="text-sm font-bold">নাম *</label>
+            <input id="rep-name" type="text" name="name" value="{{ old('name') }}" required maxlength="255" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="rep-email" class="text-sm font-bold">ইমেইল *</label>
+            <input id="rep-email" type="email" name="email" value="{{ old('email') }}" required maxlength="255" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('email')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="rep-password" class="text-sm font-bold">পাসওয়ার্ড *</label>
+            <input id="rep-password" type="password" name="password" required minlength="8" class="mt-1 w-full rounded-lg border px-3 py-2">
+            @error('password')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="rep-password-confirm" class="text-sm font-bold">পাসওয়ার্ড আবার *</label>
+            <input id="rep-password-confirm" type="password" name="password_confirmation" required minlength="8" class="mt-1 w-full rounded-lg border px-3 py-2">
+        </div>
+        <div class="sm:col-span-2">
+            <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white">প্রতিনিধি হিসেবে যুক্ত করুন</button>
+            <p class="mt-1 text-xs text-stone-500">এই ইমেইলে অ্যাকাউন্ট থাকলে সেটিই যুক্ত হবে; না থাকলে নতুন অ্যাকাউন্ট তৈরি হবে। প্রতিনিধি /login দিয়ে ঢুকে প্রতিনিধি ড্যাশবোর্ড পাবেন।</p>
+        </div>
+    </form>
+</section>
+
 <section class="mt-8">
     <h2 class="text-lg font-bold text-emerald-950">যাচাইয়ের ইতিহাস ({{ $madrasah->verificationHistories->count() }}টি)</h2>
     @if($madrasah->verificationHistories->isEmpty())

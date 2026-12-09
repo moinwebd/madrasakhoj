@@ -49,7 +49,7 @@ class CoverImage
      * 800 → 640) and the quality loop runs again. Real photos
      * almost always fit at 1200px; small photos are never upscaled.
      */
-    public static function store(UploadedFile $file, string $slug): array
+    public static function store(UploadedFile $file, string $slug, string $directory = 'covers'): array
     {
         $contents = $file->get();
 
@@ -83,7 +83,7 @@ class CoverImage
         }
         imagedestroy($source);
 
-        $path = 'covers/' . Str::slug($slug) . '-' . Str::random(10) . '.webp';
+        $path = trim($directory, '/') . '/' . Str::slug($slug) . '-' . Str::random(10) . '.webp';
         Storage::disk('public')->put($path, $result['data']);
 
         return [

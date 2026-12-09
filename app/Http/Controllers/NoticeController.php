@@ -43,4 +43,32 @@ class NoticeController extends Controller
 
         return redirect()->route('admin.dashboard')->with('success', 'নোটিশ সংরক্ষণ করা হয়েছে।');
     }
+
+    /**
+     * Publish / reject a notice (Phase 2, admin-only). Representative
+     * notices always arrive as drafts and go public only here.
+     */
+    public function publish(Notice $notice)
+    {
+        if ($notice->status === 'published') {
+            return back()->with('error', 'নোটিশটি ইতিমধ্যে প্রকাশিত।');
+        }
+
+        $notice->update(['status' => 'published']);
+        \App\Support\AdminLog::record('notice.publish', $notice, 'নোটিশ প্রকাশ করা হয়েছে: '.$notice->title);
+
+        return back()->with('success', 'নোটিশটি প্রকাশ করা হয়েছে।');
+    }
+
+    public function reject(Notice $notice)
+    {
+        if ($notice->status === 'published') {
+            return back()->with('error', 'প্রকাশিত নোটিশ বাতিল করা যাবে না — আগে খসড়ায় ফেরত নিন।');
+        }
+
+        $notice->update(['status' => 'rejected']);
+        \App\Support\AdminLog::record('notice.reject', $notice, 'নোটিশ বাতিল করা হয়েছে: '.$notice->title);
+
+        return back()->with('success', 'নোটিশটি বাতিল করা হয়েছে।');
+    }
 }
