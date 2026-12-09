@@ -36,12 +36,12 @@ class RepresentativeController extends Controller
         );
 
         if ($user->is_admin) {
-            return back()->with('error', 'অ্যাডমিন অ্যাকাউন্টকে প্রতিনিধি বানানো যাবে না।');
+            return back()->with('error', __('ui.flash.rep_cannot_be_admin'));
         }
 
         if (MadrasahRepresentative::where('user_id', $user->id)
             ->where('madrasah_id', $madrasah->id)->exists()) {
-            return back()->with('error', 'এই ব্যবহারকারী ইতিমধ্যে এই মাদ্রাসার প্রতিনিধি হিসেবে যুক্ত আছেন।');
+            return back()->with('error', __('ui.flash.rep_already_linked'));
         }
 
         MadrasahRepresentative::create([
@@ -58,7 +58,7 @@ class RepresentativeController extends Controller
             'প্রতিনিধি যুক্ত করা হয়েছে: '.$user->name.' ('.$user->email.') — '.($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', 'প্রতিনিধি যুক্ত করা হয়েছে — '.$user->name.' এখন /login দিয়ে প্রতিনিধি ড্যাশবোর্ডে ঢুকতে পারবেন।');
+        return back()->with('success', __('ui.flash.rep_added', ['name' => $user->name]));
     }
 
     /** Remove a representative link (the user account itself stays). */
@@ -77,6 +77,6 @@ class RepresentativeController extends Controller
             'প্রতিনিধি সরানো হয়েছে: '.$name.' — '.($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', 'প্রতিনিধি সরানো হয়েছে।');
+        return back()->with('success', __('ui.flash.rep_removed'));
     }
 }

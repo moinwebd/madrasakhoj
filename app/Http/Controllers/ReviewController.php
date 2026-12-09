@@ -30,7 +30,7 @@ class ReviewController extends Controller
 
         return redirect()->route('madrasahs.show', $madrasah->slug)->with(
             'success',
-            'আপনার রিভিউ জমা হয়েছে। যাচাইয়ের পর তা প্রোফাইলে দেখা যাবে।'
+            __('ui.flash.review_received')
         );
     }
 }

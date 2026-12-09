@@ -42,7 +42,7 @@ class ClaimController extends Controller
 
         return redirect()->route('madrasahs.show', $madrasah->slug)->with(
             'success',
-            'আপনার দাবি জমা হয়েছে। অ্যাডমিন যাচাই করে আপনার সঙ্গে যোগাযোগ করবেন।'
+            __('ui.flash.claim_received')
         );
     }
 }

@@ -195,18 +195,30 @@ class Madrasah extends Model
         return url(Storage::disk('public')->url($this->cover_image_path));
     }
 
+    /** The name shown in the current locale (English name in en). */
+    public function displayName(): string
+    {
+        return app()->getLocale() === 'en' ? $this->name : ($this->name_bn ?: $this->name);
+    }
+
+    /** The other name (secondary), used under the primary name. */
+    public function secondaryName(): ?string
+    {
+        return app()->getLocale() === 'en' ? $this->name_bn : null;
+    }
+
     public function typeLabel(): string
     {
-        return self::TYPES[$this->type] ?? $this->type;
+        return __('ui.types.'.$this->type);
     }
 
     public function genderLabel(): ?string
     {
-        return $this->gender ? (self::GENDERS[$this->gender] ?? $this->gender) : null;
+        return $this->gender ? __('ui.genders.'.$this->gender) : null;
     }
 
     public function levelLabel(): ?string
     {
-        return $this->level ? (self::LEVELS[$this->level] ?? $this->level) : null;
+        return $this->level ? __('ui.levels.'.$this->level) : null;
     }
 }

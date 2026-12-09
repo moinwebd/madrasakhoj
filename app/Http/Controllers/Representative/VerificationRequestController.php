@@ -22,11 +22,11 @@ class VerificationRequestController extends Controller
         $this->representativeMadrasah($request, $madrasah);
 
         if ($madrasah->verified) {
-            return back()->with('error', 'এই মাদ্রাসাটি ইতিমধ্যে যাচাই করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_verified'));
         }
 
         if ($madrasah->verificationRequests()->pending()->exists()) {
-            return back()->with('error', 'যাচাইয়ের অনুরোধ ইতিমধ্যে জমা আছে — অ্যাডমিনের সিদ্ধান্তের অপেক্ষায় আছে।');
+            return back()->with('error', __('ui.flash.verification_request_pending'));
         }
 
         $request->validate(['notes' => ['nullable', 'string', 'max:1000']]);
@@ -38,6 +38,6 @@ class VerificationRequestController extends Controller
             'notes' => $request->input('notes'),
         ]);
 
-        return back()->with('success', 'যাচাইয়ের অনুরোধ জমা হয়েছে — অ্যাডমিন যাচাই কেন্দ্রে দেখে সিদ্ধান্ত নেবেন।');
+        return back()->with('success', __('ui.flash.verification_request_submitted'));
     }
 }

@@ -56,7 +56,7 @@ class BackupController extends Controller
         AdminLog::record('backup.restore', null, 'আপলোড করা ফাইল থেকে ডাটাবেস রিস্টোর করা হয়েছে: '.$name);
 
         return redirect()->route('admin.dashboard')
-            ->with('success', 'রিস্টোর সম্পূর্ণ হয়েছে।');
+            ->with('success', __('ui.flash.restore_done'));
     }
 
     /** Create a backup now (runs the artisan command). */
@@ -65,6 +65,6 @@ class BackupController extends Controller
         Artisan::call('madrasakhoj:backup');
         AdminLog::record('backup.create', null, 'অ্যাডমিন প্যানেল থেকে ব্যাকআপ তৈরি করা হয়েছে।');
 
-        return back()->with('success', 'ব্যাকআপ তৈরি হয়েছে।');
+        return back()->with('success', __('ui.flash.backup_created'));
     }
 }

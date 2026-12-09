@@ -36,7 +36,7 @@ class VerificationController extends Controller
         $request->validate(['notes' => ['nullable', 'string', 'max:1000']]);
 
         if ($verificationRequest->status !== 'pending') {
-            return back()->with('error', 'এই অনুরোধটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_request'));
         }
 
         $verificationRequest->update([
@@ -52,7 +52,7 @@ class VerificationController extends Controller
             'যাচাইয়ের অনুরোধ বাতিল: '.($verificationRequest->madrasah->name_bn ?? $verificationRequest->madrasah->name)
         );
 
-        return back()->with('success', 'যাচাইয়ের অনুরোধটি বাতিল করা হয়েছে।');
+        return back()->with('success', __('ui.flash.verification_request_rejected'));
     }
 
     public function show(Madrasah $madrasah)
@@ -73,6 +73,6 @@ class VerificationController extends Controller
         AdminLog::verifyHistory($madrasah, 'unverified', $request->input('notes'));
         AdminLog::record('madrasah.unverify', $madrasah, 'যাচাই বাতিল করা হয়েছে: '.($madrasah->name_bn ?? $madrasah->name));
 
-        return back()->with('success', 'যাচাই বাতিল করা হয়েছে — মাদ্রাসাটি আর প্রকাশিত নয়।');
+        return back()->with('success', __('ui.flash.unverified'));
     }
 }

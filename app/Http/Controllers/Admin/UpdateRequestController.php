@@ -23,14 +23,15 @@ class UpdateRequestController extends Controller
                 ->with(['madrasah', 'user'])->orderByDesc('created_at')->get(),
             'decided' => MadrasahUpdateRequest::where('status', '!=', 'pending')
                 ->with(['madrasah', 'user', 'reviewedBy'])->orderByDesc('reviewed_at')->limit(20)->get(),
-            'labels' => UpdateRequestFields::LABELS,
+            'labels' => collect(UpdateRequestFields::EDITABLE)
+                ->mapWithKeys(fn ($f) => [$f => UpdateRequestFields::label($f)])->all(),
         ]);
     }
 
     public function approve(Request $request, MadrasahUpdateRequest $updateRequest)
     {
         if ($updateRequest->status !== 'pending') {
-            return back()->with('error', 'এই অনুরোধটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_request'));
         }
 
         $madrasah = $updateRequest->madrasah;
@@ -39,7 +40,7 @@ class UpdateRequestController extends Controller
         $madrasah->update($changes);
 
         $labels = collect(array_keys($changes))
-            ->map(fn ($f) => UpdateRequestFields::LABELS[$f] ?? $f)
+            ->map(fn ($f) => UpdateRequestFields::label($f))
             ->implode(', ');
 
         $updateRequest->update([
@@ -56,7 +57,7 @@ class UpdateRequestController extends Controller
             'হালনাগাদের অনুরোধ অনুমোদন: '.($madrasah->name_bn ?? $madrasah->name).' — '.$labels
         );
 
-        return back()->with('success', 'অনুরোধ অনুমোদন করা হয়েছে — পরিবর্তনগুলো প্রোফাইলে প্রয়োগ করা হয়েছে।');
+        return back()->with('success', __('ui.flash.update_request_approved'));
     }
 
     public function reject(Request $request, MadrasahUpdateRequest $updateRequest)
@@ -64,7 +65,7 @@ class UpdateRequestController extends Controller
         $request->validate(['admin_notes' => ['nullable', 'string', 'max:1000']]);
 
         if ($updateRequest->status !== 'pending') {
-            return back()->with('error', 'এই অনুরোধটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_request'));
         }
 
         $updateRequest->update([
@@ -80,6 +81,6 @@ class UpdateRequestController extends Controller
             'হালনাগাদের অনুরোধ বাতিল: '.($updateRequest->madrasah->name_bn ?? $updateRequest->madrasah->name)
         );
 
-        return back()->with('success', 'অনুরোধটি বাতিল করা হয়েছে — প্রোফাইলে কোনো পরিবর্তন হয়নি।');
+        return back()->with('success', __('ui.flash.update_request_rejected'));
     }
 }

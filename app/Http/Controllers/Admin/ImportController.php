@@ -78,7 +78,7 @@ class ImportController extends Controller
 
         $fullPath = storage_path('app/private/imports/'.$request->input('token').'.csv');
         if (! is_file($fullPath)) {
-            return back()->with('error', 'আমদানির ফাইলটি পাওয়া যায়নি — আবার আপলোড করুন।');
+            return back()->with('error', __('ui.flash.import_file_missing'));
         }
 
         try {
@@ -117,7 +117,7 @@ class ImportController extends Controller
         AdminLog::record('madrasah.import', null, "CSV আমদানি: {$imported}টি মাদ্রাসা তৈরি হয়েছে, {$skipped}টি বাদ দেওয়া হয়েছে।");
 
         return redirect()->route('admin.dashboard')
-            ->with('success', "আমদানি সম্পূর্ণ হয়েছে: {$imported}টি মাদ্রাসা তৈরি হয়েছে (যাচাই হয়নি), {$skipped}টি সারি বাদ দেওয়া হয়েছে।");
+            ->with('success', __('ui.flash.import_done', ['imported' => $imported, 'skipped' => $skipped]));
     }
 
     /** Download all madrasahs as CSV. */

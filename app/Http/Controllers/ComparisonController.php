@@ -32,7 +32,7 @@ class ComparisonController extends Controller
         if (count($ids) < 2 || count($ids) > 3) {
             return redirect()->route('madrasahs.index')->with(
                 'error',
-                'তুলনা করতে ২ বা ৩টি মাদ্রাসা বেছে নিন।'
+                __('ui.flash.compare_pick_2_3')
             );
         }
 
@@ -47,7 +47,7 @@ class ComparisonController extends Controller
         if ($madrasahs->count() !== count($ids)) {
             return redirect()->route('madrasahs.index')->with(
                 'error',
-                'বেছে নেওয়া কোনো মাদ্রাসা পাওয়া যায়নি — আবার চেষ্টা করুন।'
+                __('ui.flash.compare_not_found')
             );
         }
 

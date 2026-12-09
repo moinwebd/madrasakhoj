@@ -43,7 +43,7 @@ class JobController extends Controller
 
         return redirect()->route('jobs.show', $job->id)->with(
             'success',
-            'আপনার আবেদন জমা হয়েছে। মাদ্রাসা কর্তৃপক্ষ প্রয়োজনে আপনার সঙ্গে যোগাযোগ করবেন।'
+            __('ui.flash.job_applied')
         );
     }
 }

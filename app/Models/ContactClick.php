@@ -23,6 +23,6 @@ class ContactClick extends Model
 
     public function channelLabel(): string
     {
-        return self::CHANNELS[$this->channel] ?? $this->channel;
+        return __('ui.status.channel_'.$this->channel);
     }
 }

@@ -1,7 +1,7 @@
 {{-- BreadcrumbList JSON-LD (schema.org).
      $items: [['name' => ..., 'url' => ...], ...] in hierarchy order.
      URLs must be the page's canonical URLs; names are the visible
-     Bengali labels (e.g. 'ময়মনসিংহের মাদ্রাসা'). --}}
+     labels in the current locale (e.g. 'ময়মনসিংহের মাদ্রাসা'). --}}
 @php
     $breadcrumbItems = collect($items)->values()->map(fn ($item, $i) => [
         '@type' => 'ListItem',

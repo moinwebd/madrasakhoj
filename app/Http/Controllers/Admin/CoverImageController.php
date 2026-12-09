@@ -47,7 +47,7 @@ class CoverImageController extends Controller
             'কভার ছবি আপলোড করা হয়েছে: ' . ($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', 'কভার ছবি আপলোড করা হয়েছে (WebP, ' . $cover['width'] . '×' . $cover['height'] . ' পিক্সেল)।');
+        return back()->with('success', __('ui.flash.cover_uploaded', ['size' => $cover['width'].'×'.$cover['height']]));
     }
 
     public function destroy(Madrasah $madrasah)
@@ -68,6 +68,6 @@ class CoverImageController extends Controller
             'কভার ছবি সরানো হয়েছে: ' . ($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', 'কভার ছবি সরানো হয়েছে।');
+        return back()->with('success', __('ui.flash.cover_removed'));
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\ContactClickController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
@@ -31,6 +32,11 @@ use App\Http\Controllers\UpazilaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MadrasahController::class, 'home'])->name('home');
+
+// Language switcher (বাংলা / English). Session + cookie based —
+// no locale URL prefix, so existing SEO URLs and canonicals stay
+// unchanged. Only bn/en are accepted (validated in the controller).
+Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 Route::get('/madrasahs', [MadrasahController::class, 'index'])->name('madrasahs.index');
 Route::get('/madrasahs/{slug}', [MadrasahController::class, 'show'])->name('madrasahs.show');
 Route::get('/jela/{slug}', [MadrasahController::class, 'district'])->name('districts.show');

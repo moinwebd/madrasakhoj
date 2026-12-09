@@ -76,14 +76,14 @@ class CsvImport
     {
         $handle = fopen($path, 'r');
         if ($handle === false) {
-            throw new \RuntimeException('CSV ফাইলটি খোলা যাচ্ছে না।');
+            throw new \RuntimeException(__('ui.csv.cannot_open'));
         }
 
         // Strip a UTF-8 BOM if present.
         $first = fgets($handle);
         if ($first === false) {
             fclose($handle);
-            throw new \RuntimeException('CSV ফাইলটি খালি।');
+            throw new \RuntimeException(__('ui.csv.empty'));
         }
         $first = preg_replace('/^\xEF\xBB\xBF/', '', $first);
         $headerRow = str_getcsv($first);
@@ -96,11 +96,11 @@ class CsvImport
 
         if (! in_array('name', $headers, true) && ! in_array('name_bn', $headers, true)) {
             fclose($handle);
-            throw new \RuntimeException('CSV-এ নাম (name / বাংলা নাম) কলাম থাকতে হবে।');
+            throw new \RuntimeException(__('ui.csv.name_column'));
         }
         if (! in_array('type', $headers, true) || ! in_array('district', $headers, true)) {
             fclose($handle);
-            throw new \RuntimeException('CSV-এ ধরন (type) ও জেলা (district) কলাম থাকতে হবে।');
+            throw new \RuntimeException(__('ui.csv.type_district_columns'));
         }
 
         $rows = [];
@@ -117,7 +117,7 @@ class CsvImport
             $rows[] = $row;
             if (count($rows) > self::MAX_ROWS) {
                 fclose($handle);
-                throw new \RuntimeException('একবারে সর্বোচ্চ '.self::MAX_ROWS.'টি সারি আমদানি করা যায়।');
+                throw new \RuntimeException(__('ui.csv.max_rows', ['max' => self::MAX_ROWS]));
             }
         }
         fclose($handle);

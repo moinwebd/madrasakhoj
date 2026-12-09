@@ -46,7 +46,7 @@ class FavoriteController extends Controller
         return back()
             ->withCookie(Favorites::cookie($ids))
             ->with('success', $added
-                ? 'পছন্দের তালিকায় যোগ করা হয়েছে।'
-                : 'পছন্দের তালিকা থেকে সরানো হয়েছে।');
+                ? __('ui.flash.favorite_added')
+                : __('ui.flash.favorite_removed'));
     }
 }

@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Security headers on every web response (see SecurityHeaders).
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,
+            // Language (বাংলা / English) from session or cookie.
+            \App\Http\Middleware\SetLocale::class,
         ]);
         // 'admin' = logged in + is_admin flag; used on all /admin routes.
         // 'rep' = logged in + at least one approved representative link;

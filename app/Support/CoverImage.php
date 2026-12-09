@@ -56,21 +56,21 @@ class CoverImage
         $size = @getimagesizefromstring($contents);
         if ($size === false) {
             throw ValidationException::withMessages([
-                'cover' => 'ফাইলটি একটি বৈধ ছবি নয়।',
+                'cover' => __('ui.cover.not_image'),
             ]);
         }
 
         [$srcWidth, $srcHeight] = $size;
         if ($srcWidth > self::MAX_DIMENSION || $srcHeight > self::MAX_DIMENSION || $srcWidth < 1 || $srcHeight < 1) {
             throw ValidationException::withMessages([
-                'cover' => 'ছবিটি খুব বড় — সর্বোচ্চ ৬০০০ পিক্সেল পর্যন্ত চলবে।',
+                'cover' => __('ui.cover.too_large'),
             ]);
         }
 
         $source = @imagecreatefromstring($contents);
         if ($source === false) {
             throw ValidationException::withMessages([
-                'cover' => 'ফাইলটি একটি বৈধ ছবি নয়।',
+                'cover' => __('ui.cover.not_image'),
             ]);
         }
 

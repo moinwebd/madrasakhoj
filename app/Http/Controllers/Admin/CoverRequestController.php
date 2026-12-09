@@ -30,20 +30,20 @@ class CoverRequestController extends Controller
     public function approve(Request $request, CoverRequest $coverRequest)
     {
         if ($coverRequest->status !== 'pending') {
-            return back()->with('error', 'এই অনুরোধটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_request'));
         }
 
         $madrasah = $coverRequest->madrasah;
         $disk = Storage::disk('public');
 
         if (! $coverRequest->path || ! $disk->exists($coverRequest->path)) {
-            return back()->with('error', 'অপেক্ষমাণ ছবির ফাইলটি পাওয়া যায়নি — অনুরোধটি অনুমোদন করা হয়নি।');
+            return back()->with('error', __('ui.flash.cover_request_file_missing'));
         }
 
         // Move covers/pending/xxx.webp → covers/xxx.webp.
         $newPath = 'covers/'.basename($coverRequest->path);
         if (! $disk->move($coverRequest->path, $newPath)) {
-            return back()->with('error', 'ছবি সরানো যায়নি — আবার চেষ্টা করুন।');
+            return back()->with('error', __('ui.flash.cover_remove_failed'));
         }
 
         $oldPath = $madrasah->cover_image_path;
@@ -69,7 +69,7 @@ class CoverRequestController extends Controller
             'কভার ছবির অনুরোধ অনুমোদন: '.($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', 'কভার ছবির অনুরোধ অনুমোদন করা হয়েছে — নতুন ছবিটি এখন প্রোফাইলে দেখাবে।');
+        return back()->with('success', __('ui.flash.cover_request_approved'));
     }
 
     public function reject(Request $request, CoverRequest $coverRequest)
@@ -77,7 +77,7 @@ class CoverRequestController extends Controller
         $request->validate(['admin_notes' => ['nullable', 'string', 'max:1000']]);
 
         if ($coverRequest->status !== 'pending') {
-            return back()->with('error', 'এই অনুরোধটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_request'));
         }
 
         CoverImage::delete($coverRequest->path);
@@ -95,6 +95,6 @@ class CoverRequestController extends Controller
             'কভার ছবির অনুরোধ বাতিল: '.($coverRequest->madrasah->name_bn ?? $coverRequest->madrasah->name)
         );
 
-        return back()->with('success', 'অনুরোধটি বাতিল করা হয়েছে — আগের কভার ছবিই থাকবে।');
+        return back()->with('success', __('ui.flash.cover_request_rejected'));
     }
 }

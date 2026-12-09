@@ -28,6 +28,6 @@ class LinkCheck extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return __('ui.status.'.$this->status);
     }
 }

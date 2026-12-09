@@ -62,7 +62,7 @@ class AdminController extends Controller
     public function approveSubmission(Request $request, Submission $submission)
     {
         if ($submission->status !== 'pending') {
-            return back()->with('error', 'এই জমাটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed'));
         }
 
         $madrasah = null;
@@ -80,7 +80,7 @@ class AdminController extends Controller
                 $names = collect($candidates)
                     ->map(fn ($c) => $c['madrasah']->name_bn ?? $c['madrasah']->name)
                     ->implode(', ');
-                return back()->with('error', 'সম্ভাব্য ডুপ্লিকেট আছে — অনুমোদন করা হয়নি: '.$names.'। ডুপ্লিকেট পাতায় দেখে নিন।');
+                return back()->with('error', __('ui.flash.duplicate_blocked', ['names' => $names]));
             }
             $madrasah = $this->createMadrasahFromSubmission($submission);
             AdminLog::verifyHistory($madrasah, 'created', 'জমা থেকে তৈরি');
@@ -95,8 +95,8 @@ class AdminController extends Controller
         AdminLog::record('submission.approve', $submission, 'জমা অনুমোদন করা হয়েছে ('.$submission->kindLabel().')');
 
         $message = $submission->kind === 'new_madrasah'
-            ? 'অনুমোদন করা হয়েছে — মাদ্রাসাটি তৈরি হয়েছে, তবে এখনো যাচাই করা হয়নি। আলাদাভাবে যাচাই করুন।'
-            : 'দাবিটি অনুমোদন করা হয়েছে। প্রোফাইলে কোনো পরিবর্তন করা হয়নি — মালিকানা যাচাই করে আলাদাভাবে ঠিক করতে হবে।';
+            ? __('ui.flash.submission_approved_new')
+            : __('ui.flash.claim_approved');
 
         return back()->with('success', $message);
     }
@@ -106,7 +106,7 @@ class AdminController extends Controller
         $request->validate(['admin_notes' => ['nullable', 'string', 'max:1000']]);
 
         if ($submission->status !== 'pending') {
-            return back()->with('error', 'এই জমাটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed'));
         }
 
         $submission->update([
@@ -117,7 +117,7 @@ class AdminController extends Controller
         ]);
         AdminLog::record('submission.reject', $submission, 'জমা বাতিল করা হয়েছে ('.$submission->kindLabel().')');
 
-        return back()->with('success', 'জমাটি বাতিল করা হয়েছে।');
+        return back()->with('success', __('ui.flash.submission_rejected'));
     }
 
     /** Mark a madrasah verified (after the admin has checked the facts). */
@@ -138,7 +138,7 @@ class AdminController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('success', 'মাদ্রাসাটি যাচাই করা হয়েছে এবং এখন প্রকাশিত।');
+        return back()->with('success', __('ui.flash.madrasah_verified'));
     }
 
     public function approveJob(Job $job)
@@ -146,7 +146,7 @@ class AdminController extends Controller
         $job->update(['status' => 'approved']);
         AdminLog::record('job.approve', $job, 'চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে: '.$job->title);
 
-        return back()->with('success', 'চাকরির বিজ্ঞপ্তিটি প্রকাশিত হয়েছে।');
+        return back()->with('success', __('ui.flash.job_published'));
     }
 
     public function rejectJob(Job $job)
@@ -154,7 +154,7 @@ class AdminController extends Controller
         $job->update(['status' => 'rejected']);
         AdminLog::record('job.reject', $job, 'চাকরির বিজ্ঞপ্তি বাতিল করা হয়েছে: '.$job->title);
 
-        return back()->with('success', 'চাকরির বিজ্ঞপ্তিটি বাতিল করা হয়েছে।');
+        return back()->with('success', __('ui.flash.job_rejected'));
     }
 
     public function markApplicationReviewed(JobApplication $application)
@@ -162,7 +162,7 @@ class AdminController extends Controller
         $application->update(['status' => 'reviewed']);
         AdminLog::record('application.reviewed', $application, 'আবেদন পর্যালোচিত হিসেবে চিহ্নিত: '.$application->name);
 
-        return back()->with('success', 'আবেদনটি পর্যালোচিত হিসেবে চিহ্নিত করা হয়েছে।');
+        return back()->with('success', __('ui.flash.application_reviewed'));
     }
 
     /**
@@ -172,25 +172,25 @@ class AdminController extends Controller
     public function approveReview(Review $review)
     {
         if ($review->status !== 'pending') {
-            return back()->with('error', 'এই রিভিউটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_review'));
         }
 
         $review->update(['status' => 'approved']);
         AdminLog::record('review.approve', $review, 'রিভিউ প্রকাশিত হয়েছে: '.($review->madrasah->name_bn ?? $review->madrasah->name));
 
-        return back()->with('success', 'রিভিউটি প্রকাশিত হয়েছে।');
+        return back()->with('success', __('ui.flash.review_published'));
     }
 
     public function rejectReview(Review $review)
     {
         if ($review->status !== 'pending') {
-            return back()->with('error', 'এই রিভিউটি ইতিমধ্যে পর্যালোচনা করা হয়েছে।');
+            return back()->with('error', __('ui.flash.already_reviewed_review'));
         }
 
         $review->update(['status' => 'rejected']);
         AdminLog::record('review.reject', $review, 'রিভিউ বাতিল করা হয়েছে: '.($review->madrasah->name_bn ?? $review->madrasah->name));
 
-        return back()->with('success', 'রিভিউটি বাতিল করা হয়েছে।');
+        return back()->with('success', __('ui.flash.review_rejected'));
     }
 
     /**

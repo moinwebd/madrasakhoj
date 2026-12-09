@@ -42,6 +42,12 @@ class UpdateRequestFields
         'residential' => 'আবাসিক',
     ];
 
+    /** Label for a field in the current locale. */
+    public static function label(string $field): string
+    {
+        return __('ui.fields.'.$field);
+    }
+
     public static function rules(): array
     {
         $year = (int) date('Y');

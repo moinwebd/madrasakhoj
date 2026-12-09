@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', ($madrasah->name_bn ?? $madrasah->name) . ' — মাদ্রাসাখোঁজ')
-@section('meta_description', ($madrasah->name_bn ?? $madrasah->name) . ' — ' . ($madrasah->district?->name_bn ?? '') . ' জেলার ' . $madrasah->typeLabel() . ' মাদ্রাসা। ঠিকানা, ফোন ও ভর্তির তথ্য দেখুন।')
+@section('title', $madrasah->displayName() . ' — ' . __('ui.site_name'))
+@section('meta_description', __('ui.seo.profile_meta', ['name' => $madrasah->displayName(), 'district' => $madrasah->district?->displayName() ?? '', 'type' => $madrasah->typeLabel()]))
 @section('canonical', url('/madrasahs/' . $madrasah->slug))
 @section('og_url', url('/madrasahs/' . $madrasah->slug))
 @section('og_type', 'profile')
@@ -9,7 +9,7 @@
      the square logo fallback from the layout. --}}
 @if($madrasah->coverImageUrl())
     @section('og_image', $madrasah->coverImageUrl())
-    @section('og_image_alt', ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি')
+    @section('og_image_alt', __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]))
 @endif
 
 @push('head')
@@ -32,8 +32,8 @@
         $schema['address'] = array_filter([
             '@type' => 'PostalAddress',
             'streetAddress' => $madrasah->address,
-            'addressLocality' => $madrasah->upazila?->name_bn,
-            'addressRegion' => $madrasah->district?->name_bn,
+            'addressLocality' => $madrasah->upazila?->displayName(),
+            'addressRegion' => $madrasah->district?->displayName(),
             'addressCountry' => 'BD',
         ], fn ($v) => $v !== null && $v !== '');
     }
@@ -53,27 +53,27 @@
 {{-- Breadcrumb: Home > District > Upazila (when known) > Madrasah. --}}
 @php
     $breadcrumbItems = [
-        ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
+        ['name' => __('ui.site_name'), 'url' => url('/')],
     ];
     if ($madrasah->district) {
-        $breadcrumbItems[] = ['name' => $madrasah->district->genitiveName() . ' মাদ্রাসা', 'url' => url('/jela/' . $madrasah->district->slug)];
+        $breadcrumbItems[] = ['name' => $madrasah->district->madrasahsLabel(), 'url' => url('/jela/' . $madrasah->district->slug)];
     }
     if ($madrasah->upazila) {
-        $breadcrumbItems[] = ['name' => $madrasah->upazila->genitiveName() . ' মাদ্রাসা', 'url' => url('/upazila/' . $madrasah->upazila->slug)];
+        $breadcrumbItems[] = ['name' => $madrasah->upazila->madrasahsLabel(), 'url' => url('/upazila/' . $madrasah->upazila->slug)];
     }
-    $breadcrumbItems[] = ['name' => $madrasah->name_bn ?? $madrasah->name, 'url' => url('/madrasahs/' . $madrasah->slug)];
+    $breadcrumbItems[] = ['name' => $madrasah->displayName(), 'url' => url('/madrasahs/' . $madrasah->slug)];
 @endphp
 @include('partials.breadcrumb-jsonld', ['items' => $breadcrumbItems])
 @endpush
 
 @section('content')
-<a href="{{ route('madrasahs.index') }}" class="text-sm text-emerald-800 underline">← সব মাদ্রাসা</a>
+<a href="{{ route('madrasahs.index') }}" class="text-sm text-emerald-800 underline">{{ __('ui.profile.back') }}</a>
 
 <article class="mt-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
     {{-- Cover photo (one per madrasah). Nothing is shown when there is
          no cover — no placeholder, no fake image. --}}
     @if($madrasah->coverImageUrl())
-        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি', 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'mb-5 w-full rounded-xl object-cover'])
+        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'mb-5 w-full rounded-xl object-cover'])
     @endif
     <div class="flex flex-wrap gap-2">
         <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">{{ $madrasah->typeLabel() }}</span>
@@ -84,19 +84,21 @@
             <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">{{ $madrasah->genderLabel() }}</span>
         @endif
         @if($madrasah->residential)
-            <span class="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-900">আবাসিক</span>
+            <span class="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-900">{{ __('ui.fields.residential') }}</span>
         @endif
         @if($madrasah->admission_open)
-            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-900">ভর্তি খোলা আছে</span>
+            <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-900">{{ __('ui.profile.admission_ongoing') }}</span>
         @endif
     </div>
 
-    <h1 class="mt-4 text-2xl font-bold leading-snug text-emerald-950 sm:text-3xl">{{ $madrasah->name_bn ?? $madrasah->name }}</h1>
-    <p class="text-stone-500">{{ $madrasah->name }}</p>
+    <h1 class="mt-4 text-2xl font-bold leading-snug text-emerald-950 sm:text-3xl">{{ $madrasah->displayName() }}</h1>
+    @if($madrasah->secondaryName())
+        <p class="text-stone-500">{{ $madrasah->secondaryName() }}</p>
+    @endif
 
     <form action="{{ route('favorites.toggle', $madrasah->slug) }}" method="POST" class="mt-4">
         @csrf
-        <button type="submit" class="rounded-lg px-4 py-2 text-sm font-bold ring-1 {{ $isFavorite ? 'bg-amber-100 text-amber-800 ring-amber-300' : 'bg-white text-stone-700 ring-stone-200 hover:ring-amber-400' }}">{{ $isFavorite ? '★ পছন্দ করা হয়েছে — তালিকা থেকে সরান' : '☆ পছন্দের তালিকায় যোগ করুন' }}</button>
+        <button type="submit" class="rounded-lg px-4 py-2 text-sm font-bold ring-1 {{ $isFavorite ? 'bg-amber-100 text-amber-800 ring-amber-300' : 'bg-white text-stone-700 ring-stone-200 hover:ring-amber-400' }}">{{ $isFavorite ? __('ui.profile.favorite_remove') : __('ui.profile.favorite_add') }}</button>
     </form>
 
     @if($madrasah->description)
@@ -105,62 +107,62 @@
 
     <dl class="mt-6 grid gap-4 border-t border-stone-100 pt-6 sm:grid-cols-2">
         @if($madrasah->address)
-            <div><dt class="text-sm font-bold text-stone-500">ঠিকানা</dt><dd class="mt-1">{{ $madrasah->address }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.profile.address') }}</dt><dd class="mt-1">{{ $madrasah->address }}</dd></div>
         @endif
-        <div><dt class="text-sm font-bold text-stone-500">জেলা / বিভাগ</dt>
+        <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.profile.district_division') }}</dt>
             <dd class="mt-1">
                 @if($madrasah->upazila)
-                    <a href="{{ route('upazilas.show', $madrasah->upazila->slug) }}" class="text-emerald-800 underline">{{ $madrasah->upazila->name_bn }}</a> উপজেলা,
+                    <a href="{{ route('upazilas.show', $madrasah->upazila->slug) }}" class="text-emerald-800 underline">{{ $madrasah->upazila->displayName() }}</a> {{ __('ui.location.upazila_suffix') }},
                 @endif
                 @if($madrasah->district)
-                    <a href="{{ route('districts.show', $madrasah->district->slug) }}" class="text-emerald-800 underline">{{ $madrasah->district->name_bn }}</a>
+                    <a href="{{ route('districts.show', $madrasah->district->slug) }}" class="text-emerald-800 underline">{{ $madrasah->district->displayName() }}</a>
                 @endif
                 @if($madrasah->division)
-                    , {{ $madrasah->division->name_bn }} বিভাগ
+                    , {{ $madrasah->division->displayName() }} {{ __('ui.location.division_suffix') }}
                 @endif
             </dd>
         </div>
         @if($madrasah->phone)
-            <div><dt class="text-sm font-bold text-stone-500">ফোন</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'phone']) }}" class="font-semibold text-emerald-800">{{ $madrasah->phone }}</a></dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.profile.phone') }}</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'phone']) }}" class="font-semibold text-emerald-800">{{ $madrasah->phone }}</a></dd></div>
         @endif
         @if($madrasah->email)
-            <div><dt class="text-sm font-bold text-stone-500">ইমেইল</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'email']) }}" class="text-emerald-800 underline">{{ $madrasah->email }}</a></dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.profile.email') }}</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'email']) }}" class="text-emerald-800 underline">{{ $madrasah->email }}</a></dd></div>
         @endif
         @if($madrasah->website)
-            <div><dt class="text-sm font-bold text-stone-500">ওয়েবসাইট</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'website']) }}" target="_blank" rel="noopener" class="text-emerald-800 underline">{{ $madrasah->website }}</a></dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.profile.website') }}</dt><dd class="mt-1"><a href="{{ route('madrasahs.contact', [$madrasah->slug, 'website']) }}" target="_blank" rel="noopener" class="text-emerald-800 underline">{{ $madrasah->website }}</a></dd></div>
         @endif
         @if($madrasah->founded_year)
-            <div><dt class="text-sm font-bold text-stone-500">প্রতিষ্ঠার সাল</dt><dd class="mt-1">{{ $madrasah->founded_year }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.founded_year') }}</dt><dd class="mt-1">{{ \App\Support\Numbers::format($madrasah->founded_year) }}</dd></div>
         @endif
         @if($madrasah->muhtamim)
-            <div><dt class="text-sm font-bold text-stone-500">মুহতামিম / অধ্যক্ষ</dt><dd class="mt-1">{{ $madrasah->muhtamim }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.muhtamim') }}</dt><dd class="mt-1">{{ $madrasah->muhtamim }}</dd></div>
         @endif
         @if($madrasah->teachers_count)
-            <div><dt class="text-sm font-bold text-stone-500">শিক্ষক সংখ্যা</dt><dd class="mt-1">{{ $madrasah->teachers_count }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.teachers_count') }}</dt><dd class="mt-1">{{ \App\Support\Numbers::format($madrasah->teachers_count) }}</dd></div>
         @endif
         @if($madrasah->students_count)
-            <div><dt class="text-sm font-bold text-stone-500">ছাত্র সংখ্যা</dt><dd class="mt-1">{{ $madrasah->students_count }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.students_count') }}</dt><dd class="mt-1">{{ \App\Support\Numbers::format($madrasah->students_count) }}</dd></div>
         @endif
         @if($madrasah->eiin)
             <div><dt class="text-sm font-bold text-stone-500">EIIN</dt><dd class="mt-1">{{ $madrasah->eiin }}</dd></div>
         @endif
         @if($madrasah->departments)
-            <div><dt class="text-sm font-bold text-stone-500">বিভাগসমূহ</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->departments }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.departments') }}</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->departments }}</dd></div>
         @endif
         @if($madrasah->facilities)
-            <div><dt class="text-sm font-bold text-stone-500">সুবিধা</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->facilities }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.facilities') }}</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->facilities }}</dd></div>
         @endif
         @if($madrasah->boards)
-            <div><dt class="text-sm font-bold text-stone-500">শিক্ষা বোর্ড</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->boards }}</dd></div>
+            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.fields.boards') }}</dt><dd class="mt-1 whitespace-pre-line">{{ $madrasah->boards }}</dd></div>
         @endif
     </dl>
 
     {{-- Admission info (Phase 2): open/closed + free-text details. --}}
     @if($madrasah->admission_open || $madrasah->admission_info)
         <section class="mt-6 rounded-xl bg-emerald-50/70 p-4 ring-1 ring-emerald-100">
-            <h2 class="font-bold text-emerald-950">ভর্তির তথ্য</h2>
+            <h2 class="font-bold text-emerald-950">{{ __('ui.profile.admission_heading') }}</h2>
             @if($madrasah->admission_open)
-                <p class="mt-1 inline-block rounded-full bg-emerald-700 px-3 py-1 text-sm font-bold text-white">ভর্তি চলছে</p>
+                <p class="mt-1 inline-block rounded-full bg-emerald-700 px-3 py-1 text-sm font-bold text-white">{{ __('ui.profile.admission_ongoing') }}</p>
             @endif
             @if($madrasah->admission_info)
                 <p class="mt-2 whitespace-pre-line leading-relaxed">{{ $madrasah->admission_info }}</p>
@@ -170,12 +172,12 @@
 
     @if($madrasah->address)
         <a class="mt-6 inline-block rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white"
-           href="https://www.google.com/maps/search/?api=1&query={{ urlencode($madrasah->name . ' ' . $madrasah->address) }}" target="_blank" rel="noopener">ম্যাপে দেখুন</a>
+           href="https://www.google.com/maps/search/?api=1&query={{ urlencode($madrasah->name . ' ' . $madrasah->address) }}" target="_blank" rel="noopener">{{ __('ui.profile.view_on_map') }}</a>
     @endif
 
     @if($madrasah->jobs->isNotEmpty())
         <section class="mt-8 border-t border-stone-100 pt-6">
-            <h2 class="text-lg font-bold text-emerald-950">এই মাদ্রাসার চাকরির বিজ্ঞপ্তি</h2>
+            <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.profile.jobs_at') }}</h2>
             <ul class="mt-3 space-y-2">
                 @foreach($madrasah->jobs as $job)
                     <li><a href="{{ route('jobs.show', $job->id) }}" class="text-emerald-800 underline">{{ $job->title }}</a></li>
@@ -187,16 +189,16 @@
     {{-- Verified reviews (Phase 3): only admin-approved reviews are shown,
          with the average rating. A pending review is never visible here. --}}
     <section class="mt-8 border-t border-stone-100 pt-6">
-        <h2 class="text-lg font-bold text-emerald-950">রিভিউ</h2>
+        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.profile.reviews_heading') }}</h2>
 
         @if($averageRating !== null)
             <p class="mt-2 text-lg">
                 <span class="font-bold text-amber-600">{{ str_repeat('★', (int) round($averageRating)) }}{{ str_repeat('☆', 5 - (int) round($averageRating)) }}</span>
-                <span class="font-bold">{{ \App\Support\Bengali::digits(number_format($averageRating, 1)) }}</span>
-                <span class="text-sm text-stone-500">({{ \App\Support\Bengali::digits($reviewsCount) }}টি রিভিউ)</span>
+                <span class="font-bold">{{ \App\Support\Numbers::format(number_format($averageRating, 1)) }}</span>
+                <span class="text-sm text-stone-500">({{ trans_choice('ui.counts.reviews', $reviewsCount, ['count' => \App\Support\Numbers::format($reviewsCount)]) }})</span>
             </p>
         @else
-            <p class="mt-2 text-sm text-stone-500">এখনো কোনো রিভিউ নেই — প্রথম রিভিউটি আপনিই লিখুন।</p>
+            <p class="mt-2 text-sm text-stone-500">{{ __('ui.profile.no_reviews') }}</p>
         @endif
 
         @if($madrasah->approvedReviews->isNotEmpty())
@@ -216,50 +218,50 @@
 
         <form action="{{ route('reviews.store', $madrasah->slug) }}" method="POST" class="mt-6 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
             @csrf
-            <h3 class="font-bold text-emerald-950">রিভিউ লিখুন</h3>
-            <p class="mt-1 text-xs text-stone-500">রিভিউটি যাচাইয়ের পর প্রোফাইলে দেখা যাবে।</p>
+            <h3 class="font-bold text-emerald-950">{{ __('ui.profile.write_review') }}</h3>
+            <p class="mt-1 text-xs text-stone-500">{{ __('ui.profile.review_note') }}</p>
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
-                    <label for="review-name" class="text-sm font-bold">আপনার নাম *</label>
+                    <label for="review-name" class="text-sm font-bold">{{ __('ui.profile.your_name') }} *</label>
                     <input id="review-name" type="text" name="name" value="{{ old('name') }}" required maxlength="255" class="mt-1 w-full rounded-lg border px-3 py-2">
                     @error('name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="review-rating" class="text-sm font-bold">রেটিং *</label>
+                    <label for="review-rating" class="text-sm font-bold">{{ __('ui.profile.rating') }} *</label>
                     <select id="review-rating" name="rating" required class="mt-1 w-full rounded-lg border px-3 py-2">
-                        <option value="">বেছে নিন</option>
-                        <option value="5" @selected(old('rating') == '5')>৫ — খুব ভালো</option>
-                        <option value="4" @selected(old('rating') == '4')>৪ — ভালো</option>
-                        <option value="3" @selected(old('rating') == '3')>৩ — মোটামুটি</option>
-                        <option value="2" @selected(old('rating') == '2')>২ — খারাপ</option>
-                        <option value="1" @selected(old('rating') == '1')>১ — খুব খারাপ</option>
+                        <option value="">{{ __('ui.common.choose') }}</option>
+                        <option value="5" @selected(old('rating') == '5')>{{ __('ui.profile.rating_5') }}</option>
+                        <option value="4" @selected(old('rating') == '4')>{{ __('ui.profile.rating_4') }}</option>
+                        <option value="3" @selected(old('rating') == '3')>{{ __('ui.profile.rating_3') }}</option>
+                        <option value="2" @selected(old('rating') == '2')>{{ __('ui.profile.rating_2') }}</option>
+                        <option value="1" @selected(old('rating') == '1')>{{ __('ui.profile.rating_1') }}</option>
                     </select>
                     @error('rating')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
             </div>
             <div class="mt-3">
-                <label for="review-comment" class="text-sm font-bold">আপনার মতামত *</label>
+                <label for="review-comment" class="text-sm font-bold">{{ __('ui.profile.your_comment') }} *</label>
                 <textarea id="review-comment" name="comment" required maxlength="2000" rows="3" class="mt-1 w-full rounded-lg border px-3 py-2">{{ old('comment') }}</textarea>
                 @error('comment')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
-            <button type="submit" class="mt-3 rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">রিভিউ জমা দিন</button>
+            <button type="submit" class="mt-3 rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">{{ __('ui.profile.submit_review') }}</button>
         </form>
     </section>
 
     <footer class="mt-8 border-t border-stone-100 pt-4 text-sm text-stone-500">
         @if($madrasah->source)
-            <p>তথ্যের উৎস: {{ $madrasah->source }}</p>
+            <p>{{ __('ui.profile.source') }}: {{ $madrasah->source }}</p>
         @endif
         @if($madrasah->last_verified_at)
-            <p>শেষ যাচাই: {{ $madrasah->last_verified_at->format('d/m/Y') }}</p>
+            <p>{{ __('ui.profile.last_verified') }}: {{ $madrasah->last_verified_at->format('d/m/Y') }}</p>
         @endif
-        <p>শেষ আপডেট: {{ $madrasah->updated_at->format('d/m/Y') }}</p>
+        <p>{{ __('ui.profile.last_updated') }}: {{ $madrasah->updated_at->format('d/m/Y') }}</p>
         @if($madrasah->data_notes)
-            <p class="mt-2 rounded-lg bg-amber-50 p-3 text-amber-900">যাচাই বাকি তথ্য: {{ $madrasah->data_notes }}</p>
+            <p class="mt-2 rounded-lg bg-amber-50 p-3 text-amber-900">{{ __('ui.profile.pending_verification') }}: {{ $madrasah->data_notes }}</p>
         @endif
-        <p class="mt-2">তথ্য ভুল মনে হলে মাদ্রাসা কর্তৃপক্ষ সংশোধনের অনুরোধ করতে পারেন।</p>
+        <p class="mt-2">{{ __('ui.profile.correction_note') }}</p>
         <p class="mt-2">
-            <a href="{{ route('claims.create', $madrasah->slug) }}" class="font-semibold text-emerald-800 underline">এই প্রোফাইলটি আমার — দাবি করুন</a>
+            <a href="{{ route('claims.create', $madrasah->slug) }}" class="font-semibold text-emerald-800 underline">{{ __('ui.profile.claim_link') }}</a>
         </p>
     </footer>
 </article>

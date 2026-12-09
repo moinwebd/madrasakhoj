@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'আমদানির যাচাই — অ্যাডমিন')
+@section('title', __('ui.admin.import_preview_title') . ' — ' . __('ui.nav.admin'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">আমদানির যাচাই</h1>
-<p class="mt-1 text-sm text-stone-500">যেসব সারিতে টিক দেওয়া আছে শুধু সেগুলোই আমদানি হবে। ভুল সারি আর ডুপ্লিকেট সারি আগে থেকেই টিক ছাড়া আছে — চাইলে আপনিও টিক তুলে দিতে পারেন।</p>
+<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.import_preview_title') }}</h1>
+<p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.import_preview_intro') }}</p>
 
 @php
     $validCount = collect($rows)->filter(fn ($r) => $r['errors'] === [] && $r['duplicates'] === [])->count();
 @endphp
-<p class="mt-2 text-sm text-stone-600">মোট {{ count($rows) }}টি সারি — {{ $validCount }}টি আমদানির উপযোগী।</p>
+<p class="mt-2 text-sm text-stone-600">{{ __('ui.admin.rows_total', ['total' => \App\Support\Numbers::format(count($rows)), 'valid' => \App\Support\Numbers::format($validCount)]) }}</p>
 
 <form action="{{ route('admin.import.confirm') }}" method="POST">
     @csrf
@@ -23,16 +23,16 @@
                     <span>
                         <span class="font-semibold text-emerald-900">{{ $row['data']['name_bn'] ?? $row['data']['name'] ?? '—' }}</span>
                         <span class="text-sm text-stone-500">
-                            @if($row['data']['type'] ?? null) · {{ \App\Models\Madrasah::TYPES[$row['data']['type']] ?? $row['data']['type'] }} @endif
+                            @if($row['data']['type'] ?? null) · {{ isset(\App\Models\Madrasah::TYPES[$row['data']['type']]) ? __('ui.types.'.$row['data']['type']) : $row['data']['type'] }} @endif
                             @if($row['data']['phone'] ?? null) · {{ $row['data']['phone'] }} @endif
                         </span>
                         @if($row['errors'] !== [])
-                            <span class="mt-1 block text-sm font-semibold text-red-700">ভুল: {{ implode(' ', $row['errors']) }}</span>
+                            <span class="mt-1 block text-sm font-semibold text-red-700">{{ __('ui.admin.error_label') }}: {{ implode(' ', $row['errors']) }}</span>
                         @endif
                         @if($row['duplicates'] !== [])
-                            <span class="mt-1 block text-sm font-semibold text-amber-800">সম্ভাব্য ডুপ্লিকেট:
+                            <span class="mt-1 block text-sm font-semibold text-amber-800">{{ __('ui.admin.possible_duplicate') }}:
                                 @foreach($row['duplicates'] as $d)
-                                    {{ $d['madrasah']->name_bn ?? $d['madrasah']->name }}{{ ! $loop->last ? ', ' : '' }}
+                                    {{ $d['madrasah']->displayName() }}{{ ! $loop->last ? ', ' : '' }}
                                 @endforeach
                             </span>
                         @endif
@@ -43,8 +43,8 @@
     </div>
 
     <div class="mt-4 flex gap-2">
-        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">টিক দেওয়া সারি আমদানি করুন</button>
-        <a href="{{ route('admin.import.create') }}" class="rounded-lg bg-stone-200 px-4 py-2 font-bold text-stone-700">বাতিল করুন</a>
+        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">{{ __('ui.admin.import_selected') }}</button>
+        <a href="{{ route('admin.import.create') }}" class="rounded-lg bg-stone-200 px-4 py-2 font-bold text-stone-700">{{ __('ui.common.cancel') }}</a>
     </div>
 </form>
 @endsection

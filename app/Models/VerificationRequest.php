@@ -44,9 +44,9 @@ class VerificationRequest extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            'approved' => 'অনুমোদিত',
-            'rejected' => 'বাতিল',
-            default => 'অপেক্ষমাণ',
+            'approved' => __('ui.status.approved'),
+            'rejected' => __('ui.status.rejected'),
+            default => __('ui.status.pending'),
         };
     }
 }

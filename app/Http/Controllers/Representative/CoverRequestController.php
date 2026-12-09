@@ -47,7 +47,7 @@ class CoverRequestController extends Controller
             'status' => 'pending',
         ]);
 
-        return back()->with('success', 'কভার ছবির অনুরোধ জমা হয়েছে — অ্যাডমিন অনুমোদন করলে তবেই প্রোফাইলে দেখাবে।');
+        return back()->with('success', __('ui.flash.cover_request_submitted'));
     }
 
     /** Cancel the rep's own pending cover request (removes the file). */
@@ -58,12 +58,12 @@ class CoverRequestController extends Controller
         $pending = $madrasah->coverRequests()->pending()->first();
 
         if (! $pending) {
-            return back()->with('error', 'বাতিল করার মতো কোনো অপেক্ষমাণ কভার অনুরোধ নেই।');
+            return back()->with('error', __('ui.flash.no_pending_cover'));
         }
 
         CoverImage::delete($pending->path);
         $pending->delete();
 
-        return back()->with('success', 'কভার ছবির অনুরোধ বাতিল করা হয়েছে।');
+        return back()->with('success', __('ui.flash.cover_request_cancelled'));
     }
 }

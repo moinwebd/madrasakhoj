@@ -55,7 +55,7 @@ class SubmissionController extends Controller
 
         return redirect()->route('submissions.create')->with(
             'success',
-            'ধন্যবাদ! আপনার জমা দেওয়া তথ্য পৌঁছেছে। অ্যাডমিন যাচাই করে প্রকাশ করবেন।'
+            __('ui.flash.submission_received')
         );
     }
 }

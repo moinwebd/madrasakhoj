@@ -24,7 +24,8 @@ class UpdateRequestController extends Controller
 
         return view('representatives.update-requests.create', [
             'madrasah' => $madrasah,
-            'labels' => UpdateRequestFields::LABELS,
+            'labels' => collect(UpdateRequestFields::EDITABLE)
+                ->mapWithKeys(fn ($f) => [$f => UpdateRequestFields::label($f)])->all(),
             'types' => Madrasah::TYPES,
             'genders' => Madrasah::GENDERS,
             'levels' => Madrasah::LEVELS,
@@ -42,7 +43,7 @@ class UpdateRequestController extends Controller
         $changes = UpdateRequestFields::diff($madrasah, $validated);
 
         if ($changes === []) {
-            return back()->withInput()->with('error', 'কোনো পরিবর্তন হয়নি — বর্তমান তথ্যের সাথে মিল আছে।');
+            return back()->withInput()->with('error', __('ui.flash.no_changes'));
         }
 
         MadrasahUpdateRequest::create([
@@ -53,6 +54,6 @@ class UpdateRequestController extends Controller
         ]);
 
         return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
-            ->with('success', 'তথ্য হালনাগাদের অনুরোধ জমা হয়েছে — অ্যাডমিন যাচাই করে অনুমোদন করলে তবেই প্রোফাইলে দেখাবে।');
+            ->with('success', __('ui.flash.update_request_submitted'));
     }
 }

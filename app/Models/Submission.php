@@ -60,11 +60,11 @@ class Submission extends Model
 
     public function kindLabel(): string
     {
-        return self::KINDS[$this->kind] ?? $this->kind;
+        return __('ui.status.kind_'.$this->kind);
     }
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return __('ui.status.'.$this->status);
     }
 }

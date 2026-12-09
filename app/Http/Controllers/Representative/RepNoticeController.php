@@ -44,6 +44,6 @@ class RepNoticeController extends Controller
         ]);
 
         return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
-            ->with('success', 'নোটিশ খসড়া হিসেবে জমা হয়েছে — অ্যাডমিন প্রকাশ করলে তবেই নোটিশ বোর্ডে দেখাবে।');
+            ->with('success', __('ui.flash.notice_draft_submitted'));
     }
 }

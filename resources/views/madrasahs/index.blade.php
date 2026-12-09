@@ -1,40 +1,40 @@
 @extends('layouts.app')
 
-{{-- Filtered listings get a specific title/meta (e.g. "কওমি মাদ্রাসা |
-     MadrasaKhoj"); the unfiltered list keeps the generic one. --}}
+{{-- Filtered listings get a specific title/meta; the unfiltered list
+     keeps the generic one. --}}
 @php
     $filterDistrict = request('district') ? $districts->firstWhere('slug', request('district')) : null;
-    $filterType = request('type') && isset($types[request('type')]) ? $types[request('type')] : null;
+    $filterTypeKey = request('type') && isset($types[request('type')]) ? request('type') : null;
     $filterDivision = request('division') ? $divisions->firstWhere('slug', request('division')) : null;
     $filterUpazila = $selectedUpazila ?? null;
-    $listTitle = 'মাদ্রাসার তালিকা — মাদ্রাসাখোঁজ';
-    $listDesc = 'বাংলাদেশের যাচাই করা মাদ্রাসার তালিকা — জেলা, উপজেলা, ধরন ও লিঙ্গ অনুযায়ী খুঁজুন, ঠিকানা ও ফোন নম্বরসহ।';
+    $listTitle = __('ui.seo.listing_title');
+    $listDesc = __('ui.seo.listing_desc');
     if ($filterUpazila) {
-        $listTitle = $filterUpazila->genitiveName() . ' মাদ্রাসা | MadrasaKhoj';
-        $listDesc = $filterUpazila->genitiveName() . ' যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।';
+        $listTitle = $filterUpazila->madrasahsLabel() . ' | MadrasaKhoj';
+        $listDesc = __('ui.seo.list_desc_place', ['label' => $filterUpazila->madrasahsLabel()]);
     } elseif ($filterDistrict) {
-        $listTitle = $filterDistrict->genitiveName() . ' মাদ্রাসা | MadrasaKhoj';
-        $listDesc = $filterDistrict->genitiveName() . ' যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।';
-    } elseif ($filterType) {
-        $listTitle = $filterType . ' মাদ্রাসা | MadrasaKhoj';
-        $listDesc = 'বাংলাদেশের ' . $filterType . ' মাদ্রাসার যাচাই করা তালিকা — ঠিকানা, ফোন ও ভর্তির তথ্যসহ।';
+        $listTitle = $filterDistrict->madrasahsLabel() . ' | MadrasaKhoj';
+        $listDesc = __('ui.seo.list_desc_place', ['label' => $filterDistrict->madrasahsLabel()]);
+    } elseif ($filterTypeKey) {
+        $listTitle = __('ui.seo.type_madrasahs', ['type' => __('ui.types.'.$filterTypeKey)]) . ' | MadrasaKhoj';
+        $listDesc = __('ui.seo.list_desc_type', ['type' => __('ui.types.'.$filterTypeKey)]);
     } elseif ($filterDivision) {
-        $listTitle = $filterDivision->name_bn . ' বিভাগের মাদ্রাসা | MadrasaKhoj';
-        $listDesc = $filterDivision->name_bn . ' বিভাগের যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।';
+        $listTitle = $filterDivision->madrasahsLabel() . ' | MadrasaKhoj';
+        $listDesc = __('ui.seo.list_desc_division', ['place' => $filterDivision->displayName()]);
     }
     // Breadcrumb: Home > Listing, plus the active filter as a third crumb.
     $breadcrumbItems = [
-        ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
-        ['name' => 'মাদ্রাসার তালিকা', 'url' => url('/madrasahs')],
+        ['name' => __('ui.site_name'), 'url' => url('/')],
+        ['name' => __('ui.listing.heading'), 'url' => url('/madrasahs')],
     ];
     if ($filterUpazila) {
-        $breadcrumbItems[] = ['name' => $filterUpazila->genitiveName() . ' মাদ্রাসা', 'url' => url()->full()];
+        $breadcrumbItems[] = ['name' => $filterUpazila->madrasahsLabel(), 'url' => url()->full()];
     } elseif ($filterDistrict) {
-        $breadcrumbItems[] = ['name' => $filterDistrict->genitiveName() . ' মাদ্রাসা', 'url' => url()->full()];
-    } elseif ($filterType) {
-        $breadcrumbItems[] = ['name' => $filterType . ' মাদ্রাসা', 'url' => url()->full()];
+        $breadcrumbItems[] = ['name' => $filterDistrict->madrasahsLabel(), 'url' => url()->full()];
+    } elseif ($filterTypeKey) {
+        $breadcrumbItems[] = ['name' => __('ui.seo.type_madrasahs', ['type' => __('ui.types.'.$filterTypeKey)]), 'url' => url()->full()];
     } elseif ($filterDivision) {
-        $breadcrumbItems[] = ['name' => $filterDivision->name_bn . ' বিভাগের মাদ্রাসা', 'url' => url()->full()];
+        $breadcrumbItems[] = ['name' => $filterDivision->madrasahsLabel(), 'url' => url()->full()];
     }
 @endphp
 @push('head')
@@ -45,76 +45,76 @@
 @section('canonical', url('/madrasahs'))
 @section('og_url', url('/madrasahs'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">মাদ্রাসার তালিকা</h1>
-<p class="mt-1 text-sm text-stone-500">{{ $madrasahs->total() }}টি মাদ্রাসা পাওয়া গেছে</p>
+<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.listing.heading') }}</h1>
+<p class="mt-1 text-sm text-stone-500">{{ trans_choice('ui.counts.found_madrasahs', $madrasahs->total(), ['count' => \App\Support\Numbers::format($madrasahs->total())]) }}</p>
 
 <form action="{{ route('madrasahs.index') }}" method="GET" class="mt-4 grid gap-2 rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100 sm:grid-cols-3 lg:grid-cols-4">
-    <input type="text" name="q" value="{{ request('q') }}" placeholder="নাম বা এলাকা দিয়ে খুঁজুন…" class="rounded-lg border px-3 py-2">
+    <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('ui.listing.search_placeholder') }}" class="rounded-lg border px-3 py-2">
     <select name="division" class="rounded-lg border px-3 py-2">
-        <option value="">সব বিভাগ</option>
+        <option value="">{{ __('ui.listing.all_divisions') }}</option>
         @foreach($divisions as $division)
-            <option value="{{ $division->slug }}" @selected(request('division') === $division->slug)>{{ $division->name_bn }}</option>
+            <option value="{{ $division->slug }}" @selected(request('division') === $division->slug)>{{ $division->displayName() }}</option>
         @endforeach
     </select>
     <select name="district" class="rounded-lg border px-3 py-2">
-        <option value="">সব জেলা</option>
+        <option value="">{{ __('ui.listing.all_districts') }}</option>
         @foreach($districts as $district)
-            <option value="{{ $district->slug }}" @selected(request('district') === $district->slug)>{{ $district->name_bn }}</option>
+            <option value="{{ $district->slug }}" @selected(request('district') === $district->slug)>{{ $district->displayName() }}</option>
         @endforeach
     </select>
     @if($selectedDistrict)
         <select name="upazila" class="rounded-lg border px-3 py-2">
-            <option value="">সব উপজেলা ({{ $selectedDistrict->name_bn }})</option>
+            <option value="">{{ __('ui.listing.all_upazilas', ['district' => $selectedDistrict->displayName()]) }}</option>
             @foreach($upazilas as $upazila)
-                <option value="{{ $upazila->slug }}" @selected(request('upazila') === $upazila->slug)>{{ $upazila->name_bn }}</option>
+                <option value="{{ $upazila->slug }}" @selected(request('upazila') === $upazila->slug)>{{ $upazila->displayName() }}</option>
             @endforeach
         </select>
     @else
         <select class="rounded-lg border bg-stone-50 px-3 py-2 text-stone-400" disabled>
-            <option>উপজেলা — আগে জেলা বেছে নিন</option>
+            <option>{{ __('ui.listing.upazila_pick_district') }}</option>
         </select>
     @endif
     <select name="type" class="rounded-lg border px-3 py-2">
-        <option value="">সব ধরন</option>
+        <option value="">{{ __('ui.listing.all_types') }}</option>
         @foreach($types as $key => $label)
-            <option value="{{ $key }}" @selected(request('type') === $key)>{{ $label }}</option>
+            <option value="{{ $key }}" @selected(request('type') === $key)>{{ __('ui.types.'.$key) }}</option>
         @endforeach
     </select>
     <select name="gender" class="rounded-lg border px-3 py-2">
-        <option value="">ছেলে / মেয়ে — সব</option>
+        <option value="">{{ __('ui.listing.gender_all') }}</option>
         @foreach($genders as $key => $label)
-            <option value="{{ $key }}" @selected(request('gender') === $key)>{{ $label }}</option>
+            <option value="{{ $key }}" @selected(request('gender') === $key)>{{ __('ui.genders.'.$key) }}</option>
         @endforeach
     </select>
     <select name="level" class="rounded-lg border px-3 py-2">
-        <option value="">সব স্তর</option>
+        <option value="">{{ __('ui.listing.all_levels') }}</option>
         @foreach($levels as $key => $label)
-            <option value="{{ $key }}" @selected(request('level') === $key)>{{ $label }}</option>
+            <option value="{{ $key }}" @selected(request('level') === $key)>{{ __('ui.levels.'.$key) }}</option>
         @endforeach
     </select>
     <label class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-        <input type="checkbox" name="residential" value="1" @checked(request()->boolean('residential'))> আবাসিক
+        <input type="checkbox" name="residential" value="1" @checked(request()->boolean('residential'))> {{ __('ui.listing.residential') }}
     </label>
     <label class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-        <input type="checkbox" name="admission_open" value="1" @checked(request()->boolean('admission_open'))> ভর্তি খোলা আছে
+        <input type="checkbox" name="admission_open" value="1" @checked(request()->boolean('admission_open'))> {{ __('ui.listing.admission_open') }}
     </label>
     <div class="flex gap-2 sm:col-span-3 lg:col-span-4">
-        <button type="submit" class="rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">ফিল্টার করুন</button>
-        <a href="{{ route('madrasahs.index') }}" class="rounded-lg px-5 py-2 text-stone-600 underline">সব দেখুন</a>
+        <button type="submit" class="rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">{{ __('ui.listing.filter') }}</button>
+        <a href="{{ route('madrasahs.index') }}" class="rounded-lg px-5 py-2 text-stone-600 underline">{{ __('ui.listing.show_all') }}</a>
     </div>
 </form>
 
 @if($madrasahs->isEmpty())
     <div class="mt-6 rounded-xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
-        <p class="text-lg font-semibold">এই খোঁজে কোনো মাদ্রাসা পাওয়া যায়নি</p>
-        <p class="mt-1 text-sm text-stone-500">ফিল্টার বদলে আবার চেষ্টা করুন, অথবা সব মাদ্রাসা দেখুন।</p>
+        <p class="text-lg font-semibold">{{ __('ui.listing.empty_title') }}</p>
+        <p class="mt-1 text-sm text-stone-500">{{ __('ui.listing.empty_hint') }}</p>
     </div>
 @else
     {{-- Comparison (Phase 3): tick 2 or 3 madrasahs, then compare side by
          side. The checkboxes belong to the compare form below via the
          `form` attribute, so each card can also hold its own favorite
          form (nested forms are invalid HTML). --}}
-    <p class="mt-6 text-sm text-stone-600">তুলনা করতে ২ বা ৩টি মাদ্রাসা বেছে নিন, তারপর “তুলনা করুন” চাপুন।</p>
+    <p class="mt-6 text-sm text-stone-600">{{ __('ui.listing.compare_hint') }}</p>
     <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($madrasahs as $madrasah)
             <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
@@ -122,16 +122,16 @@
                      when there is no cover — no placeholder. --}}
                 @if($madrasah->coverImageUrl())
                     <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="mb-4 block">
-                        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => ($madrasah->name_bn ?? $madrasah->name) . ' এর ছবি', 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full rounded-lg object-cover'])
+                        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full rounded-lg object-cover'])
                     </a>
                 @endif
                 <div class="flex items-center justify-between gap-2">
                     <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-emerald-800">
-                        <input type="checkbox" name="ids[]" value="{{ $madrasah->id }}" form="compare-form"> তুলনা করুন
+                        <input type="checkbox" name="ids[]" value="{{ $madrasah->id }}" form="compare-form"> {{ __('ui.listing.compare') }}
                     </label>
                     <form action="{{ route('favorites.toggle', $madrasah->slug) }}" method="POST">
                         @csrf
-                        <button type="submit" class="text-sm font-bold {{ in_array($madrasah->id, $favoriteIds, true) ? 'text-amber-600' : 'text-stone-400 hover:text-amber-600' }}" title="{{ in_array($madrasah->id, $favoriteIds, true) ? 'পছন্দ থেকে সরান' : 'পছন্দ করুন' }}">{{ in_array($madrasah->id, $favoriteIds, true) ? '★ পছন্দ করা হয়েছে' : '☆ পছন্দ করুন' }}</button>
+                        <button type="submit" class="text-sm font-bold {{ in_array($madrasah->id, $favoriteIds, true) ? 'text-amber-600' : 'text-stone-400 hover:text-amber-600' }}" title="{{ in_array($madrasah->id, $favoriteIds, true) ? __('ui.listing.remove_favorite_title') : __('ui.listing.add_favorite_title') }}">{{ in_array($madrasah->id, $favoriteIds, true) ? __('ui.listing.favorited') : __('ui.listing.add_favorite') }}</button>
                     </form>
                 </div>
                 <div class="mt-3">
@@ -141,18 +141,20 @@
                     @endif
                 </div>
                 <h2 class="mt-3 text-lg font-bold leading-snug text-emerald-950">
-                    <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="hover:underline">{{ $madrasah->name_bn ?? $madrasah->name }}</a>
+                    <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="hover:underline">{{ $madrasah->displayName() }}</a>
                 </h2>
-                <p class="text-sm text-stone-500">{{ $madrasah->name }}</p>
-                <p class="mt-2 text-sm text-stone-600">{{ $madrasah->district?->name_bn }}{{ $madrasah->division ? ', '.$madrasah->division->name_bn.' বিভাগ' : '' }}</p>
+                @if($madrasah->secondaryName())
+                    <p class="text-sm text-stone-500">{{ $madrasah->secondaryName() }}</p>
+                @endif
+                <p class="mt-2 text-sm text-stone-600">{{ $madrasah->district?->displayName() }}@if($madrasah->division), {{ $madrasah->division->displayName() }} {{ __('ui.location.division_suffix') }}@endif</p>
                 @if($madrasah->admission_open)
-                    <p class="mt-2 text-sm font-semibold text-emerald-700">ভর্তি খোলা আছে</p>
+                    <p class="mt-2 text-sm font-semibold text-emerald-700">{{ __('ui.listing.admission_open') }}</p>
                 @endif
             </div>
         @endforeach
     </div>
     <form id="compare-form" action="{{ route('madrasahs.compare') }}" method="GET" class="mt-4">
-        <button type="submit" class="rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">তুলনা করুন</button>
+        <button type="submit" class="rounded-lg bg-emerald-800 px-5 py-2 font-bold text-white">{{ __('ui.listing.compare') }}</button>
     </form>
     <div class="mt-6">{{ $madrasahs->links() }}</div>
 @endif

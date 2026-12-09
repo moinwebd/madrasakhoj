@@ -41,7 +41,7 @@ class NoticeController extends Controller
 
         Notice::create($validated);
 
-        return redirect()->route('admin.dashboard')->with('success', 'নোটিশ সংরক্ষণ করা হয়েছে।');
+        return redirect()->route('admin.dashboard')->with('success', __('ui.flash.notice_saved'));
     }
 
     /**
@@ -51,24 +51,24 @@ class NoticeController extends Controller
     public function publish(Notice $notice)
     {
         if ($notice->status === 'published') {
-            return back()->with('error', 'নোটিশটি ইতিমধ্যে প্রকাশিত।');
+            return back()->with('error', __('ui.flash.notice_already_published'));
         }
 
         $notice->update(['status' => 'published']);
         \App\Support\AdminLog::record('notice.publish', $notice, 'নোটিশ প্রকাশ করা হয়েছে: '.$notice->title);
 
-        return back()->with('success', 'নোটিশটি প্রকাশ করা হয়েছে।');
+        return back()->with('success', __('ui.flash.notice_published'));
     }
 
     public function reject(Notice $notice)
     {
         if ($notice->status === 'published') {
-            return back()->with('error', 'প্রকাশিত নোটিশ বাতিল করা যাবে না — আগে খসড়ায় ফেরত নিন।');
+            return back()->with('error', __('ui.flash.notice_cannot_reject_published'));
         }
 
         $notice->update(['status' => 'rejected']);
         \App\Support\AdminLog::record('notice.reject', $notice, 'নোটিশ বাতিল করা হয়েছে: '.$notice->title);
 
-        return back()->with('success', 'নোটিশটি বাতিল করা হয়েছে।');
+        return back()->with('success', __('ui.flash.notice_rejected'));
     }
 }

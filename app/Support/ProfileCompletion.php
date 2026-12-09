@@ -42,7 +42,8 @@ class ProfileCompletion
             if (self::isFilled($madrasah, $field)) {
                 $filled[] = $field;
             } else {
-                $missing[] = $label;
+                // Label in the current locale.
+                $missing[] = __('ui.fields.'.$field);
             }
         }
 

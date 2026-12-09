@@ -28,6 +28,6 @@ class VerificationHistory extends Model
 
     public function actionLabel(): string
     {
-        return self::ACTIONS[$this->action] ?? $this->action;
+        return __('ui.status.action_'.$this->action);
     }
 }

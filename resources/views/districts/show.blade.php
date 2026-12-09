@@ -17,38 +17,40 @@
     'url' => url('/jela/' . $district->slug),
     'about' => [
         '@type' => 'Place',
-        'name' => $district->name_bn . ' জেলা',
+        'name' => $district->displayName() . ' ' . __('ui.location.district_suffix'),
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>
 @include('partials.breadcrumb-jsonld', ['items' => [
-    ['name' => 'মাদ্রাসাখোঁজ', 'url' => url('/')],
-    ['name' => $district->genitiveName() . ' মাদ্রাসা', 'url' => url('/jela/' . $district->slug)],
+    ['name' => __('ui.site_name'), 'url' => url('/')],
+    ['name' => $district->madrasahsLabel(), 'url' => url('/jela/' . $district->slug)],
 ]])
 @endpush
 
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ $district->genitiveName() }} মাদ্রাসা</h1>
-<p class="mt-1 text-sm text-stone-500">{{ $district->division->name_bn }} বিভাগ · {{ $madrasahs->total() }}টি যাচাই করা মাদ্রাসা</p>
+<h1 class="text-2xl font-bold text-emerald-950">{{ $district->madrasahsLabel() }}</h1>
+<p class="mt-1 text-sm text-stone-500">{{ $district->division->displayName() }} {{ __('ui.location.division_suffix') }} · {{ trans_choice('ui.counts.verified_madrasahs', $madrasahs->total(), ['count' => \App\Support\Numbers::format($madrasahs->total())]) }}</p>
 
 @if($madrasahs->total() > 0)
-    <p class="mt-4 leading-relaxed">{{ $district->genitiveName() }} যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ। নিচের মাদ্রাসাগুলোর তথ্য উৎসসহ যাচাই করা হয়েছে; যাচাই হয়নি এমন তথ্য খালি রাখা হয়েছে।</p>
+    <p class="mt-4 leading-relaxed">{{ __('ui.location.district_intro', ['place' => $district->madrasahsLabel()]) }}</p>
 @else
-    <p class="mt-4 leading-relaxed">{{ $district->genitiveName() }} মাদ্রাসা এখনো যাচাই করে যোগ করা হয়নি। নতুন মাদ্রাসা যাচাই করে যোগ করা হলে এই পাতায় দেখা যাবে।</p>
+    <p class="mt-4 leading-relaxed">{{ __('ui.location.district_empty_intro', ['place' => $district->madrasahsLabel()]) }}</p>
 @endif
 
 @if($madrasahs->isEmpty())
     <div class="mt-6 rounded-xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
-        <p class="text-lg font-semibold">এই জেলায় এখনো কোনো মাদ্রাসা যোগ হয়নি</p>
-        <p class="mt-1 text-sm text-stone-500">নতুন মাদ্রাসা যাচাই করে যোগ করা হলে এখানে দেখা যাবে।</p>
+        <p class="text-lg font-semibold">{{ __('ui.location.empty_district') }}</p>
+        <p class="mt-1 text-sm text-stone-500">{{ __('ui.location.empty_hint') }}</p>
     </div>
 @else
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($madrasahs as $madrasah)
             <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="block rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
                 <span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">{{ $madrasah->typeLabel() }}</span>
-                <h2 class="mt-3 text-lg font-bold leading-snug text-emerald-950">{{ $madrasah->name_bn ?? $madrasah->name }}</h2>
-                <p class="text-sm text-stone-500">{{ $madrasah->name }}</p>
+                <h2 class="mt-3 text-lg font-bold leading-snug text-emerald-950">{{ $madrasah->displayName() }}</h2>
+                @if($madrasah->secondaryName())
+                    <p class="text-sm text-stone-500">{{ $madrasah->secondaryName() }}</p>
+                @endif
                 @if($madrasah->address)
                     <p class="mt-2 text-sm text-stone-600">{{ $madrasah->address }}</p>
                 @endif
@@ -60,11 +62,11 @@
 
 @if($upazilas->isNotEmpty())
     <section class="mt-10">
-        <h2 class="text-lg font-bold text-emerald-950">{{ $district->name_bn }} জেলার উপজেলার মাদ্রাসা</h2>
+        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.location.upazilas_in_district', ['district' => $district->displayName()]) }}</h2>
         <div class="mt-3 flex flex-wrap gap-2">
             @foreach($upazilas as $upazila)
                 <a href="{{ route('upazilas.show', $upazila->slug) }}"
-                   class="rounded-lg bg-white px-3 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">{{ $upazila->name_bn }}@if($upazila->madrasahs_count > 0) ({{ $upazila->madrasahs_count }}টি)@endif</a>
+                   class="rounded-lg bg-white px-3 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">{{ $upazila->displayName() }}@if($upazila->madrasahs_count > 0) ({{ \App\Support\Numbers::format($upazila->madrasahs_count) }})@endif</a>
             @endforeach
         </div>
     </section>
@@ -72,11 +74,11 @@
 
 @if($nearbyDistricts->isNotEmpty())
     <section class="mt-10">
-        <h2 class="text-lg font-bold text-emerald-950">পাশের জেলার মাদ্রাসা</h2>
+        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.location.nearby_districts') }}</h2>
         <div class="mt-3 flex flex-wrap gap-2">
             @foreach($nearbyDistricts as $nearby)
                 <a href="{{ route('districts.show', $nearby->slug) }}"
-                   class="rounded-lg bg-white px-3 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">{{ $nearby->genitiveName() }} মাদ্রাসা</a>
+                   class="rounded-lg bg-white px-3 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">{{ $nearby->madrasahsLabel() }}</a>
             @endforeach
         </div>
     </section>
