@@ -7,6 +7,7 @@ use App\Models\Madrasah;
 use App\Models\PremiumPlan;
 use App\Models\PremiumRequest;
 use App\Support\AdminLog;
+use App\Support\Notify;
 use App\Support\Premium;
 use Illuminate\Http\Request;
 
@@ -114,6 +115,10 @@ class PremiumRequestController extends Controller
             'প্রিমিয়াম অনুমোদন: '.$madrasah->displayName().' ('.$plan->name.', ৳'.number_format($plan->price_bdt).')'
         );
 
+        // The requesting rep gets an in-app notification + queued
+        // email (skipped when the admin created the request).
+        Notify::premiumRequestDecided($premiumRequest->fresh());
+
         return back()->with('success', __('ui.flash.premium_request_approved'));
     }
 
@@ -137,6 +142,8 @@ class PremiumRequestController extends Controller
             $premiumRequest->madrasah,
             'প্রিমিয়াম অনুরোধ বাতিল: '.$premiumRequest->madrasah->displayName()
         );
+
+        Notify::premiumRequestDecided($premiumRequest->fresh());
 
         return back()->with('success', __('ui.flash.premium_request_rejected'));
     }

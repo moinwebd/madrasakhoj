@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Madrasah;
 use App\Models\Submission;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 
 /**
@@ -34,11 +35,13 @@ class ClaimController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        Submission::create(array_merge($validated, [
+        $claim = Submission::create(array_merge($validated, [
             'kind' => 'claim',
             'status' => 'pending',
             'madrasah_id' => $madrasah->id,
         ]));
+
+        Notify::newClaim($claim);
 
         return redirect()->route('madrasahs.show', $madrasah->slug)->with(
             'success',

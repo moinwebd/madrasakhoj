@@ -47,6 +47,14 @@
                 <a href="{{ route('notices.index') }}" class="hover:underline">{{ __('ui.nav.notices') }}</a>
                 <a href="{{ route('submissions.create') }}" class="hover:underline">{{ __('ui.nav.submit_madrasah') }}</a>
                 @auth
+                    @php($unreadCount = auth()->user()->unreadNotifications()->count())
+                    <a href="{{ route('notifications.index') }}" data-unread-count="{{ $unreadCount }}" aria-label="{{ __('ui.nav.notifications') }}" class="relative inline-flex items-center gap-1 hover:underline">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span class="hidden sm:inline">{{ __('ui.nav.notifications') }}</span>
+                        @if($unreadCount > 0)
+                            <span class="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ $unreadCount }}</span>
+                        @endif
+                    </a>
                     @if(auth()->user()->is_admin)
                         <a href="{{ route('admin.dashboard') }}" class="hover:underline">{{ __('ui.nav.admin') }}</a>
                     @endif

@@ -6,6 +6,7 @@ use App\Models\District;
 use App\Models\Madrasah;
 use App\Models\Submission;
 use App\Models\Upazila;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 
 /**
@@ -47,11 +48,14 @@ class SubmissionController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        Submission::create(array_merge($validated, [
+        $submission = Submission::create(array_merge($validated, [
             'kind' => 'new_madrasah',
             'status' => 'pending',
             'residential' => $request->boolean('residential'),
         ]));
+
+        // Admins get an in-app notification + a queued email.
+        Notify::newSubmission($submission);
 
         return redirect()->route('submissions.create')->with(
             'success',

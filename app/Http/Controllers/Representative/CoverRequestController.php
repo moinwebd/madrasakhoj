@@ -4,17 +4,20 @@ namespace App\Http\Controllers\Representative;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Representative\Concerns\ResolvesRepresentativeMadrasah;
-use App\Models\CoverRequest;
+use App\Jobs\ProcessCoverImage;
 use App\Models\Madrasah;
 use App\Support\CoverImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Cover-photo requests (Phase 2). A representative uploads a
- * replacement cover through the same pipeline as the admin upload
- * (max 2 MB, auto-compressed to a WebP of 200 KB or less). The file
- * is stored under covers/pending/ and stays PENDING until the admin
- * approves it — the live cover never changes on upload.
+ * replacement cover; the raw file is stashed and a queued job
+ * compresses it to a WebP of 200 KB or less (see
+ * ProcessCoverImage). The file is stored under covers/pending/
+ * and stays PENDING until the admin approves it — the live cover
+ * never changes on upload.
  */
 class CoverRequestController extends Controller
 {
@@ -36,16 +39,22 @@ class CoverRequestController extends Controller
             $oldPending->delete();
         }
 
-        $cover = CoverImage::store($request->file('cover'), $madrasah->slug, 'covers/pending');
+        $contents = $request->file('cover')->get();
 
-        CoverRequest::create([
-            'madrasah_id' => $madrasah->id,
-            'user_id' => $request->user()->id,
-            'path' => $cover['path'],
-            'width' => $cover['width'],
-            'height' => $cover['height'],
-            'status' => 'pending',
-        ]);
+        // Reject a corrupt upload in the request itself — the job
+        // would otherwise fail silently in the background.
+        CoverImage::checkContents($contents);
+
+        // Stash the raw bytes for the worker (see ProcessCoverImage).
+        $tempPath = 'covers/tmp/'.Str::random(10);
+        Storage::disk('public')->put($tempPath, $contents);
+
+        ProcessCoverImage::dispatch(
+            $madrasah->id,
+            $tempPath,
+            'pending',
+            $request->user()->id,
+        );
 
         return back()->with('success', __('ui.flash.cover_request_submitted'));
     }

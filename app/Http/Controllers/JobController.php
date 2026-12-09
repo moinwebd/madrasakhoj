@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Job;
 use App\Models\JobApplication;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 
 class JobController extends Controller
@@ -25,9 +26,10 @@ class JobController extends Controller
     }
 
     /**
-     * Simple job application (Phase 2). Stored in the database only — no
-     * email is sent (BDIX plans forbid bulk SMTP). The admin reads
-     * applications in /admin.
+     * Simple job application (Phase 2). Stored in the database; the
+     * admin + the madrasah's reps are notified in-app, and a queued
+     * email goes out (live mail needs MAIL_* from Brevo/Resend —
+     * BDIX plans forbid bulk SMTP, so nothing is sent directly).
      */
     public function apply(Request $request, int $id)
     {
@@ -39,7 +41,11 @@ class JobController extends Controller
             'message' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        JobApplication::create(array_merge($validated, ['job_id' => $job->id]));
+        $application = JobApplication::create(array_merge($validated, ['job_id' => $job->id]));
+
+        // Admins + this madrasah's reps get an in-app notification;
+        // admins (and reps, if any) also get a queued email.
+        Notify::newJobApplication($application);
 
         return redirect()->route('jobs.show', $job->id)->with(
             'success',

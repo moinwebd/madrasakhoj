@@ -24,7 +24,7 @@ class PremiumRequest extends Model
     protected $fillable = [
         'madrasah_id', 'premium_plan_id', 'user_id', 'status',
         'payment_method', 'trx_id', 'price_bdt', 'starts_at', 'expires_at',
-        'admin_notes', 'reviewed_by', 'reviewed_at',
+        'expiry_warned_at', 'admin_notes', 'reviewed_by', 'reviewed_at',
     ];
 
     protected $casts = [

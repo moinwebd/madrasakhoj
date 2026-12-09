@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessCoverImage;
 use App\Models\Madrasah;
 use App\Support\AdminLog;
 use App\Support\CoverImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Cover image: ONE compressed photo per madrasah (not a gallery).
  * Admin-only upload/remove on the verification detail page.
- * The file is converted to WebP (max 1200px, ~200 KB) before it
- * is stored; the original filename is never trusted or kept.
+ * The file is converted to WebP (max 1200px, ~200 KB) in a queued
+ * job — the request only validates + stashes the raw upload and
+ * returns immediately; the worker does the slow compression.
  * Only the madrasah's own verified photo may be uploaded — never
  * a stock photo or another madrasah's photo (see README).
  */
@@ -27,27 +31,33 @@ class CoverImageController extends Controller
             'cover' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ]);
 
-        $oldPath = $madrasah->cover_image_path;
+        $contents = $request->file('cover')->get();
 
-        // Convert first, then swap — a failed conversion keeps the
-        // existing cover instead of deleting it.
-        $cover = CoverImage::store($request->file('cover'), $madrasah->slug);
+        // Reject a corrupt/undecodable upload in the request itself
+        // (cheap check) — the job would otherwise fail silently.
+        CoverImage::checkContents($contents);
 
-        $madrasah->update([
-            'cover_image_path' => $cover['path'],
-            'cover_image_width' => $cover['width'],
-            'cover_image_height' => $cover['height'],
-        ]);
+        // Stash the raw bytes for the worker; the output filename is
+        // derived from this token, so a job retry overwrites the
+        // same file instead of orphaning a second one.
+        $tempPath = 'covers/tmp/'.Str::random(10);
+        Storage::disk('public')->put($tempPath, $contents);
 
-        CoverImage::delete($oldPath);
+        ProcessCoverImage::dispatch(
+            $madrasah->id,
+            $tempPath,
+            'live',
+            null,
+            $madrasah->cover_image_path,
+        );
 
         AdminLog::record(
             'madrasah.cover.upload',
             $madrasah,
-            'কভার ছবি আপলোড করা হয়েছে: ' . ($madrasah->name_bn ?? $madrasah->name)
+            'কভার ছবি আপলোড করা হয়েছে (প্রক্রিয়াধীন): ' . ($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', __('ui.flash.cover_uploaded', ['size' => $cover['width'].'×'.$cover['height']]));
+        return back()->with('success', __('ui.flash.cover_queued'));
     }
 
     public function destroy(Madrasah $madrasah)

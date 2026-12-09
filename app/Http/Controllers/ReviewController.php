@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Madrasah;
 use App\Models\Review;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
@@ -23,10 +24,13 @@ class ReviewController extends Controller
             'comment' => ['required', 'string', 'max:2000'],
         ]);
 
-        Review::create(array_merge($validated, [
+        $review = Review::create(array_merge($validated, [
             'madrasah_id' => $madrasah->id,
             'status' => 'pending',
         ]));
+
+        // Admins + this madrasah's reps get an in-app notification.
+        Notify::newReview($review);
 
         return redirect()->route('madrasahs.show', $madrasah->slug)->with(
             'success',

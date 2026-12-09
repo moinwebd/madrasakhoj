@@ -18,6 +18,7 @@ return [
         'submit_madrasah' => 'Submit a Madrasah',
         'admin' => 'Admin',
         'rep_dashboard' => 'Representative Dashboard',
+        'notifications' => 'Notifications',
         'logout' => 'Log Out',
         'login' => 'Log In',
         'switch_to_english' => 'English',
@@ -440,6 +441,7 @@ return [
         'backup_created' => 'Backup created.',
         'restore_done' => 'Restore complete.',
         'cover_uploaded' => 'Cover photo uploaded (WebP, :size pixels).',
+        'cover_queued' => 'Cover photo submitted — it will show on the profile once background processing finishes.',
         'cover_removed' => 'Cover photo removed.',
         'update_request_approved' => 'The request has been approved — the changes have been applied to the profile.',
         'update_request_rejected' => 'The request has been rejected — nothing on the profile changed.',
@@ -465,6 +467,14 @@ return [
         'premium_request_created' => 'Premium request submitted — the admin will verify the payment and approve it.',
         'premium_request_approved' => 'Premium request approved — the madrasah now shows as premium.',
         'premium_request_rejected' => 'Premium request rejected.',
+    ],
+
+    'notifications' => [
+        'title' => 'Notifications',
+        'empty' => 'No notifications yet.',
+        'mark_all_read' => 'Mark all as read',
+        'all_read' => 'All notifications marked as read.',
+        'unread' => 'Unread',
     ],
 
     'admin' => [

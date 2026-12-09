@@ -51,21 +51,20 @@ class CoverImage
      */
     public static function store(UploadedFile $file, string $slug, string $directory = 'covers'): array
     {
-        $contents = $file->get();
+        return self::storeContents($file->get(), $slug, $directory);
+    }
 
-        $size = @getimagesizefromstring($contents);
-        if ($size === false) {
-            throw ValidationException::withMessages([
-                'cover' => __('ui.cover.not_image'),
-            ]);
-        }
-
-        [$srcWidth, $srcHeight] = $size;
-        if ($srcWidth > self::MAX_DIMENSION || $srcHeight > self::MAX_DIMENSION || $srcWidth < 1 || $srcHeight < 1) {
-            throw ValidationException::withMessages([
-                'cover' => __('ui.cover.too_large'),
-            ]);
-        }
+    /**
+     * Same conversion, from raw bytes instead of an upload — the
+     * queued path (ProcessCoverImage). $token fixes the output
+     * filename (covers/{slug}-{token}.webp): a job retry then
+     * overwrites the same file instead of orphaning a second one,
+     * which is what makes the job idempotent. Without a token a
+     * random suffix is used, as before.
+     */
+    public static function storeContents(string $contents, string $slug, string $directory = 'covers', ?string $token = null): array
+    {
+        [$srcWidth, $srcHeight] = self::checkContents($contents);
 
         $source = @imagecreatefromstring($contents);
         if ($source === false) {
@@ -83,7 +82,8 @@ class CoverImage
         }
         imagedestroy($source);
 
-        $path = trim($directory, '/') . '/' . Str::slug($slug) . '-' . Str::random(10) . '.webp';
+        $suffix = $token !== null && $token !== '' ? $token : Str::random(10);
+        $path = trim($directory, '/') . '/' . Str::slug($slug) . '-' . $suffix . '.webp';
         Storage::disk('public')->put($path, $result['data']);
 
         return [
@@ -92,6 +92,32 @@ class CoverImage
             'height' => $result['height'],
             'bytes' => strlen($result['data']),
         ];
+    }
+
+    /**
+     * Cheap synchronous check (no GD decode, no compression) that
+     * raw bytes are an image of sane dimensions. Controllers run
+     * this BEFORE queueing so a corrupt upload is still rejected
+     * in the request with a validation error, instead of failing
+     * silently inside the background job. Returns [width, height].
+     */
+    public static function checkContents(string $contents): array
+    {
+        $size = @getimagesizefromstring($contents);
+        if ($size === false) {
+            throw ValidationException::withMessages([
+                'cover' => __('ui.cover.not_image'),
+            ]);
+        }
+
+        [$srcWidth, $srcHeight] = $size;
+        if ($srcWidth > self::MAX_DIMENSION || $srcHeight > self::MAX_DIMENSION || $srcWidth < 1 || $srcHeight < 1) {
+            throw ValidationException::withMessages([
+                'cover' => __('ui.cover.too_large'),
+            ]);
+        }
+
+        return [$srcWidth, $srcHeight];
     }
 
     /**

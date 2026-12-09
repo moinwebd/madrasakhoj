@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Representative\Concerns\ResolvesRepresentativeMadrasah;
 use App\Models\Madrasah;
 use App\Models\VerificationRequest;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 
 /**
@@ -31,12 +32,14 @@ class VerificationRequestController extends Controller
 
         $request->validate(['notes' => ['nullable', 'string', 'max:1000']]);
 
-        VerificationRequest::create([
+        $verificationRequest = VerificationRequest::create([
             'madrasah_id' => $madrasah->id,
             'user_id' => $request->user()->id,
             'status' => 'pending',
             'notes' => $request->input('notes'),
         ]);
+
+        Notify::newVerificationRequest($verificationRequest);
 
         return back()->with('success', __('ui.flash.verification_request_submitted'));
     }

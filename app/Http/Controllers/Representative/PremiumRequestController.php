@@ -7,6 +7,7 @@ use App\Http\Controllers\Representative\Concerns\ResolvesRepresentativeMadrasah;
 use App\Models\Madrasah;
 use App\Models\PremiumPlan;
 use App\Models\PremiumRequest;
+use App\Support\Notify;
 use App\Support\Premium;
 use Illuminate\Http\Request;
 
@@ -44,7 +45,7 @@ class PremiumRequestController extends Controller
             return back()->withInput()->with('error', __($error));
         }
 
-        PremiumRequest::create([
+        $premiumRequest = PremiumRequest::create([
             'madrasah_id' => $madrasah->id,
             'premium_plan_id' => $plan->id,
             'user_id' => $request->user()->id,
@@ -52,6 +53,9 @@ class PremiumRequestController extends Controller
             'payment_method' => $request->input('payment_method'),
             'trx_id' => $request->input('trx_id'),
         ]);
+
+        // Admins get an in-app notification + a queued email.
+        Notify::newPremiumRequest($premiumRequest);
 
         return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
             ->with('success', __('ui.flash.premium_request_created'));

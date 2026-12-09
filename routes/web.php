@@ -22,6 +22,7 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
 use App\Http\Controllers\Representative\DashboardController as RepDashboardController;
 use App\Http\Controllers\Representative\PremiumRequestController as RepPremiumRequestController;
@@ -94,6 +95,15 @@ Route::redirect('/biggopti', '/notices', 301);
 // sends the visitor on to the phone / email / website itself.
 Route::get('/madrasahs/{slug}/jogajog/{channel}', [ContactClickController::class, 'track'])
     ->middleware('throttle:20,1')->name('madrasahs.contact');
+
+// In-app notifications — any logged-in user (admin or rep) sees
+// ONLY their own (see NotificationController). Clicking one marks
+// it read and goes to the related item.
+Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
+});
 
 // Representative portal (Phase 2, /protinihi). Login via the existing
 // /login; accounts are created by the admin only — public registration

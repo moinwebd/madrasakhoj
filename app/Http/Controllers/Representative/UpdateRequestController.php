@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Representative\Concerns\ResolvesRepresentativeMadrasah;
 use App\Models\Madrasah;
 use App\Models\MadrasahUpdateRequest;
+use App\Support\Notify;
 use App\Support\UpdateRequestFields;
 use Illuminate\Http\Request;
 
@@ -55,12 +56,14 @@ class UpdateRequestController extends Controller
             return back()->withInput()->with('error', __('ui.flash.no_changes'));
         }
 
-        MadrasahUpdateRequest::create([
+        $updateRequest = MadrasahUpdateRequest::create([
             'madrasah_id' => $madrasah->id,
             'user_id' => $request->user()->id,
             'changes' => $changes,
             'status' => 'pending',
         ]);
+
+        Notify::newUpdateRequest($updateRequest);
 
         return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
             ->with('success', __('ui.flash.update_request_submitted'));

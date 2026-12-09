@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\SendPremiumExpiryNotifications;
 use App\Models\PremiumRequest;
 use Illuminate\Console\Command;
 
@@ -9,8 +10,10 @@ use Illuminate\Console\Command;
  * Premium expiry housekeeping. Display expiry is time-based
  * (PremiumRequest::scopeActive), so nothing breaks if this command
  * never runs — but it marks past-due approvals 'expired' for the
- * admin lists, and shows the ones expiring soon so the admin can
- * follow up for renewal. Run: php artisan madrasakhoj:premium-expiring
+ * admin lists, shows the ones expiring soon so the admin can
+ * follow up for renewal, and queues expiry-warning notifications
+ * (in-app for admins + reps, email for reps) via a job.
+ * Run: php artisan madrasakhoj:premium-expiring
  */
 class PremiumExpiring extends Command
 {
@@ -47,6 +50,13 @@ class PremiumExpiring extends Command
                 ])->all()
             );
         }
+
+        // Expiry warnings (in-app for admins + reps, email for
+        // reps) go through a queued job — the command itself only
+        // reports, it never waits on mail. The job warns each
+        // premium once (expiry_warned_at), so re-runs are safe.
+        SendPremiumExpiryNotifications::dispatch($days);
+        $this->info('Expiry-warning notifications queued.');
 
         return self::SUCCESS;
     }

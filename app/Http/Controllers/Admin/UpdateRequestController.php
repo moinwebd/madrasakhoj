@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MadrasahUpdateRequest;
 use App\Support\AdminLog;
+use App\Support\Notify;
 use App\Support\UpdateRequestFields;
 use Illuminate\Http\Request;
 
@@ -57,6 +58,9 @@ class UpdateRequestController extends Controller
             'হালনাগাদের অনুরোধ অনুমোদন: '.($madrasah->name_bn ?? $madrasah->name).' — '.$labels
         );
 
+        // The rep who filed it gets an in-app notification + queued email.
+        Notify::updateRequestDecided($updateRequest->fresh());
+
         return back()->with('success', __('ui.flash.update_request_approved'));
     }
 
@@ -80,6 +84,8 @@ class UpdateRequestController extends Controller
             $updateRequest->madrasah,
             'হালনাগাদের অনুরোধ বাতিল: '.($updateRequest->madrasah->name_bn ?? $updateRequest->madrasah->name)
         );
+
+        Notify::updateRequestDecided($updateRequest->fresh());
 
         return back()->with('success', __('ui.flash.update_request_rejected'));
     }
