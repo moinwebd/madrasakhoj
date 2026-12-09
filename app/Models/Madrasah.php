@@ -94,7 +94,42 @@ class Madrasah extends Model
             'lng' => $this->longitude,
             'name' => $this->displayName(),
             'url' => url('/madrasahs/'.$this->slug),
+            // Gold pin for premium madrasahs (free add-on with any
+            // active premium placement).
+            'premium' => $this->isPremium(),
         ];
+    }
+
+    /** Premium listing requests for this madrasah (any status). */
+    public function premiumRequests(): HasMany
+    {
+        return $this->hasMany(PremiumRequest::class)->orderByDesc('created_at');
+    }
+
+    /** Currently active (approved + unexpired) premium requests. */
+    public function activePremiumRequests(): HasMany
+    {
+        return $this->hasMany(PremiumRequest::class)
+            ->where('status', 'approved')
+            ->where('expires_at', '>', now());
+    }
+
+    /** True when the madrasah has any active premium placement. */
+    public function isPremium(): bool
+    {
+        if ($this->relationLoaded('activePremiumRequests')) {
+            return $this->activePremiumRequests->isNotEmpty();
+        }
+
+        return $this->activePremiumRequests()->exists();
+    }
+
+    /** The active premium request for one placement, if any. */
+    public function activePremiumFor(string $placement): ?PremiumRequest
+    {
+        return $this->activePremiumRequests()
+            ->whereHas('plan', fn ($q) => $q->where('placement', $placement))
+            ->with('plan')->first();
     }
 
     public function district(): BelongsTo

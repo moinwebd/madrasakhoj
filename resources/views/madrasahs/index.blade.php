@@ -104,6 +104,10 @@
     </div>
 </form>
 
+{{-- Premium top slots (paid placements matching these filters, max
+     3) — above the results and the map. --}}
+@include('partials.premium-section', ['premiumMadrasahs' => $premiumMadrasahs, 'heading' => __('ui.premium.listing_heading')])
+
 {{-- Map of this page of results — only madrasahs with verified
      coordinates get a pin. --}}
 @if(! empty($mapMarkers))

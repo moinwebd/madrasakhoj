@@ -48,6 +48,8 @@ class AdminController extends Controller
             'pendingJobsCount' => Job::where('status', 'pending')->count(),
             'brokenLinksCount' => LinkCheck::whereIn('status', ['broken', 'unreachable'])->count(),
             'recentActivity' => ActivityLog::with('user')->orderByDesc('created_at')->limit(10)->get(),
+            // Premium listings (advertising) — pending payment reviews.
+            'pendingPremiumRequestsCount' => \App\Models\PremiumRequest::pending()->count(),
             // Phase 2 portal — pending representative work.
             'pendingUpdateRequestsCount' => \App\Models\MadrasahUpdateRequest::pending()->count(),
             'pendingCoverRequestsCount' => \App\Models\CoverRequest::pending()->count(),

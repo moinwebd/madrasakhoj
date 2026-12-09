@@ -9,6 +9,7 @@ use App\Models\Madrasah;
 use App\Models\Upazila;
 use App\Support\BotCheck;
 use App\Support\Favorites;
+use App\Support\Premium;
 use Illuminate\Http\Request;
 
 class MadrasahController extends Controller
@@ -41,15 +42,18 @@ class MadrasahController extends Controller
             // only — the 3 without coordinates get no pin at all.
             'mapMarkers' => Madrasah::where('verified', true)
                 ->whereNotNull('latitude')->whereNotNull('longitude')
+                ->with('activePremiumRequests')
                 ->orderBy('name_bn')->get()
                 ->map(fn (Madrasah $m) => $m->mapMarker())->values()->all(),
+            // Premium listings (homepage placement, max 3).
+            'premiumMadrasahs' => Premium::activeMadrasahs('homepage'),
         ]);
     }
 
     /** Listing page with all filters. Only verified madrasahs are public. */
     public function index(Request $request)
     {
-        $query = Madrasah::with(['district', 'division'])->where('verified', true);
+        $query = Madrasah::with(['district', 'division', 'activePremiumRequests'])->where('verified', true);
 
         if ($request->filled('q')) {
             $q = $request->string('q');
@@ -105,16 +109,31 @@ class MadrasahController extends Controller
             $query->where('admission_open', true);
         }
 
+        // Premium top slots (listing placement, max 3): active premium
+        // madrasahs that ALSO match the current filters, in slot order
+        // (oldest approval first). They are shown above the results and
+        // excluded from the paginated list so they do not appear twice.
+        $orderedPremiumIds = Premium::activeRequests('listing')->pluck('madrasah_id')->all();
+        $premiumMadrasahs = (clone $query)->whereIn('madrasahs.id', $orderedPremiumIds)->get()
+            ->sortBy(fn (Madrasah $m) => array_search($m->id, $orderedPremiumIds))->values();
+        if ($premiumMadrasahs->isNotEmpty()) {
+            $query->whereNotIn('madrasahs.id', $premiumMadrasahs->pluck('id')->all());
+        }
+
         $madrasahs = $query->orderBy('name_bn')->paginate(24)->withQueryString();
 
         // Map markers for THIS page of the (possibly filtered) listing —
-        // only madrasahs with verified coordinates get a pin.
+        // only madrasahs with verified coordinates get a pin. Premium
+        // madrasahs are excluded from the paginated list above, so
+        // their pins are added back here (gold pins).
         $mapMarkers = $madrasahs->getCollection()
+            ->merge($premiumMadrasahs)
             ->filter(fn (Madrasah $m) => $m->hasCoordinates())
             ->map(fn (Madrasah $m) => $m->mapMarker())->values()->all();
 
         return view('madrasahs.index', [
             'madrasahs' => $madrasahs,
+            'premiumMadrasahs' => $premiumMadrasahs,
             'mapMarkers' => $mapMarkers,
             'divisions' => Division::orderBy('name_bn')->get(),
             'districts' => District::orderBy('name_bn')->get(),
@@ -132,7 +151,7 @@ class MadrasahController extends Controller
     public function show(string $slug)
     {
         $madrasah = Madrasah::with([
-                'district', 'division', 'upazila',
+                'district', 'division', 'upazila', 'activePremiumRequests',
                 'jobs' => fn ($q) => $q->approved(),
                 'approvedReviews' => fn ($q) => $q->orderByDesc('created_at'),
             ])
@@ -172,8 +191,18 @@ class MadrasahController extends Controller
     public function district(string $slug)
     {
         $district = District::with('division')->where('slug', $slug)->firstOrFail();
+
+        // Premium top slots for THIS district (district placement, max
+        // 3) — shown above the list, excluded from the paginated list.
+        $orderedPremiumIds = Premium::activeRequests('district', $district->id)->pluck('madrasah_id')->all();
+        $premiumMadrasahs = Madrasah::with(['district', 'division'])
+            ->where('verified', true)->where('district_id', $district->id)
+            ->whereIn('id', $orderedPremiumIds)->get()
+            ->sortBy(fn (Madrasah $m) => array_search($m->id, $orderedPremiumIds))->values();
+
         $madrasahs = Madrasah::with(['district', 'division'])
             ->where('verified', true)->where('district_id', $district->id)
+            ->when($premiumMadrasahs->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $premiumMadrasahs->pluck('id')->all()))
             ->orderBy('name_bn')->paginate(24);
 
         // Nearby districts in the same division (internal links).
@@ -186,6 +215,6 @@ class MadrasahController extends Controller
             ->withCount(['madrasahs' => fn ($q) => $q->where('verified', true)])
             ->orderBy('name_bn')->get();
 
-        return view('districts.show', compact('district', 'madrasahs', 'nearbyDistricts', 'upazilas'));
+        return view('districts.show', compact('district', 'madrasahs', 'premiumMadrasahs', 'nearbyDistricts', 'upazilas'));
     }
 }

@@ -56,7 +56,18 @@ function initLeafletMaps() {
             if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
                 return;
             }
-            const marker = L.marker([lat, lng]).addTo(map);
+            // Premium madrasahs get a gold pin (free add-on with any
+            // active premium placement); the rest get the default pin.
+            const marker =
+                m.premium === true
+                    ? L.circleMarker([lat, lng], {
+                          radius: 11,
+                          color: '#92400e',
+                          weight: 2,
+                          fillColor: '#f59e0b',
+                          fillOpacity: 0.95,
+                      }).addTo(map)
+                    : L.marker([lat, lng]).addTo(map);
             // Build the popup link with DOM APIs (textContent), never
             // innerHTML — marker names come from stored data.
             const link = document.createElement('a');

@@ -100,6 +100,9 @@
     </div>
 
     <h1 class="mt-4 text-2xl font-bold leading-snug text-emerald-950 sm:text-3xl">{{ $madrasah->displayName() }}</h1>
+    @if($madrasah->isPremium())
+        <p class="mt-2"><span class="inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950">{{ __('ui.premium.badge') }}</span></p>
+    @endif
     @if($madrasah->secondaryName())
         <p class="text-stone-500">{{ $madrasah->secondaryName() }}</p>
     @endif

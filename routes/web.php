@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\PremiumPlanController;
+use App\Http\Controllers\Admin\PremiumRequestController;
 use App\Http\Controllers\Admin\CoverImageController;
 use App\Http\Controllers\Admin\CoverRequestController;
 use App\Http\Controllers\Admin\DuplicatesController;
@@ -22,6 +24,7 @@ use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
 use App\Http\Controllers\Representative\DashboardController as RepDashboardController;
+use App\Http\Controllers\Representative\PremiumRequestController as RepPremiumRequestController;
 use App\Http\Controllers\Representative\RepNoticeController;
 use App\Http\Controllers\Representative\UpdateRequestController as RepUpdateRequestController;
 use App\Http\Controllers\Representative\VerificationRequestController as RepVerificationRequestController;
@@ -113,6 +116,11 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
     // Ask the admin to verify their madrasah.
     Route::post('/madrasahs/{madrasah}/jachai', [RepVerificationRequestController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.verification-requests.store');
+    // Premium listing requests (advertising) — pending until the admin
+    // verifies the bKash/Nagad payment by hand and approves.
+    Route::get('/madrasahs/{madrasah}/premium', [RepPremiumRequestController::class, 'create'])->name('rep.premium-requests.create');
+    Route::post('/madrasahs/{madrasah}/premium', [RepPremiumRequestController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.premium-requests.store');
 });
 
 // Admin — login required (Fortify, /login) + is_admin flag. Every
@@ -173,6 +181,19 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
     Route::post('/amdani/confirm', [ImportController::class, 'confirm'])
         ->middleware('throttle:10,1')->name('admin.import.confirm');
     Route::get('/roptani', [ImportController::class, 'export'])->name('admin.export');
+    // Premium listings (advertising): dashboard-controlled plans +
+    // manual-payment requests. Prices live in the plans table.
+    Route::get('/premium-plans', [PremiumPlanController::class, 'index'])->name('admin.premium-plans.index');
+    Route::get('/premium-plans/notun', [PremiumPlanController::class, 'create'])->name('admin.premium-plans.create');
+    Route::post('/premium-plans', [PremiumPlanController::class, 'store'])->name('admin.premium-plans.store');
+    Route::get('/premium-plans/{premiumPlan}/sampadana', [PremiumPlanController::class, 'edit'])->name('admin.premium-plans.edit');
+    Route::put('/premium-plans/{premiumPlan}', [PremiumPlanController::class, 'update'])->name('admin.premium-plans.update');
+    Route::post('/premium-plans/{premiumPlan}/toggle', [PremiumPlanController::class, 'toggle'])->name('admin.premium-plans.toggle');
+    Route::get('/premium-requests', [PremiumRequestController::class, 'index'])->name('admin.premium-requests.index');
+    Route::get('/premium-requests/notun', [PremiumRequestController::class, 'create'])->name('admin.premium-requests.create');
+    Route::post('/premium-requests', [PremiumRequestController::class, 'store'])->name('admin.premium-requests.store');
+    Route::post('/premium-requests/{premiumRequest}/approve', [PremiumRequestController::class, 'approve'])->name('admin.premium-requests.approve');
+    Route::post('/premium-requests/{premiumRequest}/reject', [PremiumRequestController::class, 'reject'])->name('admin.premium-requests.reject');
     // Broken-link report (results come from the check-links command only).
     Route::get('/link', [LinkCheckController::class, 'index'])->name('admin.links.index');
     // Backup & restore.

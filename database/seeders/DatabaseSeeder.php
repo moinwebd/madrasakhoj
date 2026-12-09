@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
             MadrasahSeeder::class,
             JobSeeder::class,
+            PremiumPlanSeeder::class,
             AdminUserSeeder::class,
         ]);
     }

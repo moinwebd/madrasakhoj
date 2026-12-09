@@ -22,6 +22,8 @@
     <a href="{{ route('admin.backups.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">{{ __('ui.admin.backup') }}</a>
     <a href="{{ route('admin.update-requests.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">{{ __('ui.admin.update_requests') }} @if($pendingUpdateRequestsCount > 0) ({{ \App\Support\Numbers::format($pendingUpdateRequestsCount) }}) @endif</a>
     <a href="{{ route('admin.cover-requests.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">{{ __('ui.admin.cover_requests') }} @if($pendingCoverRequestsCount > 0) ({{ \App\Support\Numbers::format($pendingCoverRequestsCount) }}) @endif</a>
+    <a href="{{ route('admin.premium-requests.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">{{ __('ui.premium.admin_requests') }} @if($pendingPremiumRequestsCount > 0) ({{ \App\Support\Numbers::format($pendingPremiumRequestsCount) }}) @endif</a>
+    <a href="{{ route('admin.premium-plans.index') }}" class="rounded-lg bg-white px-3 py-1 text-emerald-900 ring-1 ring-stone-200">{{ __('ui.premium.admin_plans') }}</a>
 </nav>
 
 {{-- Phase 2 portal: pending representative work at a glance. --}}

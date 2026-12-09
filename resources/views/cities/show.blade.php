@@ -36,6 +36,9 @@
 
 <p class="mt-4 leading-relaxed">{{ __('ui.location.city_intro', ['place' => $city->displayName()]) }}</p>
 
+{{-- Premium top slots for this city (paid, max 3). --}}
+@include('partials.premium-section', ['premiumMadrasahs' => $premiumMadrasahs, 'heading' => __('ui.premium.district_heading')])
+
 @if($madrasahs->isEmpty())
     <div class="mt-6 rounded-xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
         <p class="text-lg font-semibold">{{ __('ui.location.empty_city') }}</p>

@@ -46,6 +46,9 @@
     @endif
 </section>
 
+{{-- Premium listings (paid placements, max 3) — above the map. --}}
+@include('partials.premium-section', ['premiumMadrasahs' => $premiumMadrasahs, 'heading' => __('ui.premium.home_heading')])
+
 {{-- Map: only madrasahs with verified coordinates get a pin. --}}
 @if(! empty($mapMarkers))
 <section class="mt-8">

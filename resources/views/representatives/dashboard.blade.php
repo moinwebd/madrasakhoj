@@ -41,6 +41,7 @@
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ route('rep.update-requests.create', $madrasah) }}" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white">{{ __('ui.rep.request_update') }}</a>
             <a href="{{ route('rep.notices.create', $madrasah) }}" class="rounded-lg bg-white px-4 py-2 text-sm font-bold text-emerald-800 ring-1 ring-emerald-300">{{ __('ui.rep.new_notice') }}</a>
+            <a href="{{ route('rep.premium-requests.create', $madrasah) }}" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-amber-950">{{ __('ui.premium.request_btn') }}</a>
             @if(! $madrasah->verified && ! $pendingVerification)
                 <form action="{{ route('rep.verification-requests.store', $madrasah) }}" method="POST" class="inline">
                     @csrf
@@ -51,6 +52,24 @@
         @if($pendingVerification)
             <p class="mt-2 text-sm text-amber-800">{{ __('ui.rep.verification_pending', ['date' => $pendingVerification->created_at->format('d/m/Y')]) }}</p>
         @endif
+    </section>
+
+    {{-- Premium listings (advertising) --}}
+    <section class="mt-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.premium.heading') }}</h2>
+        @if($activePremiums->isNotEmpty())
+            <ul class="mt-2 space-y-1 text-sm">
+                @foreach($activePremiums as $premiumRequest)
+                    <li><span class="inline-block rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950">{{ __('ui.premium.badge') }}</span> {{ $premiumRequest->plan->name }} · {{ __('ui.premium.expires') }}: {{ $premiumRequest->expires_at->format('d/m/Y') }}</li>
+                @endforeach
+            </ul>
+        @else
+            <p class="mt-2 text-sm text-stone-500">{{ __('ui.premium.no_active_premium') }}</p>
+        @endif
+        @if($pendingPremiumRequests->isNotEmpty())
+            <p class="mt-2 text-sm text-amber-800">{{ __('ui.premium.pending_requests') }}: {{ \App\Support\Numbers::format($pendingPremiumRequests->count()) }}</p>
+        @endif
+        <p class="mt-3"><a href="{{ route('rep.premium-requests.create', $madrasah) }}" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-amber-950">{{ __('ui.premium.request_btn') }}</a></p>
     </section>
 
     {{-- Analytics --}}
