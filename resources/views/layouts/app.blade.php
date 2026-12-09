@@ -19,13 +19,16 @@
     @hasSection('og_url')
         <meta property="og:url" content="@yield('og_url')">
     @endif
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
 <body class="min-h-screen bg-emerald-50/60 font-sans text-stone-800">
     <header class="bg-emerald-900 text-white">
         <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="text-xl font-bold tracking-tight">মাদ্রাসাখোঁজ</a>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight"><img src="{{ asset('images/logo.png') }}" alt="মাদ্রাসাখোঁজ লোগো" class="h-10 w-10">মাদ্রাসাখোঁজ</a>
             <nav class="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
                 <a href="{{ route('madrasahs.index') }}" class="hover:underline">মাদ্রাসা খুঁজুন</a>
                 <a href="{{ route('jobs.index') }}" class="hover:underline">চাকরি</a>
