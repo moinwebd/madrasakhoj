@@ -138,7 +138,7 @@ class RepJobTest extends TestCase
 
         $this->actingAs($rep)
             ->post(route('rep.jobs.store', $madrasah), $this->jobPayload())
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]))
+            ->assertRedirect(route('rep.jobs.index', $madrasah))
             ->assertSessionHas('success');
 
         $job = Job::firstOrFail();
@@ -240,14 +240,14 @@ class RepJobTest extends TestCase
         Notification::assertSentTo($rep, \App\Notifications\MadrasaKhojNotification::class);
     }
 
-    public function test_rep_dashboard_lists_their_jobs(): void
+    public function test_rep_jobs_index_lists_their_jobs(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
         $this->actingAs($rep)->post(route('rep.jobs.store', $madrasah), $this->jobPayload());
 
-        $this->actingAs($rep)->get(route('rep.dashboard', ['madrasah' => $madrasah->id]))
+        $this->actingAs($rep)->get(route('rep.jobs.index', $madrasah))
             ->assertOk()
             ->assertSee('হিফজ শিক্ষক আবশ্যক')
             ->assertSee(route('rep.jobs.create', $madrasah));
@@ -268,7 +268,7 @@ class RepJobTest extends TestCase
 
         $this->actingAs($rep)
             ->put(route('rep.jobs.update', [$madrasah, $job]), $this->jobPayload(['title' => 'নূরানী শিক্ষক আবশ্যক']))
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+            ->assertRedirect(route('rep.jobs.index', $madrasah));
 
         $this->assertSame('pending', $job->fresh()->status);
         $this->assertSame('নূরানী শিক্ষক আবশ্যক', $job->fresh()->title);
@@ -287,7 +287,7 @@ class RepJobTest extends TestCase
 
         $this->actingAs($rep)
             ->put(route('rep.jobs.update', [$madrasah, $job]), $this->jobPayload(['title' => 'নূরানী শিক্ষক আবশ্যক']))
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+            ->assertRedirect(route('rep.jobs.index', $madrasah));
 
         // Back to pending: the changed text must be re-approved.
         $this->assertSame('pending', $job->fresh()->status);
@@ -307,7 +307,7 @@ class RepJobTest extends TestCase
 
         $this->actingAs($rep)
             ->delete(route('rep.jobs.destroy', [$madrasah, $job]))
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+            ->assertRedirect(route('rep.jobs.index', $madrasah));
 
         $this->assertDatabaseMissing('madrasah_jobs', ['id' => $job->id]);
     }

@@ -1,12 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.representative')
 
 {{-- One form for creating AND editing a notice: $notice is null on create. --}}
 {{-- Only DRAFT notices can be edited (the controller enforces this). --}}
 @section('title', $notice ? __('ui.rep.notice_edit') : __('ui.rep.notice_new'))
-@section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ $notice ? __('ui.rep.notice_edit') : __('ui.rep.notice_new') }}</h1>
-<p class="mt-1 text-sm text-stone-500">{{ $notice ? __('ui.rep.notice_edit_intro', ['name' => $madrasah->displayName()]) : __('ui.rep.notice_new_intro', ['name' => $madrasah->displayName()]) }}</p>
-<p class="mt-2"><a href="{{ route('rep.dashboard', ['madrasah' => $madrasah->id]) }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
+@section('rep_title', $notice ? __('ui.rep.notice_edit') : __('ui.rep.notice_new'))
+@section('rep_subtitle', $notice ? __('ui.rep.notice_edit_intro', ['name' => $madrasah->displayName()]) : __('ui.rep.notice_new_intro', ['name' => $madrasah->displayName()]))
+@section('rep_content')
+<p class="mb-4"><a href="{{ route('rep.notices.index', $madrasah) }}" class="link">← {{ __('ui.rep.notices_heading') }}</a></p>
 
 <form action="{{ $notice ? route('rep.notices.update', [$madrasah, $notice]) : route('rep.notices.store', $madrasah) }}" method="POST" class="mt-6 space-y-4 card p-4">
     @csrf

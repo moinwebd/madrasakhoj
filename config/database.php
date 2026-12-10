@@ -62,6 +62,14 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Paths to the MySQL client binaries, used for backup /
+            // restore. Only needed when they are NOT on PATH — e.g.
+            // Windows XAMPP keeps them in C:\xampp\mysql\bin\.
+            // When empty, PATH and common install locations are
+            // searched; when still not found, the pure-PHP dumper
+            // is used for backups instead.
+            'dump_path' => env('MYSQLDUMP_PATH'),
+            'mysql_path' => env('MYSQL_PATH'),
         ],
 
         'mariadb' => [
@@ -82,6 +90,10 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Same client-binary paths as the mysql connection (XAMPP
+            // ships MariaDB, so this connection is the live one there).
+            'dump_path' => env('MYSQLDUMP_PATH'),
+            'mysql_path' => env('MYSQL_PATH'),
         ],
 
         'pgsql' => [

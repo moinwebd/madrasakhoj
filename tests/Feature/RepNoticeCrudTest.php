@@ -92,7 +92,7 @@ class RepNoticeCrudTest extends TestCase
 
         $this->actingAs($rep)
             ->post(route('rep.notices.store', $madrasah), $this->noticePayload())
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]))
+            ->assertRedirect(route('rep.notices.index', $madrasah))
             ->assertSessionHas('success');
 
         $notice = Notice::firstOrFail();
@@ -114,7 +114,7 @@ class RepNoticeCrudTest extends TestCase
 
         $this->actingAs($rep)
             ->put(route('rep.notices.update', [$madrasah, $notice]), $this->noticePayload(['title' => 'ছুটির নোটিশ']))
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+            ->assertRedirect(route('rep.notices.index', $madrasah));
 
         $this->assertSame('draft', $notice->fresh()->status);
         $this->assertSame('ছুটির নোটিশ', $notice->fresh()->title);
@@ -129,7 +129,7 @@ class RepNoticeCrudTest extends TestCase
 
         $this->actingAs($rep)
             ->delete(route('rep.notices.destroy', [$madrasah, $notice]))
-            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+            ->assertRedirect(route('rep.notices.index', $madrasah));
 
         $this->assertDatabaseMissing('notices', ['id' => $notice->id]);
     }

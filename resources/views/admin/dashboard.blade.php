@@ -295,14 +295,20 @@
             @if($flaggedMadrasahs->isEmpty())
                 @include('admin.partials.empty-state', ['text' => __('ui.admin.no_flags')])
             @else
-                <ul class="mt-3 space-y-2">
-                    @foreach($flaggedMadrasahs as $m)
-                        <li class="rounded-lg bg-amber-50 px-4 py-3 ring-1 ring-amber-100">
-                            <a href="{{ route('madrasahs.show', $m->slug) }}" class="font-semibold text-emerald-900 underline">{{ $m->displayName() }}</a>
-                            <p class="mt-1 text-sm text-amber-900">{{ $m->data_notes }}</p>
-                        </li>
-                    @endforeach
-                </ul>
+                {{-- Scrollable: shows ~4 items at a time, the rest by
+                     scrolling — the list is long (14 items) and used
+                     to push the whole dashboard down. The count in
+                     the heading stays visible above the scroll area. --}}
+                <div class="mt-3 max-h-96 overflow-y-auto pr-1">
+                    <ul class="space-y-2">
+                        @foreach($flaggedMadrasahs as $m)
+                            <li class="rounded-lg bg-amber-50 px-4 py-3 ring-1 ring-amber-100">
+                                <a href="{{ route('madrasahs.show', $m->slug) }}" class="font-semibold text-emerald-900 underline">{{ $m->displayName() }}</a>
+                                <p class="mt-1 text-sm text-amber-900">{{ $m->data_notes }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
         </section>
     </div>

@@ -24,6 +24,7 @@ class UpdateRequestController extends Controller
         $this->representativeMadrasah($request, $madrasah);
 
         return view('representatives.update-requests.create', [
+            'madrasahs' => $this->myMadrasahs($request),
             'madrasah' => $madrasah,
             'labels' => collect(UpdateRequestFields::EDITABLE)
                 ->mapWithKeys(fn ($f) => [$f => UpdateRequestFields::label($f)])->all(),
@@ -65,7 +66,7 @@ class UpdateRequestController extends Controller
 
         Notify::newUpdateRequest($updateRequest);
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.update-requests.create', $madrasah)
             ->with('success', __('ui.flash.update_request_submitted'));
     }
 }

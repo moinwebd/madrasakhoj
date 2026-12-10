@@ -23,11 +23,40 @@ class RepNoticeController extends Controller
 {
     use ResolvesRepresentativeMadrasah;
 
+    /** Notices list page (dashboard redesign). */
+    public function index(Request $request, Madrasah $madrasah)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+
+        return view('representatives.notices.index', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'notices' => $madrasah->notices()->orderByDesc('created_at')->paginate(10),
+        ]);
+    }
+
+    /** Notice detail page — the rep's own notice, any status. */
+    public function show(Request $request, Madrasah $madrasah, Notice $notice)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+        $this->ownNotice($madrasah, $notice);
+
+        return view('representatives.notices.show', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'notice' => $notice,
+        ]);
+    }
+
     public function create(Request $request, Madrasah $madrasah)
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        return view('representatives.notices.create', ['madrasah' => $madrasah, 'notice' => null]);
+        return view('representatives.notices.create', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'notice' => null,
+        ]);
     }
 
     public function store(Request $request, Madrasah $madrasah)
@@ -45,7 +74,7 @@ class RepNoticeController extends Controller
             'status' => 'draft',
         ]);
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.notices.index', $madrasah)
             ->with('success', __('ui.flash.notice_draft_submitted'));
     }
 
@@ -54,7 +83,11 @@ class RepNoticeController extends Controller
         $this->representativeMadrasah($request, $madrasah);
         $this->ownDraftNotice($madrasah, $notice);
 
-        return view('representatives.notices.create', ['madrasah' => $madrasah, 'notice' => $notice]);
+        return view('representatives.notices.create', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'notice' => $notice,
+        ]);
     }
 
     public function update(Request $request, Madrasah $madrasah, Notice $notice)
@@ -74,7 +107,7 @@ class RepNoticeController extends Controller
 
         AdminLog::record('rep.notice.update', $notice, 'প্রতিনিধি খসড়া নোটিশ হালনাগাদ করেছেন: '.$notice->title, $request->user());
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.notices.index', $madrasah)
             ->with('success', __('ui.flash.notice_updated'));
     }
 
@@ -88,8 +121,16 @@ class RepNoticeController extends Controller
 
         AdminLog::record('rep.notice.delete', $notice, 'প্রতিনিধি খসড়া নোটিশ মুছেছেন: '.$title, $request->user());
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.notices.index', $madrasah)
             ->with('success', __('ui.flash.notice_deleted'));
+    }
+
+    /** The notice must belong to the madrasah this rep manages. */
+    protected function ownNotice(Madrasah $madrasah, Notice $notice): void
+    {
+        if ($notice->madrasah_id !== $madrasah->id) {
+            abort(403, 'এই নোটিশটি আপনার মাদ্রাসার নয়।');
+        }
     }
 
     /**

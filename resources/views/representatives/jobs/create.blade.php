@@ -1,11 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.representative')
 
 {{-- One form for creating AND editing a job: $job is null on create. --}}
 @section('title', $job ? __('ui.rep.job_edit') : __('ui.rep.job_new'))
-@section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ $job ? __('ui.rep.job_edit') : __('ui.rep.job_new') }}</h1>
-<p class="mt-1 text-sm text-stone-500">{{ $job ? __('ui.rep.job_edit_intro', ['name' => $madrasah->displayName()]) : __('ui.rep.job_new_intro', ['name' => $madrasah->displayName()]) }}</p>
-<p class="mt-2"><a href="{{ route('rep.dashboard', ['madrasah' => $madrasah->id]) }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
+@section('rep_title', $job ? __('ui.rep.job_edit') : __('ui.rep.job_new'))
+@section('rep_subtitle', $job ? __('ui.rep.job_edit_intro', ['name' => $madrasah->displayName()]) : __('ui.rep.job_new_intro', ['name' => $madrasah->displayName()]))
+@section('rep_content')
+<p class="mb-4"><a href="{{ route('rep.jobs.index', $madrasah) }}" class="link">← {{ __('ui.rep.jobs_list_heading') }}</a></p>
 
 <form action="{{ $job ? route('rep.jobs.update', [$madrasah, $job]) : route('rep.jobs.store', $madrasah) }}" method="POST" class="mt-6 space-y-4 card p-4">
     @csrf

@@ -59,6 +59,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Representative sidebar: off-canvas drawer on mobile (lg and up
+    // it is always visible via CSS). Same pattern as the admin
+    // sidebar — the drawer is translated off-canvas with Tailwind
+    // utilities, so this only toggles those two classes.
+    const repSidebar = document.querySelector('[data-rep-sidebar]');
+    const repSidebarToggle = document.querySelector('[data-rep-sidebar-toggle]');
+    const repSidebarClose = document.querySelector('[data-rep-sidebar-close]');
+    const repOverlay = document.querySelector('[data-rep-overlay]');
+    const setRepSidebar = (open) => {
+        if (!repSidebar) return;
+        repSidebar.classList.toggle('-translate-x-full', !open);
+        repSidebar.classList.toggle('translate-x-0', open);
+        if (repOverlay) repOverlay.classList.toggle('hidden', !open);
+        if (repSidebarToggle) repSidebarToggle.setAttribute('aria-expanded', String(open));
+        document.body.style.overflow = open ? 'hidden' : '';
+    };
+    if (repSidebarToggle) {
+        repSidebarToggle.addEventListener('click', () => {
+            setRepSidebar(repSidebar.classList.contains('-translate-x-full'));
+        });
+    }
+    if (repSidebarClose) repSidebarClose.addEventListener('click', () => setRepSidebar(false));
+    if (repOverlay) repOverlay.addEventListener('click', () => setRepSidebar(false));
+
     // Admin profile menu in the top header.
     const adminMenuToggle = document.querySelector('[data-admin-menu-toggle]');
     const adminMenu = document.querySelector('[data-admin-menu]');

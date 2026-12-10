@@ -22,11 +22,27 @@ class RepJobController extends Controller
 {
     use ResolvesRepresentativeMadrasah;
 
+    /** Job circulars list page (dashboard redesign). */
+    public function index(Request $request, Madrasah $madrasah)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+
+        return view('representatives.jobs.index', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'jobs' => $madrasah->jobs()->orderByDesc('created_at')->paginate(10),
+        ]);
+    }
+
     public function create(Request $request, Madrasah $madrasah)
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        return view('representatives.jobs.create', ['madrasah' => $madrasah, 'job' => null]);
+        return view('representatives.jobs.create', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'job' => null,
+        ]);
     }
 
     public function store(Request $request, Madrasah $madrasah)
@@ -57,7 +73,7 @@ class RepJobController extends Controller
         AdminLog::record('rep.job.create', $job, 'প্রতিনিধি চাকরির বিজ্ঞপ্তি জমা দিয়েছেন: '.$job->title, $request->user());
         Notify::newJob($job);
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.jobs.index', $madrasah)
             ->with('success', __('ui.flash.job_submitted'));
     }
 
@@ -66,7 +82,11 @@ class RepJobController extends Controller
         $this->representativeMadrasah($request, $madrasah);
         $this->ownJob($madrasah, $job);
 
-        return view('representatives.jobs.create', ['madrasah' => $madrasah, 'job' => $job]);
+        return view('representatives.jobs.create', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'job' => $job,
+        ]);
     }
 
     public function update(Request $request, Madrasah $madrasah, Job $job)
@@ -101,7 +121,7 @@ class RepJobController extends Controller
             Notify::newJob($job->fresh());
         }
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.jobs.index', $madrasah)
             ->with('success', __($wasApproved ? 'ui.flash.job_updated_pending' : 'ui.flash.job_updated'));
     }
 
@@ -115,7 +135,7 @@ class RepJobController extends Controller
 
         AdminLog::record('rep.job.delete', $job, 'প্রতিনিধি চাকরির বিজ্ঞপ্তি মুছেছেন: '.$title, $request->user());
 
-        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+        return redirect()->route('rep.jobs.index', $madrasah)
             ->with('success', __('ui.flash.job_deleted'));
     }
 

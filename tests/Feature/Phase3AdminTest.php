@@ -360,4 +360,25 @@ class Phase3AdminTest extends TestCase
             ->get(route('admin.backups.download', $name))
             ->assertOk();
     }
+
+    // --- Flagged list is scrollable (shows ~4 at a time) ---
+
+    public function test_flagged_list_is_scrollable_and_shows_all_items(): void
+    {
+        $flagged = Madrasah::whereNotNull('data_notes')->get();
+        $this->assertNotEmpty($flagged, 'Seed data must contain flagged madrasahs for this test.');
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->getContent();
+
+        // Fixed-height scroll area (~4 rows), not the full long list.
+        $this->assertStringContainsString('max-h-96 overflow-y-auto', $html);
+        // Every flagged madrasah is still rendered (scroll to see).
+        // Blade escapes names, so compare against the escaped form.
+        foreach ($flagged as $m) {
+            $this->assertStringContainsString(e($m->displayName()), $html);
+        }
+    }
 }

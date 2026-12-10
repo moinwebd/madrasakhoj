@@ -80,4 +80,30 @@ class BrandLogoTest extends TestCase
         $this->assertStringContainsString('family=Manrope:wght@400;500;600;700;800', $html, 'Admin layout must load Manrope too');
         $this->assertStringContainsString('<span class="logo-bengali block text-white">মাদ্রাসাখোঁজ</span>', $html);
     }
+
+    public function test_site_header_lockup_has_gap_between_logo_and_name(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="flex shrink-0 items-center gap-4"', $html, 'Header brand link must leave a gap between the logo icon and the name');
+    }
+
+    public function test_madrasah_card_logo_has_margin_below_it(): void
+    {
+        $html = $this->get('/madrasahs')->assertOk()->getContent();
+
+        // 64px logo box with clear margin below it, so it never
+        // touches the badges / name underneath. Size unchanged.
+        $this->assertStringContainsString('mb-4 flex h-16 w-16 items-center justify-center', $html);
+    }
+
+    public function test_profile_header_leaves_margin_below_the_overlapping_logo(): void
+    {
+        $html = $this->get('/madrasahs/hathazari-madrasah')->assertOk()->getContent();
+
+        // Content padding clears the overlapping logo (80px mobile /
+        // 112px desktop, half hanging below the cover) with 16px to
+        // spare before the badges and the name. Logo sizes unchanged.
+        $this->assertStringContainsString('class="p-6 pt-14 sm:pt-18"', $html);
+    }
 }

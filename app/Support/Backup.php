@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -38,19 +39,120 @@ class Backup
         return 'madrasakhoj-'.now()->format('Y-m-d-His').'.sql';
     }
 
-    /** Create a backup. Returns the full path of the dump file. */
-    public static function create(): string
+    /**
+     * Resolve the mysqldump binary: MYSQLDUMP_PATH env (via config),
+     * then PATH, then common install locations (incl. Windows
+     * XAMPP / WAMP / Laragon, where the binaries exist but are
+     * usually NOT on PATH). Null when nothing is found — the
+     * caller then uses the pure-PHP dumper instead.
+     */
+    public static function mysqldumpPath(): ?string
     {
-        $path = self::directory().'/'.self::fileName();
-        $driver = DB::connection()->getDriverName();
+        return self::resolveBinary('mysqldump', self::configuredBinaryPath('dump_path'));
+    }
 
-        if ($driver === 'mysql' && self::findExecutable('mysqldump')) {
-            self::dumpWithMysqldump($path);
-        } else {
-            file_put_contents($path, self::dumpSql());
+    /** Same resolution for the `mysql` client (used for restores). */
+    public static function mysqlPath(): ?string
+    {
+        return self::resolveBinary('mysql', self::configuredBinaryPath('mysql_path'));
+    }
+
+    /** Env override from the mysql or mariadb connection config. */
+    private static function configuredBinaryPath(string $key): mixed
+    {
+        return config('database.connections.mysql.'.$key)
+            ?? config('database.connections.mariadb.'.$key);
+    }
+
+    private static function resolveBinary(string $name, mixed $override): ?string
+    {
+        // 1. Explicit path from the environment — only when it is a
+        // real file (a stale/wrong value must never break backups).
+        if (is_string($override) && $override !== '' && is_file($override)) {
+            return $override;
         }
 
-        return $path;
+        // 2. PATH.
+        $found = (new ExecutableFinder)->find($name);
+        if ($found !== null) {
+            return $found;
+        }
+
+        // 3. Common install locations.
+        foreach (self::commonBinaryLocations($name) as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /** Well-known install folders for the MySQL client binaries. */
+    private static function commonBinaryLocations(string $name): array
+    {
+        $candidates = [];
+        foreach (['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin', '/usr/local/mysql/bin', '/opt/lampp/bin'] as $dir) {
+            $candidates[] = $dir.'/'.$name;
+        }
+        // Windows: XAMPP (fixed path) and versioned WAMP / Laragon /
+        // MySQL Server installs (glob the version folder).
+        $candidates[] = 'C:\\xampp\\mysql\\bin\\'.$name.'.exe';
+        foreach (glob('C:\\wamp64\\bin\\mysql\\mysql*\\bin', GLOB_ONLYDIR) ?: [] as $dir) {
+            $candidates[] = $dir.'\\'.$name.'.exe';
+        }
+        foreach (glob('C:\\laragon\\bin\\mysql\\mysql*\\bin', GLOB_ONLYDIR) ?: [] as $dir) {
+            $candidates[] = $dir.'\\'.$name.'.exe';
+        }
+        foreach (glob('C:\\Program Files\\MySQL\\MySQL Server *\\bin', GLOB_ONLYDIR) ?: [] as $dir) {
+            $candidates[] = $dir.'\\'.$name.'.exe';
+        }
+        foreach (glob('C:\\Program Files (x86)\\MySQL\\MySQL Server *\\bin', GLOB_ONLYDIR) ?: [] as $dir) {
+            $candidates[] = $dir.'\\'.$name.'.exe';
+        }
+
+        return $candidates;
+    }
+
+    /** MySQL and MariaDB share the same client tools and SQL dialect. */
+    private static function isMysqlFamily(string $driver): bool
+    {
+        return in_array($driver, ['mysql', 'mariadb'], true);
+    }
+
+    /**
+     * Create a backup. Returns the full path of the dump file.
+     * Never leaks a raw database error: any failure becomes a
+     * clear Bengali RuntimeException (the original error is
+     * written to the log for diagnosis).
+     */
+    public static function create(): string
+    {
+        try {
+            $path = self::directory().'/'.self::fileName();
+            $driver = DB::connection()->getDriverName();
+
+            $mysqldump = self::isMysqlFamily($driver) ? self::mysqldumpPath() : null;
+            if ($mysqldump !== null) {
+                self::dumpWithMysqldump($path, $mysqldump);
+            } else {
+                file_put_contents($path, self::dumpSql());
+            }
+
+            return $path;
+        } catch (\Throwable $e) {
+            Log::error('Database backup failed', ['error' => $e->getMessage()]);
+            // Never leave a partial (e.g. 0-byte mysqldump) file
+            // behind for a failed backup.
+            if (isset($path) && is_file($path)) {
+                @unlink($path);
+            }
+            throw new \RuntimeException(
+                'ব্যাকআপ তৈরি করা যায়নি। MySQL সার্ভার চলছে কি না, .env-এর ডাটাবেস তথ্য ঠিক আছে কি না যাচাই করুন — বিস্তারিত কারণ laravel.log-এ লেখা হয়েছে।',
+                0,
+                $e
+            );
+        }
     }
 
     /** List backups, newest first: [['name','size','modified_at'], ...]. */
@@ -99,8 +201,12 @@ class Backup
         // contain only DROP/CREATE/INSERT statements.
         $isOwnDump = str_starts_with(ltrim($sql), '-- MadrasaKhoj backup (php-dumper)');
 
-        if ($driver === 'mysql' && self::findExecutable('mysql') && ! $isOwnDump) {
-            self::restoreWithMysqlCli($path);
+        if (self::isMysqlFamily($driver) && ! $isOwnDump) {
+            $mysql = self::mysqlPath();
+            if ($mysql === null) {
+                throw new \RuntimeException('এই ব্যাকআপ রিস্টোর করতে mysql কমান্ড লাগবে — সার্ভারে mysql পাওয়া যায়নি। .env-এ MYSQL_PATH= বসান (যেমন C:\\xampp\\mysql\\bin\\mysql.exe) অথবা mysql-কে PATH-এ আনুন।');
+            }
+            self::restoreWithMysqlCli($path, $mysql);
             return true;
         }
 
@@ -113,7 +219,14 @@ class Backup
             throw new \RuntimeException('এই ফরম্যাটের ব্যাকআপ এখান থেকে রিস্টোর করা যাবে না — সার্ভারে mysql/sqlite3 কমান্ড লাগবে।');
         }
 
-        self::restoreViaStatements($sql);
+        try {
+            self::restoreViaStatements($sql);
+        } catch (\RuntimeException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Database restore failed', ['error' => $e->getMessage()]);
+            throw new \RuntimeException('রিস্টোর ব্যর্থ হয়েছে। বিস্তারিত কারণ laravel.log-এ লেখা হয়েছে।', 0, $e);
+        }
 
         return true;
     }
@@ -133,10 +246,16 @@ class Backup
         );
 
         $driver = DB::connection()->getDriverName();
-        $off = $driver === 'mysql' ? 'SET FOREIGN_KEY_CHECKS=0' : 'PRAGMA foreign_keys = OFF';
-        $on = $driver === 'mysql' ? 'SET FOREIGN_KEY_CHECKS=1' : 'PRAGMA foreign_keys = ON';
+        $off = self::isMysqlFamily($driver) ? 'SET FOREIGN_KEY_CHECKS=0' : 'PRAGMA foreign_keys = OFF';
+        $on = self::isMysqlFamily($driver) ? 'SET FOREIGN_KEY_CHECKS=1' : 'PRAGMA foreign_keys = ON';
 
-        DB::connection()->getPdo()->exec($off);
+        // The FK toggle itself can throw (e.g. a dead connection) —
+        // it must surface as a clear message, not a raw PDO error.
+        try {
+            DB::connection()->getPdo()->exec($off);
+        } catch (\Throwable $e) {
+            throw new \RuntimeException('রিস্টোর ব্যর্থ হয়েছে: ডাটাবেসের সাথে সংযোগ করা যাচ্ছে না।', 0, $e);
+        }
         try {
             foreach ($statements as $statement) {
                 try {
@@ -284,11 +403,13 @@ class Backup
         return (new ExecutableFinder)->find($name);
     }
 
-    private static function dumpWithMysqldump(string $path): void
+    private static function dumpWithMysqldump(string $path, string $binary): void
     {
-        $config = config('database.connections.mysql');
+        // The ACTIVE connection's credentials (mysql or mariadb —
+        // XAMPP ships MariaDB, so the live connection may be either).
+        $config = DB::connection()->getConfig();
         $process = new Process([
-            'mysqldump',
+            $binary,
             '--host='.$config['host'],
             '--port='.(string) ($config['port'] ?? 3306),
             '--user='.$config['username'],
@@ -302,15 +423,16 @@ class Backup
 
         if (! $process->isSuccessful() || ! is_file($path) || filesize($path) === 0) {
             // Fall back to the PHP dumper rather than failing the backup.
+            Log::warning('mysqldump failed, falling back to PHP dumper', ['error' => trim($process->getErrorOutput())]);
             file_put_contents($path, self::dumpSql());
         }
     }
 
-    private static function restoreWithMysqlCli(string $path): void
+    private static function restoreWithMysqlCli(string $path, string $binary): void
     {
-        $config = config('database.connections.mysql');
+        $config = DB::connection()->getConfig();
         $process = new Process([
-            'mysql',
+            $binary,
             '--host='.$config['host'],
             '--port='.(string) ($config['port'] ?? 3306),
             '--user='.$config['username'],

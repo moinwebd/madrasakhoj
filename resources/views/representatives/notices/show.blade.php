@@ -1,0 +1,43 @@
+{{--
+    Notice detail for the rep's own madrasah (any status — the rep
+    can read their published notices here too).
+--}}
+@extends('layouts.representative')
+
+@section('title', $notice->title . ' — ' . __('ui.site_name'))
+@section('rep_title', __('ui.rep.notice_detail'))
+@section('rep_subtitle', $madrasah->displayName())
+
+@section('rep_content')
+<p class="mb-4"><a href="{{ route('rep.notices.index', $madrasah) }}" class="link">← {{ __('ui.rep.notices_heading') }}</a></p>
+
+<div class="card p-4">
+    <h2 class="text-lg font-bold text-emerald-950">{{ $notice->title }}</h2>
+    <p class="mt-1 text-sm text-stone-500">
+        {{ $notice->created_at->format('d/m/Y H:i') }}
+        @if($notice->publish_date)
+            · {{ __('ui.rep.publish_date') }}: {{ $notice->publish_date->format('d/m/Y') }}
+        @endif
+    </p>
+    <p class="mt-2">
+        @if($notice->status === 'published')
+            <span class="badge-approved">{{ __('ui.status.published') }}</span>
+        @elseif($notice->status === 'rejected')
+            <span class="badge-rejected">{{ __('ui.status.rejected') }}</span>
+        @else
+            <span class="badge-pending">{{ __('ui.status.draft') }}</span>
+        @endif
+    </p>
+    <p class="mt-3 text-sm whitespace-pre-line leading-relaxed text-stone-700">{{ $notice->body }}</p>
+    @if($notice->status === 'draft')
+        <div class="mt-4 flex flex-wrap gap-2">
+            <a href="{{ route('rep.notices.edit', [$madrasah, $notice]) }}" class="btn-primary btn-sm">{{ __('ui.common.edit') }}</a>
+            <form action="{{ route('rep.notices.destroy', [$madrasah, $notice]) }}" method="POST" class="inline" data-confirm="{{ __('ui.rep.notice_delete_confirm') }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.delete') }}</button>
+            </form>
+        </div>
+    @endif
+</div>
+@endsection

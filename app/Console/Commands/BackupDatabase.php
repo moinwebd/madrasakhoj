@@ -17,7 +17,13 @@ class BackupDatabase extends Command
 
     public function handle(): int
     {
-        $path = Backup::create();
+        try {
+            $path = Backup::create();
+        } catch (\Throwable $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
         $this->info('ব্যাকআপ তৈরি হয়েছে: '.$path.' ('.number_format(filesize($path)).' বাইট)');
 
         return self::SUCCESS;

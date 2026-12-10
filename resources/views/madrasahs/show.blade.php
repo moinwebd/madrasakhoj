@@ -104,7 +104,13 @@
             </div>
         </div>
     </div>
-    <div class="p-6 pt-12 sm:pt-16">
+    {{-- pt-14 / sm:pt-18: the overlapping logo is 80px (mobile) /
+         112px (desktop), half of it (40px / 56px) hangs below the
+         cover — so the content needs 56px / 72px of top padding to
+         leave a clear 16px margin below the logo before the badges
+         and the name. The old pt-12 / pt-16 left only 8px and the
+         logo looked stuck to the name. --}}
+    <div class="p-6 pt-14 sm:pt-18">
         <div class="flex flex-wrap gap-1.5">
             <span class="badge-type">{{ $madrasah->typeLabel() }}</span>
             @if($madrasah->levelLabel())

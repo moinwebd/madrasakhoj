@@ -74,7 +74,21 @@ class BackupController extends Controller
     /** Create a backup now (runs the artisan command). */
     public function create()
     {
-        Artisan::call('madrasakhoj:backup');
+        // A failed backup must show a clear message, never a raw
+        // 500 / SQLSTATE page (that is the "MySQL error" admins
+        // used to see when mysqldump or the database was unhappy).
+        // NOTE: the command catches failures itself and returns a
+        // non-zero exit code instead of throwing — so the exit code
+        // (not an exception) is what tells us the backup failed.
+        // The try/catch stays as a safety net for anything else.
+        try {
+            $exit = Artisan::call('madrasakhoj:backup');
+        } catch (\Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+        if ($exit !== 0) {
+            return back()->with('error', __('ui.flash.backup_failed'));
+        }
         AdminLog::record('backup.create', null, 'অ্যাডমিন প্যানেল থেকে ব্যাকআপ তৈরি করা হয়েছে।');
 
         return back()->with('success', __('ui.flash.backup_created'));

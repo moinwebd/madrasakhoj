@@ -55,7 +55,7 @@
     @endphp
     <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-4">
                 <img src="{{ asset('images/logo.png') }}" alt="{{ __('ui.site_name') }}" width="40" height="40" decoding="async" class="h-10 w-10">
                 <span>
                     <span class="logo-bengali block">{{ __('ui.site_name') }}</span>
@@ -157,7 +157,7 @@
     <footer class="border-t border-line bg-white">
         <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3">
             <div>
-                <p class="flex items-center gap-3">
+                <p class="flex items-center gap-4">
                     <img src="{{ asset('images/favicon.png') }}" alt="" width="28" height="28" decoding="async" class="h-7 w-7 shrink-0">
                     <span>
                         <span class="logo-bengali block">{{ __('ui.site_name') }}</span>

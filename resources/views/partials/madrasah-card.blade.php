@@ -23,8 +23,10 @@
         <div class="flex flex-1 flex-col p-5">
             {{-- The madrasah's OWN logo only — never the cover photo.
                  No logo → the same default institutional icon as the
-                 profile header (never a fake logo, never a photo). --}}
-            <div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-1.5">
+                 profile header (never a fake logo, never a photo).
+                 mb-4: clear margin below the logo so it never
+                 touches the badges / name underneath it. --}}
+            <div class="mb-4 flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-1.5">
                 @if($madrasah->logoImageUrl())
                     <img src="{{ $madrasah->logoImageUrl() }}" alt="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}" width="{{ $madrasah->logo_image_width ?? 512 }}" height="{{ $madrasah->logo_image_height ?? 512 }}" class="h-full w-full object-contain" decoding="async" loading="lazy">
                 @else

@@ -24,8 +24,10 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Representative\AccountController as RepAccountController;
 use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
 use App\Http\Controllers\Representative\DashboardController as RepDashboardController;
+use App\Http\Controllers\Representative\MadrasahController as RepMadrasahController;
 use App\Http\Controllers\Representative\PremiumRequestController as RepPremiumRequestController;
 use App\Http\Controllers\Representative\RepJobController;
 use App\Http\Controllers\Representative\RepNoticeController;
@@ -199,6 +201,25 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
         ->middleware('throttle:10,1')->name('rep.notices.update');
     Route::delete('/madrasahs/{madrasah}/notices/{notice}', [RepNoticeController::class, 'destroy'])
         ->middleware('throttle:10,1')->name('rep.notices.destroy');
+    // Representative dashboard redesign: separate pages instead of
+    // one long dashboard page. Each item is its own route + page.
+    // Madrasah information (read-only) and branding (logo + cover).
+    Route::get('/madrasahs/{madrasah}', [RepMadrasahController::class, 'show'])->name('rep.madrasah.show');
+    Route::get('/madrasahs/{madrasah}/branding', [RepMadrasahController::class, 'branding'])->name('rep.madrasah.branding');
+    // Notices list + detail (registered after 'notun' so the literal
+    // segment still wins; the id is numeric in any case).
+    Route::get('/madrasahs/{madrasah}/notices', [RepNoticeController::class, 'index'])->name('rep.notices.index');
+    Route::get('/madrasahs/{madrasah}/notices/{notice}', [RepNoticeController::class, 'show'])->whereNumber('notice')->name('rep.notices.show');
+    // Job circulars list.
+    Route::get('/madrasahs/{madrasah}/chakri', [RepJobController::class, 'index'])->name('rep.jobs.index');
+    // Account: own profile (name) + password change. No madrasah in
+    // the URL — the sidebar links use the rep's first madrasah.
+    Route::get('/account', [RepAccountController::class, 'edit'])->name('rep.account.edit');
+    Route::put('/account', [RepAccountController::class, 'update'])
+        ->middleware('throttle:10,1')->name('rep.account.update');
+    Route::get('/account/password', [RepAccountController::class, 'password'])->name('rep.account.password');
+    Route::put('/account/password', [RepAccountController::class, 'passwordUpdate'])
+        ->middleware('throttle:10,1')->name('rep.account.password.update');
     // Ask the admin to verify their madrasah.
     Route::post('/madrasahs/{madrasah}/jachai', [RepVerificationRequestController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.verification-requests.store');
