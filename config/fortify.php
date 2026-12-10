@@ -163,11 +163,20 @@ return [
     |
     */
 
-    // Admin login only (Moin, MadrasaKhoj Phase 2): every feature is off —
-    // no public registration, no password reset, no two-factor, no passkeys.
-    // Only the seeded admin account can log in. Fortify still provides the
-    // login/logout routes, bcrypt checking, session regeneration and the
-    // 5-per-minute login throttle (see FortifyServiceProvider).
-    'features' => [],
+    // Representative login + forgot password (Moin, 10 Dec 2026):
+    // password reset is ON so representatives can recover a forgotten
+    // password by email. Registration is NOT a Fortify feature here —
+    // it lives at /nibondhon (RepRegistrationController). No two-factor
+    // (removed at Moin's request), no passkeys. Admins log in only at
+    // the dedicated admin login page (ADMIN_PATH slug root), never
+    // through Fortify's /login (see FortifyServiceProvider).
+    //
+    // NOTE: Fortify's own routes are NOT used — Fortify::ignoreRoutes()
+    // is called in FortifyServiceProvider and the auth routes are
+    // registered explicitly in routes/web.php, so the reset-link
+    // requests carry a 5-per-minute throttle (Fortify adds none).
+    'features' => [
+        Features::resetPasswords(),
+    ],
 
 ];

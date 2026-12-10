@@ -36,8 +36,43 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UpazilaController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use Laravel\Fortify\Http\Controllers\ConfirmablePasswordController;
+use Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
+use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
 
 Route::get('/', [MadrasahController::class, 'home'])->name('home');
+
+// Fortify auth routes — registered here explicitly because
+// Fortify::ignoreRoutes() is set in FortifyServiceProvider (see
+// that file). This mirrors Fortify's defaults exactly, except the
+// two reset POSTs carry a 5-per-minute throttle (Fortify ships
+// none) and the reset views are auth/forgot-password +
+// auth/reset-password. Login is representative-only (admins are
+// rejected in FortifyServiceProvider); logout is shared.
+Route::get('/login', [AuthenticatedSessionController::class, 'create'])
+    ->middleware('guest:web')->name('login');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+    ->middleware(['guest:web', 'throttle:login'])->name('login.store');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth:web')->name('logout');
+Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+    ->middleware('guest:web')->name('password.request');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+    ->middleware(['guest:web', 'throttle:password-reset'])->name('password.email');
+Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+    ->middleware('guest:web')->name('password.reset');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])
+    ->middleware(['guest:web', 'throttle:password-reset'])->name('password.update');
+// Password confirmation (unused by the app today, kept so the
+// route exists exactly as Fortify would register it).
+Route::get('/user/confirm-password', [ConfirmablePasswordController::class, 'show'])
+    ->middleware('auth:web')->name('password.confirm');
+Route::post('/user/confirm-password', [ConfirmablePasswordController::class, 'store'])
+    ->middleware(['auth:web', 'throttle:6,1'])->name('password.confirm.store');
+Route::get('/user/confirmed-password-status', [ConfirmedPasswordStatusController::class, 'show'])
+    ->middleware('auth:web')->name('password.confirmation');
 
 // Offline fallback page for the PWA service worker (no DB needed).
 Route::view('/offline', 'offline')->name('offline');
