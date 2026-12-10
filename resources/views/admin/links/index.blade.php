@@ -9,7 +9,7 @@
     {{ __('ui.admin.links_ok') }}: {{ \App\Support\Numbers::count($okCount) }}
     @if($lastChecked) · {{ __('ui.admin.links_last_checked') }}: {{ \Carbon\Carbon::parse($lastChecked)->format('d/m/Y H:i') }} @endif
 </p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.common.back_to_dashboard') }}</a></p>
+<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
 <section class="mt-8">
     @if($broken->isEmpty())
@@ -17,7 +17,7 @@
     @else
         <ul class="mt-2 space-y-2">
             @foreach($broken as $check)
-                <li class="rounded-lg bg-white px-4 py-3 shadow-sm ring-1 ring-red-100">
+                <li class="card px-4 py-3 ring-1 ring-red-100">
                     <p>
                         <a href="{{ route('admin.madrasahs.show', $check->madrasah) }}" class="font-semibold text-emerald-900 underline">{{ $check->madrasah->displayName() }}</a>
                         <span class="ml-2 rounded bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">{{ $check->statusLabel() }}</span>

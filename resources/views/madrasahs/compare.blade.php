@@ -34,19 +34,19 @@
 @section('title', __('ui.compare.title'))
 @section('meta_description', __('ui.compare.meta'))
 @section('content')
-<a href="{{ route('madrasahs.index') }}" class="text-sm text-emerald-800 underline">{{ __('ui.profile.back') }}</a>
+<a href="{{ route('madrasahs.index') }}" class="link text-sm">{{ __('ui.profile.back') }}</a>
 
-<h1 class="mt-3 text-2xl font-bold text-emerald-950">{{ __('ui.compare.heading') }}</h1>
-<p class="mt-1 text-sm text-stone-500">{{ __('ui.compare.note') }}</p>
+<h1 class="mt-3 text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.compare.heading') }}</h1>
+<p class="page-sub">{{ __('ui.compare.note') }}</p>
 
-<div class="mt-6 overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-stone-100">
-    <table class="w-full min-w-[520px] text-left text-sm">
+<div class="tbl-wrap mt-6">
+    <table class="tbl min-w-[520px]">
         <thead>
-            <tr class="border-b border-stone-100">
-                <th class="px-4 py-3 font-bold text-stone-500"></th>
+            <tr>
+                <th></th>
                 @foreach($madrasahs as $madrasah)
-                    <th class="px-4 py-3">
-                        <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="font-bold text-emerald-800 underline">{{ $madrasah->displayName() }}</a>
+                    <th>
+                        <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="font-bold text-emerald-800 hover:underline">{{ $madrasah->displayName() }}</a>
                         @if($madrasah->secondaryName())
                             <span class="block text-xs font-normal text-stone-500">{{ $madrasah->secondaryName() }}</span>
                         @endif
@@ -56,12 +56,12 @@
         </thead>
         <tbody>
             @foreach($rows as $key => $value)
-                <tr class="border-b border-stone-50 last:border-0">
-                    <th class="px-4 py-3 font-bold text-stone-500">{{ __('ui.compare.row_'.$key) }}</th>
+                <tr>
+                    <th class="font-semibold text-stone-500">{{ __('ui.compare.row_'.$key) }}</th>
                     @foreach($madrasahs as $madrasah)
-                        <td class="px-4 py-3">
+                        <td>
                             @if($key === 'website' && $madrasah->website)
-                                <a href="{{ $madrasah->website }}" target="_blank" rel="noopener" class="text-emerald-800 underline">{{ $madrasah->website }}</a>
+                                <a href="{{ $madrasah->website }}" target="_blank" rel="noopener" class="link break-all">{{ $madrasah->website }}</a>
                             @else
                                 {{ $value($madrasah) }}
                             @endif
@@ -73,5 +73,5 @@
     </table>
 </div>
 
-<p class="mt-4 text-sm text-stone-500">{{ __('ui.compare.more') }} <a href="{{ route('madrasahs.index') }}" class="text-emerald-800 underline">{{ __('ui.compare.more_link') }}</a></p>
+<p class="mt-4 text-sm text-stone-500">{{ __('ui.compare.more') }} <a href="{{ route('madrasahs.index') }}" class="link">{{ __('ui.compare.more_link') }}</a></p>
 @endsection

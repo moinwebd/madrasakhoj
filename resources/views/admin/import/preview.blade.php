@@ -17,7 +17,7 @@
     <div class="mt-4 space-y-3">
         @foreach($rows as $row)
             @php $ok = $row['errors'] === [] && $row['duplicates'] === []; @endphp
-            <div class="rounded-lg bg-white px-4 py-3 shadow-sm ring-1 {{ $ok ? 'ring-stone-100' : 'ring-amber-200 bg-amber-50/50' }}">
+            <div class="card px-4 py-3 {{ $ok ? '' : 'bg-amber-50/50 ring-amber-200' }}">
                 <label class="flex items-start gap-2">
                     <input type="checkbox" name="rows[]" value="{{ $row['index'] }}" {{ $ok ? 'checked' : '' }} class="mt-1">
                     <span>

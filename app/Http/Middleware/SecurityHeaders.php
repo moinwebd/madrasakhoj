@@ -18,7 +18,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   — so script-src 'self' is safe here. Images may come from the site's
  *   own domain, plus OpenStreetMap tiles (tile.openstreetmap.org) for
  *   the Leaflet map — the map library itself is bundled locally, so
- *   script-src stays 'self'.
+ *   script-src stays 'self'. Bengali type comes from Google Fonts:
+ *   the stylesheet from fonts.googleapis.com and font files from
+ *   fonts.gstatic.com (style-src / font-src allow those two hosts).
  * - Permissions-Policy: camera/microphone/geolocation off (unused).
  */
 class SecurityHeaders
@@ -34,7 +36,7 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         );
 
         return $response;

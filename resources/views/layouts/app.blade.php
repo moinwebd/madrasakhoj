@@ -33,65 +33,150 @@
     {{-- PWA: installable on the home screen (manifest + theme color). --}}
     <meta name="theme-color" content="#065f46">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
+    {{-- Bengali type: Hind Siliguri (Bengali + Latin) with Noto Sans
+         Bengali as fallback. Allowed by the CSP (fonts.googleapis.com /
+         fonts.gstatic.com). System fonts remain the offline fallback. --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="min-h-screen bg-emerald-50/60 font-sans text-stone-800">
-    <header class="bg-emerald-900 text-white">
-        <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold tracking-tight"><img src="{{ asset('images/logo.png') }}" alt="{{ __('ui.site_name') }}" width="40" height="40" decoding="async" class="h-10 w-10">{{ __('ui.site_name') }}</a>
-            <nav class="flex flex-wrap items-center gap-4 text-sm sm:gap-6 sm:text-base">
-                <a href="{{ route('madrasahs.index') }}" class="hover:underline">{{ __('ui.nav.search_madrasahs') }}</a>
-                <a href="{{ route('favorites.index') }}" class="hover:underline">{{ __('ui.nav.favorites') }}</a>
-                <a href="{{ route('jobs.index') }}" class="hover:underline">{{ __('ui.nav.jobs') }}</a>
-                <a href="{{ route('notices.index') }}" class="hover:underline">{{ __('ui.nav.notices') }}</a>
-                <a href="{{ route('submissions.create') }}" class="hover:underline">{{ __('ui.nav.submit_madrasah') }}</a>
+<body class="flex min-h-screen flex-col bg-paper font-sans text-ink">
+    @php
+        $navLinks = [
+            ['route' => 'madrasahs.index', 'label' => __('ui.nav.search_madrasahs'), 'active' => request()->routeIs('madrasahs.index', 'madrasahs.show', 'madrasahs.compare')],
+            ['route' => 'favorites.index', 'label' => __('ui.nav.favorites'), 'active' => request()->routeIs('favorites.index')],
+            ['route' => 'jobs.index', 'label' => __('ui.nav.jobs'), 'active' => request()->routeIs('jobs.index', 'jobs.show')],
+            ['route' => 'notices.index', 'label' => __('ui.nav.notices'), 'active' => request()->routeIs('notices.index')],
+            ['route' => 'submissions.create', 'label' => __('ui.nav.submit_madrasah'), 'active' => request()->routeIs('submissions.create', 'submissions.store')],
+        ];
+    @endphp
+    <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5">
+                <img src="{{ asset('images/logo.png') }}" alt="{{ __('ui.site_name') }}" width="40" height="40" decoding="async" class="h-10 w-10">
+                <span class="leading-tight">
+                    <span class="block text-lg font-bold tracking-tight text-emerald-950">{{ __('ui.site_name') }}</span>
+                    <span class="block text-[11px] font-semibold tracking-wide text-emerald-700">madrasakhoj.com</span>
+                </span>
+            </a>
+
+            {{-- Desktop navigation --}}
+            <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('ui.nav.main') }}">
+                @foreach($navLinks as $link)
+                    <a href="{{ route($link['route']) }}" @class(['nav-link', 'nav-link-active' => $link['active']]) @if($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
+                @endforeach
+            </nav>
+
+            <div class="hidden items-center gap-2 lg:flex">
                 @auth
                     @php($unreadCount = auth()->user()->unreadNotifications()->count())
-                    <a href="{{ route('notifications.index') }}" data-unread-count="{{ $unreadCount }}" aria-label="{{ __('ui.nav.notifications') }}" class="relative inline-flex items-center gap-1 hover:underline">
+                    <a href="{{ route('notifications.index') }}" data-unread-count="{{ $unreadCount }}" aria-label="{{ __('ui.nav.notifications') }}" class="nav-link relative inline-flex items-center gap-1.5 @if(request()->routeIs('notifications.*')) nav-link-active @endif">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                        <span class="hidden sm:inline">{{ __('ui.nav.notifications') }}</span>
+                        <span class="sr-only">{{ __('ui.nav.notifications') }}</span>
                         @if($unreadCount > 0)
-                            <span class="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ $unreadCount }}</span>
+                            <span class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ $unreadCount }}</span>
                         @endif
                     </a>
                     @if(auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="hover:underline">{{ __('ui.nav.admin') }}</a>
+                        <a href="{{ route('admin.dashboard') }}" class="nav-link @if(request()->routeIs('admin.*')) nav-link-active @endif">{{ __('ui.nav.admin') }}</a>
                     @endif
                     @if(auth()->user()->isRepresentative())
-                        <a href="{{ route('rep.dashboard') }}" class="hover:underline">{{ __('ui.nav.rep_dashboard') }}</a>
+                        <a href="{{ route('rep.dashboard') }}" class="nav-link @if(request()->routeIs('rep.*')) nav-link-active @endif">{{ __('ui.nav.rep_dashboard') }}</a>
                     @endif
                     <form action="{{ route('logout') }}" method="POST" class="inline">
                         @csrf
-                        <button type="submit" class="hover:underline">{{ __('ui.nav.logout') }}</button>
+                        <button type="submit" class="nav-link">{{ __('ui.nav.logout') }}</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="hover:underline">{{ __('ui.nav.login') }}</a>
+                    <a href="{{ route('login') }}" class="btn-outline btn-sm">{{ __('ui.nav.login') }}</a>
                 @endauth
                 {{-- Language switcher: session/cookie based, no URL change. --}}
-                <form action="{{ route('locale.switch') }}" method="POST" class="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-1 py-1 text-xs font-semibold">
+                <form action="{{ route('locale.switch') }}" method="POST" class="inline-flex items-center rounded-full bg-emerald-50 p-1 text-xs font-bold ring-1 ring-emerald-100">
                     @csrf
-                    <button type="submit" name="locale" value="bn" class="{{ app()->getLocale() === 'bn' ? 'rounded-full bg-amber-400 px-2 py-1 text-emerald-950' : 'px-2 py-1 text-emerald-100 hover:text-white' }}">বাংলা</button>
-                    <button type="submit" name="locale" value="en" class="{{ app()->getLocale() === 'en' ? 'rounded-full bg-amber-400 px-2 py-1 text-emerald-950' : 'px-2 py-1 text-emerald-100 hover:text-white' }}">English</button>
+                    <button type="submit" name="locale" value="bn" class="{{ app()->getLocale() === 'bn' ? 'rounded-full bg-emerald-800 px-2.5 py-1 text-white' : 'px-2.5 py-1 text-emerald-800 hover:text-emerald-950' }}">বাংলা</button>
+                    <button type="submit" name="locale" value="en" class="{{ app()->getLocale() === 'en' ? 'rounded-full bg-emerald-800 px-2.5 py-1 text-white' : 'px-2.5 py-1 text-emerald-800 hover:text-emerald-950' }}">English</button>
                 </form>
-            </nav>
+            </div>
+
+            {{-- Mobile menu button --}}
+            <button type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="{{ __('ui.common.menu') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-emerald-950 ring-1 ring-line hover:bg-emerald-50 lg:hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
         </div>
+
+        {{-- Mobile navigation panel --}}
+        <nav id="mobile-nav" data-mobile-nav class="hidden border-t border-line bg-white px-4 py-3 lg:hidden" aria-label="{{ __('ui.nav.main') }}">
+            <div class="flex flex-col gap-1">
+                @foreach($navLinks as $link)
+                    <a href="{{ route($link['route']) }}" @class(['nav-link', 'nav-link-active' => $link['active']]) @if($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
+                @endforeach
+                @auth
+                    <a href="{{ route('notifications.index') }}" class="nav-link flex items-center justify-between @if(request()->routeIs('notifications.*')) nav-link-active @endif">
+                        <span>{{ __('ui.nav.notifications') }}</span>
+                        @if(auth()->user()->unreadNotifications()->count() > 0)
+                            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ auth()->user()->unreadNotifications()->count() }}</span>
+                        @endif
+                    </a>
+                    @if(auth()->user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="nav-link">{{ __('ui.nav.admin') }}</a>
+                    @endif
+                    @if(auth()->user()->isRepresentative())
+                        <a href="{{ route('rep.dashboard') }}" class="nav-link">{{ __('ui.nav.rep_dashboard') }}</a>
+                    @endif
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="nav-link w-full text-left">{{ __('ui.nav.logout') }}</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="nav-link">{{ __('ui.nav.login') }}</a>
+                @endauth
+                <form action="{{ route('locale.switch') }}" method="POST" class="mt-2 inline-flex items-center self-start rounded-full bg-emerald-50 p-1 text-xs font-bold ring-1 ring-emerald-100">
+                    @csrf
+                    <button type="submit" name="locale" value="bn" class="{{ app()->getLocale() === 'bn' ? 'rounded-full bg-emerald-800 px-2.5 py-1 text-white' : 'px-2.5 py-1 text-emerald-800' }}">বাংলা</button>
+                    <button type="submit" name="locale" value="en" class="{{ app()->getLocale() === 'en' ? 'rounded-full bg-emerald-800 px-2.5 py-1 text-white' : 'px-2.5 py-1 text-emerald-800' }}">English</button>
+                </form>
+            </div>
+        </nav>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-6">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         @if(session('success'))
-            <p class="mb-4 rounded-lg bg-green-100 px-4 py-3 font-semibold text-green-900">{{ session('success') }}</p>
+            <p class="flash-success" role="status">{{ session('success') }}</p>
         @endif
         @if(session('error'))
-            <p class="mb-4 rounded-lg bg-red-100 px-4 py-3 font-semibold text-red-900">{{ session('error') }}</p>
+            <p class="flash-error" role="alert">{{ session('error') }}</p>
         @endif
         @yield('content')
     </main>
 
-    <footer class="border-t border-emerald-100 bg-white">
-        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-stone-500">
-            <p class="font-semibold text-emerald-900">{{ __('ui.site_name') }} — madrasakhoj.com</p>
-            <p>{{ __('ui.footer.tagline') }}</p>
+    <footer class="border-t border-line bg-white">
+        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3">
+            <div>
+                <p class="flex items-center gap-2 text-base font-bold text-emerald-950">
+                    <img src="{{ asset('images/favicon.png') }}" alt="" width="28" height="28" decoding="async" class="h-7 w-7">
+                    {{ __('ui.site_name') }}
+                </p>
+                <p class="mt-2 text-sm text-stone-500">{{ __('ui.footer.tagline') }}</p>
+            </div>
+            <nav aria-label="{{ __('ui.nav.main') }}">
+                <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.explore') }}</p>
+                <ul class="mt-3 space-y-2 text-sm">
+                    <li><a href="{{ route('madrasahs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.search_madrasahs') }}</a></li>
+                    <li><a href="{{ route('jobs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.jobs') }}</a></li>
+                    <li><a href="{{ route('notices.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.notices') }}</a></li>
+                    <li><a href="{{ route('favorites.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.favorites') }}</a></li>
+                    <li><a href="{{ route('submissions.create') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.submit_madrasah') }}</a></li>
+                </ul>
+            </nav>
+            <div>
+                <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.about') }}</p>
+                <p class="mt-3 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
+            </div>
+        </div>
+        <div class="border-t border-line">
+            <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-stone-400">{{ __('ui.site_name') }} — madrasakhoj.com</p>
         </div>
     </footer>
 </body>

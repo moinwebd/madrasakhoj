@@ -12,19 +12,19 @@
 @endpush
 
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.notices.heading') }}</h1>
-<p class="mt-1 text-sm text-stone-500">{{ __('ui.notices.note') }}</p>
+<h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.notices.heading') }}</h1>
+<p class="page-sub">{{ __('ui.notices.note') }}</p>
 
 @if($notices->isEmpty())
-    <p class="mt-6 rounded-xl bg-white p-6 text-stone-500 shadow-sm ring-1 ring-stone-100">{{ __('ui.notices.empty') }}</p>
+    <p class="card mt-6 p-6 text-stone-500">{{ __('ui.notices.empty') }}</p>
 @else
     <div class="mt-6 space-y-4">
         @foreach($notices as $notice)
-            <article class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+            <article class="card p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-emerald-950">{{ $notice->title }}</h2>
                 <p class="mt-1 text-sm text-stone-500">
                     @if($notice->madrasah)
-                        <a href="{{ route('madrasahs.show', $notice->madrasah->slug) }}" class="font-semibold text-emerald-800 underline">{{ $notice->madrasah->displayName() }}</a> ·
+                        <a href="{{ route('madrasahs.show', $notice->madrasah->slug) }}" class="link">{{ $notice->madrasah->displayName() }}</a> ·
                     @endif
                     @if($notice->publish_date)
                         {{ $notice->publish_date->format('d/m/Y') }}

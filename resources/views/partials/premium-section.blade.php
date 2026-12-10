@@ -6,10 +6,13 @@
      beside a competitor's Google ad. --}}
 @php($premiumMadrasahs = $premiumMadrasahs ?? collect())
 @if($premiumMadrasahs->isNotEmpty())
-<section class="mt-8">
-    <h2 class="text-lg font-bold text-emerald-950">{{ $heading ?? __('ui.premium.heading') }}</h2>
+<section class="mt-10">
+    <div class="flex items-baseline gap-3">
+        <h2 class="section-title">{{ $heading ?? __('ui.premium.heading') }}</h2>
+        <span class="badge-premium">{{ __('ui.premium.badge') }}</span>
+    </div>
     <p class="mt-1 text-sm text-stone-500">{{ __('ui.premium.paid_note') }}</p>
-    <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($premiumMadrasahs as $premiumMadrasah)
             @include('partials.premium-card', ['madrasah' => $premiumMadrasah])
         @endforeach

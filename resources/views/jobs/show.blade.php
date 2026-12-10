@@ -40,29 +40,29 @@
 ]])
 @endpush
 @section('content')
-<a href="{{ route('jobs.index') }}" class="text-sm text-emerald-800 underline">{{ __('ui.common.all_jobs') }}</a>
+<a href="{{ route('jobs.index') }}" class="link text-sm">{{ __('ui.common.all_jobs') }}</a>
 
-<article class="mt-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ $job->title }}</h1>
+<article class="card mt-3 p-6 sm:p-8">
+    <h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ $job->title }}</h1>
     <p class="mt-1 text-stone-600">
-        <a href="{{ route('madrasahs.show', $job->madrasah->slug) }}" class="font-semibold text-emerald-800 underline">{{ $job->madrasah->displayName() }}</a>
+        <a href="{{ route('madrasahs.show', $job->madrasah->slug) }}" class="link">{{ $job->madrasah->displayName() }}</a>
         @if($job->district) · {{ $job->district->displayName() }} @endif
     </p>
 
-    <dl class="mt-6 grid gap-4 border-t border-stone-100 pt-6 sm:grid-cols-2">
+    <dl class="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
         @if($job->type)
-            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.jobs.type') }}</dt><dd class="mt-1">{{ $job->type }}</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.type') }}</dt><dd class="mt-1">{{ $job->type }}</dd></div>
         @endif
         @if($job->salary_min || $job->salary_max)
-            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.jobs.salary') }}</dt><dd class="mt-1">{{ $job->salary_min }}{{ $job->salary_max ? ' – ' . $job->salary_max : '' }}</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.salary') }}</dt><dd class="mt-1">{{ $job->salary_min }}{{ $job->salary_max ? ' – ' . $job->salary_max : '' }}</dd></div>
         @else
-            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.jobs.salary') }}</dt><dd class="mt-1 text-stone-500">{{ __('ui.jobs.salary_not_mentioned') }}</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.salary') }}</dt><dd class="mt-1 text-stone-500">{{ __('ui.jobs.salary_not_mentioned') }}</dd></div>
         @endif
         @if($job->deadline)
-            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.jobs.deadline') }}</dt><dd class="mt-1">{{ $job->deadline->format('d/m/Y') }}</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.deadline') }}</dt><dd class="mt-1">{{ $job->deadline->format('d/m/Y') }}</dd></div>
         @endif
         @if($job->contact)
-            <div><dt class="text-sm font-bold text-stone-500">{{ __('ui.jobs.contact') }}</dt><dd class="mt-1 font-semibold">{{ $job->contact }}</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.contact') }}</dt><dd class="mt-1 font-semibold">{{ $job->contact }}</dd></div>
         @endif
     </dl>
 
@@ -70,12 +70,12 @@
         <p class="mt-6 leading-relaxed">{{ $job->description }}</p>
     @endif
 
-    <section class="mt-8 border-t border-stone-100 pt-6">
-        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.jobs.apply_heading') }}</h2>
+    <section class="mt-8 border-t border-line pt-6">
+        <h2 class="section-title">{{ __('ui.jobs.apply_heading') }}</h2>
         <p class="mt-1 text-sm text-stone-500">{{ __('ui.jobs.apply_note') }}</p>
 
         @if($errors->any())
-            <div class="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-900">
+            <div class="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-100">
                 <ul class="list-disc pl-5">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -87,21 +87,21 @@
         <form action="{{ route('jobs.apply', $job->id) }}" method="POST" class="mt-4 space-y-4">
             @csrf
             <div>
-                <label for="name" class="block text-sm font-bold text-stone-700">{{ __('ui.jobs.your_name') }} *</label>
+                <label for="name" class="field-label">{{ __('ui.jobs.your_name') }} *</label>
                 <input id="name" type="text" name="name" value="{{ old('name') }}" required maxlength="255"
-                       class="mt-1 w-full rounded-lg border border-stone-300 px-4 py-2">
+                       class="field">
             </div>
             <div>
-                <label for="phone" class="block text-sm font-bold text-stone-700">{{ __('ui.jobs.phone') }} *</label>
+                <label for="phone" class="field-label">{{ __('ui.jobs.phone') }} *</label>
                 <input id="phone" type="text" name="phone" value="{{ old('phone') }}" required maxlength="50"
-                       class="mt-1 w-full rounded-lg border border-stone-300 px-4 py-2">
+                       class="field">
             </div>
             <div>
-                <label for="message" class="block text-sm font-bold text-stone-700">{{ __('ui.jobs.message') }}</label>
+                <label for="message" class="field-label">{{ __('ui.jobs.message') }}</label>
                 <textarea id="message" name="message" rows="3" maxlength="2000"
-                          class="mt-1 w-full rounded-lg border border-stone-300 px-4 py-2">{{ old('message') }}</textarea>
+                          class="field">{{ old('message') }}</textarea>
             </div>
-            <button type="submit" class="rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">{{ __('ui.jobs.submit_application') }}</button>
+            <button type="submit" class="btn-primary">{{ __('ui.jobs.submit_application') }}</button>
         </form>
     </section>
 </article>

@@ -4,7 +4,7 @@
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.duplicates_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.duplicates_intro') }}</p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.common.back_to_dashboard') }}</a></p>
+<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
 <section class="mt-8">
     @if(empty($pairs))
@@ -18,7 +18,7 @@
                     if (in_array('name', $pair['reasons'])) $reasons[] = __('ui.admin.reason_name');
                     if (in_array('phone', $pair['reasons'])) $reasons[] = __('ui.admin.reason_phone');
                 @endphp
-                <li class="rounded-lg bg-white px-4 py-3 shadow-sm ring-1 ring-amber-100">
+                <li class="card px-4 py-3 ring-1 ring-amber-100">
                     <p class="text-sm font-bold text-amber-900">
                         {{ __('ui.admin.reason') }}: {{ implode(__('ui.common.and'), $reasons) }}
                     </p>

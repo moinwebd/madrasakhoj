@@ -82,7 +82,9 @@ class Madrasah extends Model
         return 'https://www.google.com/maps/dir/?api=1&destination='.$this->latitude.','.$this->longitude;
     }
 
-    /** One map marker: position + display name + profile link. */
+    /** One map marker: position + display name + profile link + the
+     *  type/place line shown in the marker popup. Only verified
+     *  coordinates ever reach the map — no marker without them. */
     public function mapMarker(): ?array
     {
         if (! $this->hasCoordinates()) {
@@ -94,6 +96,8 @@ class Madrasah extends Model
             'lng' => $this->longitude,
             'name' => $this->displayName(),
             'url' => url('/madrasahs/'.$this->slug),
+            'type' => $this->typeLabel(),
+            'place' => $this->district?->displayName(),
             // Gold pin for premium madrasahs (free add-on with any
             // active premium placement).
             'premium' => $this->isPremium(),

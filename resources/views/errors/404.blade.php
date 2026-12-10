@@ -4,7 +4,7 @@
 @section('robots', 'noindex')
 
 @section('content')
-<section class="mx-auto max-w-xl rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
+<section class="card mx-auto max-w-xl p-8 text-center">
     <p class="text-5xl font-bold text-emerald-900">{{ \App\Support\Numbers::format(404) }}</p>
     <h1 class="mt-3 text-2xl font-bold text-emerald-950">{{ __('ui.errors.404_heading') }}</h1>
     <p class="mt-2 text-stone-600">{{ __('ui.errors.404_text') }}</p>

@@ -11,23 +11,26 @@
 ]])
 @endpush
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.jobs.heading') }}</h1>
-<p class="mt-1 text-sm text-stone-500">{{ __('ui.jobs.note') }}</p>
+<h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.jobs.heading') }}</h1>
+<p class="page-sub">{{ __('ui.jobs.note') }}</p>
 
 @if($jobs->isEmpty())
-    <div class="mt-6 rounded-xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
-        <p class="text-lg font-semibold">{{ __('ui.jobs.empty_title') }}</p>
+    <div class="card mt-6 p-8 text-center">
+        <p class="text-lg font-semibold text-emerald-950">{{ __('ui.jobs.empty_title') }}</p>
         <p class="mt-1 text-sm text-stone-500">{{ __('ui.jobs.empty_hint') }}</p>
     </div>
 @else
     <div class="mt-6 grid gap-4">
         @foreach($jobs as $job)
-            <a href="{{ route('jobs.show', $job->id) }}" class="block rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
-                <h2 class="text-lg font-bold text-emerald-950">{{ $job->title }}</h2>
-                <p class="mt-1 text-sm text-stone-600">{{ $job->madrasah->displayName() }}@if($job->district) · {{ $job->district->displayName() }}@endif</p>
-                <p class="mt-1 text-sm text-stone-500">
-                    @if($job->deadline) {{ __('ui.jobs.deadline') }}: {{ $job->deadline->format('d/m/Y') }} @endif
-                </p>
+            <a href="{{ route('jobs.show', $job->id) }}" class="card card-hover group flex items-center justify-between gap-4 p-5">
+                <span>
+                    <span class="block text-lg font-bold text-emerald-950 group-hover:underline">{{ $job->title }}</span>
+                    <span class="mt-1 block text-sm text-stone-600">{{ $job->madrasah->displayName() }}@if($job->district) · {{ $job->district->displayName() }}@endif</span>
+                    @if($job->deadline)
+                        <span class="mt-2 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">{{ __('ui.jobs.deadline') }}: {{ $job->deadline->format('d/m/Y') }}</span>
+                    @endif
+                </span>
+                <span class="shrink-0 text-emerald-700 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
             </a>
         @endforeach
     </div>

@@ -41,23 +41,14 @@
 @include('partials.premium-section', ['premiumMadrasahs' => $premiumMadrasahs, 'heading' => __('ui.premium.district_heading')])
 
 @if($madrasahs->isEmpty())
-    <div class="mt-6 rounded-xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-100">
+    <div class="card mt-6 p-8 text-center">
         <p class="text-lg font-semibold">{{ __('ui.location.empty_district') }}</p>
         <p class="mt-1 text-sm text-stone-500">{{ __('ui.location.empty_hint') }}</p>
     </div>
 @else
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach($madrasahs as $madrasah)
-            <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="block rounded-xl bg-white p-5 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">
-                <span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">{{ $madrasah->typeLabel() }}</span>
-                <h2 class="mt-3 text-lg font-bold leading-snug text-emerald-950">{{ $madrasah->displayName() }}</h2>
-                @if($madrasah->secondaryName())
-                    <p class="text-sm text-stone-500">{{ $madrasah->secondaryName() }}</p>
-                @endif
-                @if($madrasah->address)
-                    <p class="mt-2 text-sm text-stone-600">{{ $madrasah->address }}</p>
-                @endif
-            </a>
+            @include('partials.madrasah-card', ['madrasah' => $madrasah, 'variant' => 'link'])
         @endforeach
     </div>
     <div class="mt-6">{{ $madrasahs->links() }}</div>
@@ -65,11 +56,11 @@
 
 @if($upazilas->isNotEmpty())
     <section class="mt-10">
-        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.location.upazilas_in_district', ['district' => $district->displayName()]) }}</h2>
+        <h2 class="section-title">{{ __('ui.location.upazilas_in_district', ['district' => $district->displayName()]) }}</h2>
         <div class="mt-3 flex flex-wrap gap-2">
             @foreach($upazilas as $upazila)
                 <a href="{{ route('upazilas.show', $upazila->slug) }}"
-                   class="rounded-lg bg-white px-3 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">{{ $upazila->displayName() }}@if($upazila->madrasahs_count > 0) ({{ \App\Support\Numbers::format($upazila->madrasahs_count) }})@endif</a>
+                   class="chip">{{ $upazila->displayName() }}@if($upazila->madrasahs_count > 0) ({{ \App\Support\Numbers::format($upazila->madrasahs_count) }})@endif</a>
             @endforeach
         </div>
     </section>
@@ -77,11 +68,11 @@
 
 @if($nearbyDistricts->isNotEmpty())
     <section class="mt-10">
-        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.location.nearby_districts') }}</h2>
+        <h2 class="section-title">{{ __('ui.location.nearby_districts') }}</h2>
         <div class="mt-3 flex flex-wrap gap-2">
             @foreach($nearbyDistricts as $nearby)
                 <a href="{{ route('districts.show', $nearby->slug) }}"
-                   class="rounded-lg bg-white px-3 py-2 text-sm text-stone-700 shadow-sm ring-1 ring-stone-100 hover:ring-emerald-400">{{ $nearby->madrasahsLabel() }}</a>
+                   class="chip">{{ $nearby->madrasahsLabel() }}</a>
             @endforeach
         </div>
     </section>

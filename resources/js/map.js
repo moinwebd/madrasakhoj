@@ -68,12 +68,22 @@ function initLeafletMaps() {
                           fillOpacity: 0.95,
                       }).addTo(map)
                     : L.marker([lat, lng]).addTo(map);
-            // Build the popup link with DOM APIs (textContent), never
+            // Build the popup with DOM APIs (textContent), never
             // innerHTML — marker names come from stored data.
+            // Popup: madrasah name (link) + type and district line.
+            const popup = document.createElement('div');
             const link = document.createElement('a');
             link.href = m.url;
             link.textContent = m.name;
-            marker.bindPopup(link);
+            popup.appendChild(link);
+            const meta = [m.type, m.place].filter(Boolean).join(' · ');
+            if (meta) {
+                const metaEl = document.createElement('p');
+                metaEl.className = 'map-popup-meta';
+                metaEl.textContent = meta;
+                popup.appendChild(metaEl);
+            }
+            marker.bindPopup(popup);
             bounds.push([lat, lng]);
         });
 

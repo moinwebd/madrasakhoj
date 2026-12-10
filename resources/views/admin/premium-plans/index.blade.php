@@ -7,12 +7,12 @@
 <p class="mt-2 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">{{ __('ui.premium.placeholder_note') }}</p>
 
 <div class="mt-4">
-    <a href="{{ route('admin.premium-plans.create') }}" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white">{{ __('ui.premium.new_plan') }}</a>
+    <a href="{{ route('admin.premium-plans.create') }}" class="btn-primary btn-sm">{{ __('ui.premium.new_plan') }}</a>
     <a href="{{ route('admin.premium-requests.index') }}" class="ml-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-emerald-800 ring-1 ring-emerald-300">{{ __('ui.premium.admin_requests') }}</a>
 </div>
 
-<div class="mt-6 overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-stone-100">
-    <table class="w-full text-left text-sm">
+<div class="tbl-wrap mt-6">
+    <table class="tbl">
         <thead>
             <tr class="border-b border-stone-100 text-stone-500">
                 <th class="px-4 py-3">{{ __('ui.premium.placement') }}</th>
@@ -34,7 +34,7 @@
                     <td class="px-4 py-3">{{ \App\Support\Numbers::format($plan->max_slots) }}</td>
                     <td class="px-4 py-3">{{ $plan->is_active ? __('ui.common.active') : __('ui.common.inactive') }}</td>
                     <td class="px-4 py-3">
-                        <a href="{{ route('admin.premium-plans.edit', $plan) }}" class="font-semibold text-emerald-800 underline">{{ __('ui.common.edit') }}</a>
+                        <a href="{{ route('admin.premium-plans.edit', $plan) }}" class="link">{{ __('ui.common.edit') }}</a>
                         <form action="{{ route('admin.premium-plans.toggle', $plan) }}" method="POST" class="ml-2 inline">
                             @csrf
                             <button type="submit" class="font-semibold text-stone-600 underline">{{ $plan->is_active ? __('ui.common.deactivate') : __('ui.common.activate') }}</button>

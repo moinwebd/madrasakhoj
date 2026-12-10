@@ -5,7 +5,245 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/*
+ * MadrasaKhoj design system.
+ *
+ * Direction: premium, minimal, professional Bangladeshi educational
+ * directory. Deep emerald green + warm gold accent on a very light
+ * mint off-white. White cards, dark green-charcoal text, subtle
+ * borders and shadows. No gradients, no decorative animation.
+ *
+ * Type: Hind Siliguri (Bengali + Latin) with Noto Sans Bengali as
+ * fallback, loaded from Google Fonts in layouts/app.blade.php.
+ * Bengali text needs generous line-height — 1.7 on body, 1.35 on
+ * headings — so it never feels cramped.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Hind Siliguri', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --color-paper: #f4f6f1;
+    --color-ink: #1e2b25;
+    --color-line: #dfe6dd;
+    --color-gold: #d97706;
+}
+
+@layer base {
+    body {
+        @apply bg-paper font-sans text-ink antialiased;
+        line-height: 1.7;
+    }
+
+    h1, h2, h3, h4 {
+        line-height: 1.35;
+    }
+
+    ::selection {
+        background: #a7f3d0;
+    }
+
+    :focus-visible {
+        outline: 2px solid #047857;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* ---------- Buttons (44px touch targets) ----------
+       Note: Tailwind v4 @apply cannot reference another custom
+       component class, so the shared base is repeated in each
+       variant instead of a .btn helper. */
+    .btn-primary {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-[15px] font-bold text-white transition-colors duration-200 hover:bg-emerald-900;
+    }
+
+    .btn-gold {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-[15px] font-bold text-emerald-950 transition-colors duration-200 hover:bg-amber-300;
+    }
+
+    .btn-outline {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[15px] font-bold text-emerald-900 ring-1 ring-emerald-800/30 transition-colors duration-200 hover:bg-emerald-50 hover:ring-emerald-800;
+    }
+
+    .btn-danger {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[15px] font-bold text-white transition-colors duration-200 hover:bg-red-700;
+    }
+
+    .btn-sm {
+        @apply min-h-9 px-3 py-1.5 text-sm;
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+        @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line;
+    }
+
+    .card-hover {
+        @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(6,78,59,0.12)] hover:ring-emerald-700/40;
+    }
+
+    /* ---------- Forms ---------- */
+    .field {
+        @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] placeholder:text-stone-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 focus:outline-none;
+    }
+
+    select.field {
+        @apply pr-8;
+    }
+
+    .field-label {
+        @apply mb-1 block text-sm font-semibold text-stone-700;
+    }
+
+    .field-hint {
+        @apply mt-1 text-xs text-stone-500;
+    }
+
+    .field-error {
+        @apply mt-1 text-sm text-red-600;
+    }
+
+    /* ---------- Badges & chips ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap;
+    }
+
+    /* Badge base is repeated per variant: Tailwind v4 @apply cannot
+       reference another custom component class. */
+    .badge-type {
+        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-900;
+    }
+
+    .badge-level {
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900;
+    }
+
+    .badge-gender {
+        @apply inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-sky-900;
+    }
+
+    .badge-premium {
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-950;
+    }
+
+    .badge-verified {
+        @apply inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-white;
+    }
+
+    .badge-soft {
+        @apply inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-stone-700;
+    }
+
+    .chip {
+        @apply inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-900 shadow-sm ring-1 ring-line transition hover:text-emerald-800 hover:ring-emerald-700;
+    }
+
+    /* ---------- Headings ---------- */
+    .eyebrow {
+        @apply text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase;
+    }
+
+    .section-title {
+        @apply text-xl font-bold text-emerald-950;
+    }
+
+    .page-sub {
+        @apply mt-1 text-sm text-stone-500;
+    }
+
+    .link {
+        @apply font-semibold text-emerald-800 underline decoration-emerald-800/30 underline-offset-2 hover:decoration-emerald-800;
+    }
+
+    /* ---------- Header navigation ---------- */
+    .nav-link {
+        @apply rounded-lg px-3 py-2 text-[15px] font-semibold text-emerald-950/75 transition hover:bg-emerald-50 hover:text-emerald-900;
+    }
+
+    .nav-link-active {
+        @apply bg-emerald-800 text-white hover:bg-emerald-800 hover:text-white;
+    }
+
+    /* ---------- Tables (admin) ---------- */
+    .tbl-wrap {
+        @apply overflow-x-auto rounded-2xl bg-white shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line;
+    }
+
+    .tbl {
+        @apply w-full text-left text-sm;
+    }
+
+    .tbl thead th {
+        @apply bg-emerald-50/70 px-4 py-3 text-xs font-bold tracking-wide text-stone-500 uppercase;
+    }
+
+    .tbl tbody td {
+        @apply border-t border-stone-100 px-4 py-3 align-top;
+    }
+
+    .tbl tbody tr {
+        @apply transition hover:bg-emerald-50/40;
+    }
+
+    /* ---------- Flash messages ---------- */
+    .flash-success {
+        @apply mb-5 rounded-xl bg-emerald-100 px-4 py-3 font-semibold text-emerald-900 ring-1 ring-emerald-200;
+    }
+
+    .flash-error {
+        @apply mb-5 rounded-xl bg-red-100 px-4 py-3 font-semibold text-red-900 ring-1 ring-red-200;
+    }
+
+    /* ---------- Listing filters: extra filters collapse on mobile,
+       always visible on md and up. Toggled by JS (resources/js/app.js)
+       with aria-expanded on the button. ---------- */
+    .filter-more {
+        display: none;
+    }
+
+    .filter-more.is-open {
+        display: grid;
+    }
+
+    @media (min-width: 768px) {
+        .filter-more {
+            display: grid;
+        }
+    }
+
+    /* ---------- Leaflet map: inherit the site font, rounded popups. ---------- */
+    .leaflet-container {
+        font-family: inherit;
+        background: #e6eee7;
+    }
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.18);
+    }
+
+    .leaflet-popup-content {
+        margin: 12px 16px;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .leaflet-popup-content a {
+        font-weight: 700;
+        color: #065f46;
+    }
+
+    .leaflet-popup-content .map-popup-meta {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #57534e;
+    }
 }

@@ -21,16 +21,21 @@ return [
         'notifications' => 'Notifications',
         'logout' => 'Log Out',
         'login' => 'Log In',
+        'main' => 'Main menu',
         'switch_to_english' => 'English',
         'switch_to_bengali' => 'বাংলা',
     ],
 
     'footer' => [
         'tagline' => 'Verified information about madrasahs in Bangladesh, in one place. Unverified information is left blank, never made up.',
+        'explore' => 'Explore',
+        'about' => 'About',
+        'about_text' => 'MadrasaKhoj is a verification-first directory of madrasahs in Bangladesh — addresses, contacts, admissions and jobs in one place.',
     ],
 
     'common' => [
         'back_to_home' => 'Back to homepage',
+        'menu' => 'Menu',
         'all_madrasahs' => 'All madrasahs',
         'all_jobs' => 'All jobs',
         'back_to_dashboard' => '← Back to dashboard',
@@ -92,6 +97,7 @@ return [
     ],
 
     'home' => [
+        'eyebrow' => 'Bangladesh Madrasah Directory',
         'heading' => 'Find a madrasah in your area',
         'subheading' => 'Verified information — name, address, phone, type and admission details in one place.',
         'search_placeholder' => 'Type a madrasah name…',
@@ -123,12 +129,14 @@ return [
         'admission_open' => 'Admission open',
         'filter' => 'Filter',
         'show_all' => 'Show all',
+        'more_filters' => 'More filters',
+        'view_profile' => 'View profile',
         'empty_title' => 'No madrasahs found for this search',
         'empty_hint' => 'Try changing the filters, or view all madrasahs.',
         'compare_hint' => 'To compare, pick 2 or 3 madrasahs, then press "Compare".',
         'compare' => 'Compare',
-        'add_favorite' => '☆ Add to favorites',
-        'favorited' => '★ Favorited',
+        'add_favorite' => 'Add to favorites',
+        'favorited' => 'Favorited',
         'add_favorite_title' => 'Add to favorites',
         'remove_favorite_title' => 'Remove from favorites',
         'cover_alt' => 'Photo of :name',
@@ -136,6 +144,9 @@ return [
 
     'profile' => [
         'back' => '← All madrasahs',
+        'details_heading' => 'Madrasah details',
+        'contact_heading' => 'Contact',
+        'verification_heading' => 'Verification & sources',
         'address' => 'Address',
         'district_division' => 'District / Division',
         'district' => 'District',
