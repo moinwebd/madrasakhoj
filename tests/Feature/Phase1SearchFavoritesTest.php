@@ -96,9 +96,13 @@ class Phase1SearchFavoritesTest extends TestCase
             ->assertDontSee($this->profileLink($this->markazunNur()), false);
 
         // An unknown type is ignored instead of emptying the list.
+        // The listing is 12 per page (ordered by Bengali name), so
+        // the full unfiltered list spans two pages.
         $this->get('/madrasahs?type=bogus')
             ->assertOk()
-            ->assertSee($this->profileLink($this->hathazari()), false)
+            ->assertSee($this->profileLink($this->hathazari()), false);
+        $this->get('/madrasahs?type=bogus&page=2')
+            ->assertOk()
             ->assertSee($this->profileLink($this->markazunNur()), false);
     }
 

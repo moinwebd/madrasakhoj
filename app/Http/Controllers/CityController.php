@@ -29,7 +29,7 @@ class CityController extends Controller
         $madrasahs = Madrasah::with(['district', 'division'])
             ->where('verified', true)->where('district_id', $city->district_id)
             ->when($premiumMadrasahs->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $premiumMadrasahs->pluck('id')->all()))
-            ->orderBy('name_bn')->paginate(24);
+            ->orderBy('name_bn')->paginate(12);
 
         $otherCities = City::where('id', '!=', $city->id)->orderBy('name_bn')->get();
 

@@ -51,7 +51,10 @@
             @include('partials.madrasah-card', ['madrasah' => $madrasah, 'variant' => 'link'])
         @endforeach
     </div>
-    <div class="mt-6">{{ $madrasahs->links() }}</div>
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        @include('partials.results-range', ['paginator' => $madrasahs])
+        <div>{{ $madrasahs->links() }}</div>
+    </div>
 @endif
 
 @if($upazilas->isNotEmpty())

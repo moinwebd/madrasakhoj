@@ -13,10 +13,13 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
- * Role-aware login (Moin, 10 Dec 2026). The public /login is the
- * entry point for BOTH admins and madrasah representatives:
- * admins land on the admin panel, reps on /protinihi, and nobody
- * is bounced to a 404 after a successful login.
+ * Role-aware login (Moin, 10 Dec 2026, revised). Two separate login
+ * pages: the public /login is for madrasah representatives ONLY
+ * (admins are rejected there with a generic message and no session),
+ * and the admin slug root is the dedicated admin login page
+ * (AdminAuthController). Reps land on /protinihi; admins land on
+ * the admin dashboard; nobody is bounced to a 404 after a
+ * successful login.
  */
 class LoginRedirectTest extends TestCase
 {
@@ -75,19 +78,58 @@ class LoginRedirectTest extends TestCase
             ->post('/login', ['email' => $email, 'password' => $password]);
     }
 
-    public function test_admin_login_lands_on_the_admin_dashboard(): void
+    protected function adminLoginAs(string $email, string $password = 'admin1234'): \Illuminate\Testing\TestResponse
     {
-        $this->loginAs('admin@madrasakhoj.com', 'admin1234')
-            ->assertRedirect($this->adminUrl());
+        return $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post($this->adminUrl('/login'), ['email' => $email, 'password' => $password]);
+    }
 
-        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
+    public function test_admin_login_via_public_login_is_rejected(): void
+    {
+        // Admins must use their own login page: /login rejects them
+        // with a generic message, creates no session, and never
+        // reveals the admin URL/slug.
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->from('/login')
+            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_admin_login_at_slug_root_lands_on_the_admin_dashboard(): void
+    {
+        $this->adminLoginAs('admin@madrasakhoj.com')
+            ->assertRedirect($this->adminUrl('/dashboard'));
+
+        $this->get($this->adminUrl('/dashboard'))->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
     }
 
     public function test_admin_login_returns_to_the_intended_admin_url(): void
     {
         $this->withSession(['url.intended' => $this->adminUrl('/madrasahs')])
-            ->loginAs('admin@madrasakhoj.com', 'admin1234')
+            ->adminLoginAs('admin@madrasakhoj.com')
             ->assertRedirect($this->adminUrl('/madrasahs'));
+    }
+
+    public function test_guest_on_slug_root_sees_the_admin_login_page(): void
+    {
+        // The slug root IS the admin login page now (200, login form)
+        // — it no longer redirects guests to /login.
+        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন লগইন');
+    }
+
+    public function test_guest_on_other_admin_routes_is_redirected_to_the_admin_login_page(): void
+    {
+        $this->get($this->adminUrl('/madrasahs'))->assertRedirect($this->adminUrl());
+        $this->get($this->adminUrl('/dashboard'))->assertRedirect($this->adminUrl());
+    }
+
+    public function test_logged_in_admin_on_slug_root_is_redirected_to_the_dashboard(): void
+    {
+        $this->actingAs($this->admin())->get($this->adminUrl())
+            ->assertRedirect($this->adminUrl('/dashboard'));
     }
 
     public function test_rep_login_lands_on_the_rep_dashboard(): void
@@ -105,7 +147,7 @@ class LoginRedirectTest extends TestCase
 
         // Even when the rep originally asked for an admin URL, the
         // login must send them to their own dashboard, never admin.
-        $this->withSession(['url.intended' => $this->adminUrl()])
+        $this->withSession(['url.intended' => $this->adminUrl('/dashboard')])
             ->loginAs($rep->email)
             ->assertRedirect('/protinihi');
     }
@@ -121,22 +163,12 @@ class LoginRedirectTest extends TestCase
         $this->loginAs($plain->email)->assertRedirect('/');
     }
 
-    public function test_guest_admin_url_redirects_to_login_then_admin_lands_on_dashboard(): void
-    {
-        // Full flow (Problem 2): guest opens the slug URL → /login →
-        // logs in as admin → admin dashboard, no 404 anywhere.
-        $this->get($this->adminUrl())->assertRedirect('/login');
-
-        $this->loginAs('admin@madrasakhoj.com', 'admin1234')
-            ->assertRedirect($this->adminUrl());
-
-        $this->get($this->adminUrl())->assertOk();
-    }
-
-    public function test_rep_gets_404_on_the_admin_url(): void
+    public function test_rep_gets_404_on_admin_urls(): void
     {
         $rep = $this->makeRep($this->makeMadrasah());
 
         $this->actingAs($rep)->get($this->adminUrl())->assertNotFound();
+        $this->actingAs($rep)->get($this->adminUrl('/dashboard'))->assertNotFound();
+        $this->actingAs($rep)->get($this->adminUrl('/madrasahs'))->assertNotFound();
     }
 }

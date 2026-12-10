@@ -81,11 +81,13 @@ class MadrasaKhojTest extends TestCase
         }
     }
 
-    public function test_admin_dashboard_redirects_guests_to_login(): void
+    public function test_admin_dashboard_redirects_guests_to_the_admin_login_page(): void
     {
-        // Guests are sent to /login from the admin URL (Moin, 10 Dec
-        // 2026) — the slug is the admin's entry point. Logged-in
-        // admin access is covered in Phase2Test.
-        $this->get($this->adminUrl())->assertRedirect(route('login'));
+        // The slug root IS the admin login page (Moin, 10 Dec 2026) —
+        // guests see the login form there (200). Guests on other admin
+        // routes are redirected to it. Logged-in admin access is
+        // covered in Phase2Test.
+        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন লগইন');
+        $this->get($this->adminUrl('/dashboard'))->assertRedirect($this->adminUrl());
     }
 }

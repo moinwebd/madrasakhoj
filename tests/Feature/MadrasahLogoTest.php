@@ -126,13 +126,13 @@ class MadrasahLogoTest extends TestCase
 
     public function test_guest_is_redirected_to_login_from_logo_upload(): void
     {
-        // Guests are sent to /login from admin routes (Moin, 10 Dec
-        // 2026); only logged-in non-admins get a 404.
+        // Guests are sent to the admin login page from admin routes
+        // (Moin, 10 Dec 2026); only logged-in non-admins get a 404.
         $madrasah = $this->makeMadrasah();
 
         $this->post(route('admin.madrasahs.logo.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ])->assertRedirect(route('login'));
+        ])->assertRedirect($this->adminUrl());
     }
 
     public function test_non_admin_user_gets_404_on_logo_upload_or_remove(): void

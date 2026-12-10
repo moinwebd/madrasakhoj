@@ -104,6 +104,9 @@
             </a>
         @endforeach
     </div>
-    <div class="mt-6">{{ $jobs->links() }}</div>
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        @include('partials.results-range', ['paginator' => $jobs])
+        <div>{{ $jobs->links() }}</div>
+    </div>
 @endif
 @endsection

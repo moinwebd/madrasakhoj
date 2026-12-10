@@ -91,6 +91,7 @@
                         <button type="submit" class="nav-link">{{ __('ui.nav.logout') }}</button>
                     </form>
                 @else
+                    <a href="{{ route('rep.register') }}" class="btn-outline btn-sm">{{ __('ui.nav.register') }}</a>
                     <a href="{{ route('login') }}" class="btn-outline btn-sm">{{ __('ui.nav.login') }}</a>
                 @endauth
                 {{-- Language switcher: session/cookie based, no URL change. --}}
@@ -131,6 +132,7 @@
                         <button type="submit" class="nav-link w-full text-left">{{ __('ui.nav.logout') }}</button>
                     </form>
                 @else
+                    <a href="{{ route('rep.register') }}" class="nav-link">{{ __('ui.nav.register') }}</a>
                     <a href="{{ route('login') }}" class="nav-link">{{ __('ui.nav.login') }}</a>
                 @endauth
                 <form action="{{ route('locale.switch') }}" method="POST" class="mt-2 inline-flex items-center self-start rounded-full bg-emerald-50 p-1 text-xs font-bold ring-1 ring-emerald-100">

@@ -10,6 +10,7 @@ use App\Models\Madrasah;
 use App\Models\MadrasahUpdateRequest;
 use App\Models\Notice;
 use App\Models\PremiumRequest;
+use App\Models\Report;
 use App\Models\Review;
 use App\Models\Submission;
 use App\Models\VerificationRequest;
@@ -25,7 +26,9 @@ class AdminSidebarComposer
     public function compose(View $view): void
     {
         $view->with('adminNavCounts', [
-            'submissions' => Submission::pending()->count(),
+            'submissions' => Submission::pending()->where('kind', 'new_madrasah')->count(),
+            'claims' => Submission::pending()->where('kind', 'claim')->count(),
+            'reports' => Report::pending()->count(),
             'updateRequests' => MadrasahUpdateRequest::pending()->count(),
             'coverRequests' => CoverRequest::pending()->count(),
             'verificationRequests' => VerificationRequest::pending()->count(),

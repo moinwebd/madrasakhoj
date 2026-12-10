@@ -12,7 +12,7 @@
 
 {{-- Search + filters (GET, so results stay shareable). --}}
 <form action="{{ route('admin.madrasahs.index') }}" method="GET" class="card mt-6 p-4">
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div class="lg:col-span-2">
             <label for="q" class="field-label">{{ __('ui.admin.search_name_ph') }}</label>
             <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('ui.admin.search_name_ph') }}" class="field">
@@ -23,6 +23,15 @@
                 <option value="">{{ __('ui.admin.all') }}</option>
                 @foreach(\App\Models\Madrasah::TYPES as $key => $label)
                     <option value="{{ $key }}" @selected(($filters['type'] ?? '') === $key)>{{ __('ui.types.'.$key) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="division" class="field-label">{{ __('ui.admin.filter_division') }}</label>
+            <select id="division" name="division" class="field">
+                <option value="">{{ __('ui.admin.all') }}</option>
+                @foreach($divisions as $division)
+                    <option value="{{ $division->id }}" @selected((string) ($filters['division'] ?? '') === (string) $division->id)>{{ $division->displayName() }}</option>
                 @endforeach
             </select>
         </div>
@@ -44,6 +53,26 @@
             </select>
         </div>
     </div>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div>
+            <label for="upazila" class="field-label">{{ __('ui.admin.filter_upazila') }}</label>
+            <select id="upazila" name="upazila" class="field">
+                <option value="">{{ __('ui.admin.all') }}</option>
+                @foreach($upazilas as $upazila)
+                    <option value="{{ $upazila->id }}" @selected((string) ($filters['upazila'] ?? '') === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="sort" class="field-label">{{ __('ui.admin.sort_by') }}</label>
+            <select id="sort" name="sort" class="field">
+                <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>{{ __('ui.admin.sort_newest') }}</option>
+                <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>{{ __('ui.admin.sort_oldest') }}</option>
+                <option value="name_asc" @selected(($filters['sort'] ?? '') === 'name_asc')>{{ __('ui.admin.sort_name_asc') }}</option>
+                <option value="name_desc" @selected(($filters['sort'] ?? '') === 'name_desc')>{{ __('ui.admin.sort_name_desc') }}</option>
+            </select>
+        </div>
+    </div>
     <div class="mt-3 flex flex-wrap gap-2">
         <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.filter_btn') }}</button>
         <a href="{{ route('admin.madrasahs.index') }}" class="btn-outline btn-sm">{{ __('ui.admin.clear_filters') }}</a>
@@ -55,55 +84,8 @@
         @include('admin.partials.empty-state', ['text' => __('ui.admin.no_madrasahs_found')])
     </div>
 @else
-    <div class="tbl-wrap mt-6">
-        <table class="tbl">
-            <thead>
-                <tr>
-                    <th>{{ __('ui.admin.col_name') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
-                    <th>{{ __('ui.admin.col_status') }}</th>
-                    <th class="hidden lg:table-cell">{{ __('ui.admin.col_updated') }}</th>
-                    <th>{{ __('ui.admin.col_actions') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($madrasahs as $m)
-                    <tr>
-                        <td>
-                            <a href="{{ route('admin.madrasahs.show', $m) }}" class="font-semibold text-emerald-900 hover:underline">{{ $m->displayName() }}</a>
-                            <span class="mt-0.5 block text-xs text-stone-500 md:hidden">{{ $m->typeLabel() }} · {{ $m->district?->displayName() ?? '' }}</span>
-                        </td>
-                        <td class="hidden md:table-cell"><span class="badge-type">{{ $m->typeLabel() }}</span></td>
-                        <td class="hidden md:table-cell">{{ $m->district?->displayName() ?? '—' }}</td>
-                        <td>
-                            @if($m->verified)
-                                <span class="badge-verified">{{ __('ui.common.verified') }}</span>
-                            @else
-                                <span class="badge-pending">{{ __('ui.common.not_verified') }}</span>
-                            @endif
-                        </td>
-                        <td class="hidden text-stone-500 lg:table-cell">{{ $m->updated_at->format('d/m/Y') }}</td>
-                        <td>
-                            <span class="flex flex-wrap items-center gap-2">
-                                <a href="{{ route('admin.madrasahs.show', $m) }}" class="link text-sm">{{ __('ui.admin.view') }}</a>
-                                @if($m->verified)
-                                    <form action="{{ route('admin.madrasahs.unverify', $m) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-sm font-semibold text-red-700 underline">{{ __('ui.common.unverify') }}</button>
-                                    </form>
-                                @else
-                                    <form action="{{ route('admin.madrasahs.verify', $m) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-sm font-semibold text-emerald-800 underline">{{ __('ui.common.verify') }}</button>
-                                    </form>
-                                @endif
-                            </span>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+    <div class="mt-6">
+        @include('admin.madrasahs.partials.madrasah-table', ['madrasahs' => $madrasahs, 'showVerify' => true])
     </div>
     <div class="mt-4">{{ $madrasahs->links() }}</div>
 @endif

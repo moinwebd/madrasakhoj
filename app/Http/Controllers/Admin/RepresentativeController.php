@@ -19,6 +19,25 @@ use Illuminate\Support\Facades\Hash;
  */
 class RepresentativeController extends Controller
 {
+    /** All representative links — who manages which madrasah. */
+    public function index(Request $request)
+    {
+        $representatives = MadrasahRepresentative::with(['user', 'madrasah', 'approvedBy'])
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = '%'.$request->input('q').'%';
+                $q->whereHas('user', fn ($u) => $u->where('name', 'like', $term)->orWhere('email', 'like', $term))
+                    ->orWhereHas('madrasah', fn ($m) => $m->where('name_bn', 'like', $term)->orWhere('name', 'like', $term));
+            })
+            ->orderByDesc('created_at')
+            ->paginate(20)->withQueryString();
+
+        return view('admin.representatives.index', [
+            'representatives' => $representatives,
+            'filters' => $request->only(['status', 'q']),
+        ]);
+    }
+
     public function store(Request $request, Madrasah $madrasah)
     {
         $validated = $request->validate([
@@ -32,6 +51,7 @@ class RepresentativeController extends Controller
             [
                 'name' => $validated['name'],
                 'password' => Hash::make($validated['password']),
+                'role' => 'representative',
             ]
         );
 

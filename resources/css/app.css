@@ -295,6 +295,34 @@
         @apply ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-bold text-emerald-950;
     }
 
+    /* Expandable sidebar submenus (<details>, no JS). The summary
+       looks like a normal .admin-link; nested links are indented
+       under a thin rail. The chevron rotates when open. */
+    .admin-submenu summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .admin-submenu summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .admin-submenu .admin-chevron {
+        transition: transform 0.2s;
+    }
+
+    .admin-submenu[open ] .admin-chevron {
+        transform: rotate(180deg);
+    }
+
+    .admin-sub {
+        @apply ml-4 mt-1 border-l border-emerald-800 pl-2;
+    }
+
+    .admin-sub .admin-link {
+        @apply min-h-9 py-1.5 text-sm;
+    }
+
     /* ---------- Status badges (admin) ---------- */
     .badge-pending {
         @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900;

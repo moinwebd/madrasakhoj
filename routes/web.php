@@ -79,6 +79,13 @@ Route::get('/joma', [SubmissionController::class, 'create'])->name('submissions.
 Route::post('/joma', [SubmissionController::class, 'store'])
     ->middleware('throttle:10,1')->name('submissions.store');
 
+// Madrasah registration — a representative creates an account AND
+// submits their madrasah in one form. Nothing is published: the
+// submission stays pending until an admin approves it.
+Route::get('/nibondhon', [\App\Http\Controllers\RepRegistrationController::class, 'create'])->name('rep.register');
+Route::post('/nibondhon', [\App\Http\Controllers\RepRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')->name('rep.register.store');
+
 // Claim a profile — "এই প্রোফাইলটি আমার". Creates a pending claim only;
 // it never changes the profile.
 Route::get('/madrasahs/{slug}/dabi', [ClaimController::class, 'create'])->name('claims.create');
@@ -88,6 +95,11 @@ Route::post('/madrasahs/{slug}/dabi', [ClaimController::class, 'store'])
 // Reviews — public form, saves as pending (admin approves in the admin panel).
 Route::post('/madrasahs/{slug}/review', [ReviewController::class, 'store'])
     ->middleware('throttle:10,1')->name('reviews.store');
+
+// "তথ্য ভুল আছে?" — public wrong-info report on a profile. Saved as
+// pending only; it never changes the profile (admin reviews it).
+Route::post('/madrasahs/{slug}/tottho-bhul', [\App\Http\Controllers\ReportController::class, 'store'])
+    ->middleware('throttle:10,1')->name('reports.store');
 
 // Admission notice board — published notices only.
 Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index');
@@ -107,9 +119,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
 });
 
-// Representative portal (Phase 2, /protinihi). Login via the existing
-// /login; accounts are created by the admin only — public registration
-// stays OFF. A rep may only touch THEIR OWN madrasah (MadrasahPolicy).
+// "Awaiting approval" page for registered reps whose madrasah is
+// still pending (or was rejected). Guarded by 'auth' only — a
+// pending rep has no approved link yet, so the 'rep' middleware
+// below would 403 them.
+Route::middleware(['auth'])->get('/protinihi/apekkha', [\App\Http\Controllers\Representative\PendingController::class, 'index'])->name('rep.pending');
+
+// Representative portal (Phase 2, /protinihi). Login via /login;
+// accounts come from registration (/nibondhon) or the admin.
+// A rep may only touch THEIR OWN madrasah (MadrasahPolicy).
 Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
     Route::get('/', [RepDashboardController::class, 'index'])->name('rep.dashboard');
     // Profile update requests — never a direct edit.
@@ -157,15 +175,54 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
 });
 
 // Admin — the panel lives at a random slug from config('admin.path')
-// (ADMIN_PATH in .env), NOT at /admin. Only the 'admin' middleware
-// guards these routes: guests are redirected to /login (with the
-// intended URL saved, so an admin lands back here after logging
-// in), logged-in non-admins get a 404 (the panel stays hidden from
-// representatives), and logged-in admins pass. There is deliberately
-// NO 'auth' middleware here — the 'admin' middleware itself handles
-// the guest redirect, so the login flow stays in one place.
+// (ADMIN_PATH in .env), NOT at /admin.
+//
+// - The slug root (GET /{slug}) is the DEDICATED admin login page
+//   (AdminAuthController) — it is NOT the dashboard and NOT the
+//   public /login. The dashboard lives at GET /{slug}/dashboard.
+// - Only the 'admin' middleware guards the panel routes: guests are
+//   redirected to the admin login page (with the intended URL saved,
+//   so an admin lands back here after logging in), logged-in
+//   non-admins get a 404 (the panel stays hidden from
+//   representatives), and logged-in admins pass. There is deliberately
+//   NO 'auth' middleware here — the 'admin' middleware itself handles
+//   the guest redirect, so the login flow stays in one place.
+Route::prefix('/'.config('admin.path', 'admin'))->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\AdminAuthController::class, 'show'])->name('admin.login');
+    Route::post('/login', [\App\Http\Controllers\Admin\AdminAuthController::class, 'login'])->name('admin.login.store');
+});
+
 Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(function () {
-    Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+    // Admin profile & account settings (User Management → Admin
+    // Profile and Settings → Account Settings link to this one page).
+    Route::get('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'edit'])->name('admin.profile.edit');
+    Route::put('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('admin.profile.update');
+    // Security — recent admin login attempts (Settings → Security).
+    Route::get('/security', [\App\Http\Controllers\Admin\SecurityController::class, 'index'])->name('admin.security.index');
+
+    // Madrasah Management — separate table pages (not one giant page).
+    // NOTE: the static segments below MUST stay above the
+    // /madrasahs/{madrasah} detail route, or Laravel would match
+    // "pending" as a madrasah id.
+    Route::get('/madrasahs/pending', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'pending'])->name('admin.madrasahs.pending');
+    Route::post('/madrasahs/bulk', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'bulk'])->name('admin.madrasahs.bulk');
+    Route::get('/madrasahs/approved', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'approved'])->name('admin.madrasahs.approved');
+    Route::get('/madrasahs/rejected', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'rejected'])->name('admin.madrasahs.rejected');
+    Route::get('/madrasahs/claims', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'claims'])->name('admin.madrasahs.claims');
+    Route::get('/madrasahs/reports', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'reports'])->name('admin.madrasahs.reports');
+    Route::post('/reports/{report}/resolve', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'resolveReport'])->name('admin.reports.resolve');
+    Route::post('/reports/{report}/reject', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'rejectReport'])->name('admin.reports.reject');
+    Route::get('/madrasahs/{madrasah}/sampadana', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'edit'])->name('admin.madrasahs.edit');
+    Route::put('/madrasahs/{madrasah}', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'update'])->name('admin.madrasahs.update');
+    Route::delete('/madrasahs/{madrasah}', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'destroy'])->name('admin.madrasahs.destroy');
+
+    // Content Management — real index pages (not dashboard anchors).
+    Route::get('/notices', [NoticeController::class, 'manage'])->name('admin.notices.index');
+    Route::get('/chakri', [\App\Http\Controllers\Admin\JobAdminController::class, 'index'])->name('admin.jobs.index');
+    // User Management — all representative links.
+    Route::get('/protinihi', [\App\Http\Controllers\Admin\RepresentativeController::class, 'index'])->name('admin.representatives.index');
     Route::post('/submissions/{submission}/approve', [AdminController::class, 'approveSubmission'])->name('admin.submissions.approve');
     Route::post('/submissions/{submission}/reject', [AdminController::class, 'rejectSubmission'])->name('admin.submissions.reject');
     Route::post('/madrasahs/{madrasah}/verify', [AdminController::class, 'verifyMadrasah'])->name('admin.madrasahs.verify');

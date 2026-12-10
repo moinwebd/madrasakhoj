@@ -51,12 +51,14 @@ class AdminSecurityTest extends TestCase
         $this->actingAs($this->admin())->get('/admin')->assertNotFound();
     }
 
-    public function test_guests_are_redirected_to_login_from_the_admin_url(): void
+    public function test_guests_are_redirected_to_the_admin_login_page_from_admin_urls(): void
     {
-        // The admin slug is the admin's entry point: a guest is sent
-        // to /login (intended URL saved), not shown a 404.
-        $this->get($this->adminUrl())->assertRedirect('/login');
-        $this->get($this->adminUrl('/madrasahs'))->assertRedirect('/login');
+        // The admin slug root IS the admin login page (200, login
+        // form). Guests on any OTHER admin route are sent there
+        // (intended URL saved), never to the public /login.
+        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন লগইন');
+        $this->get($this->adminUrl('/madrasahs'))->assertRedirect($this->adminUrl());
+        $this->get($this->adminUrl('/dashboard'))->assertRedirect($this->adminUrl());
     }
 
     public function test_non_admins_get_404_on_the_real_admin_url(): void
@@ -68,13 +70,22 @@ class AdminSecurityTest extends TestCase
         $this->actingAs($plain)->get($this->adminUrl('/backup'))->assertNotFound();
     }
 
-    public function test_admin_login_redirects_to_configured_path(): void
+    public function test_admin_login_redirects_to_the_dashboard(): void
     {
+        // The admin logs in at the slug root, NOT at the public
+        // /login (which rejects admin accounts).
         $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->from('/login')
             ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
-            ->assertRedirect($this->adminUrl());
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
 
-        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post($this->adminUrl('/login'), ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
+            ->assertRedirect($this->adminUrl('/dashboard'));
+
+        $this->get($this->adminUrl('/dashboard'))->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
     }
 
     public function test_admin_url_is_not_in_sitemap(): void
@@ -130,15 +141,16 @@ class AdminSecurityTest extends TestCase
     public function test_admin_login_attempts_are_logged(): void
     {
         // Failed attempt FIRST: after a successful login the client is
-        // authenticated, so a second POST to /login never attempts auth
-        // (guest middleware redirects) and no Failed event fires.
+        // authenticated, so a second POST to the admin login never
+        // attempts auth (guest middleware redirects) and no Failed
+        // event fires.
         $this->withoutMiddleware(VerifyCsrfToken::class)
-            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'wrong-password']);
+            ->post($this->adminUrl('/login'), ['email' => 'admin@madrasakhoj.com', 'password' => 'wrong-password']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'auth.login_failed']);
 
         $this->withoutMiddleware(VerifyCsrfToken::class)
-            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
-            ->assertRedirect($this->adminUrl());
+            ->post($this->adminUrl('/login'), ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
+            ->assertRedirect($this->adminUrl('/dashboard'));
         $this->assertDatabaseHas('activity_logs', ['action' => 'auth.login']);
     }
 
@@ -165,12 +177,12 @@ class AdminSecurityTest extends TestCase
 
         for ($i = 0; $i < 5; $i++) {
             $this->withoutMiddleware(VerifyCsrfToken::class)
-                ->post('/login', ['email' => 'throttle-admin@example.com', 'password' => 'wrong-password'])
+                ->post($this->adminUrl('/login'), ['email' => 'throttle-admin@example.com', 'password' => 'wrong-password'])
                 ->assertSessionHasErrors('email');
         }
 
         $this->withoutMiddleware(VerifyCsrfToken::class)
-            ->post('/login', ['email' => 'throttle-admin@example.com', 'password' => 'wrong-password'])
+            ->post($this->adminUrl('/login'), ['email' => 'throttle-admin@example.com', 'password' => 'wrong-password'])
             ->assertStatus(429);
     }
 }

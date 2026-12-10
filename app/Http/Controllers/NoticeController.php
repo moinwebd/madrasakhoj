@@ -22,6 +22,21 @@ class NoticeController extends Controller
         return view('notices.index', compact('notices'));
     }
 
+    /** Admin notice management — all notices with status filter. */
+    public function manage(Request $request)
+    {
+        $notices = Notice::with('madrasah')
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->orderByRaw("CASE status WHEN 'draft' THEN 0 WHEN 'published' THEN 1 ELSE 2 END")
+            ->orderByDesc('created_at')
+            ->paginate(20)->withQueryString();
+
+        return view('admin.notices.index', [
+            'notices' => $notices,
+            'filters' => $request->only(['status']),
+        ]);
+    }
+
     public function create()
     {
         return view('admin.notices.create', [

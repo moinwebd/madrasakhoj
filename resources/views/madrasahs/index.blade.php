@@ -150,6 +150,9 @@
     <form id="compare-form" action="{{ route('madrasahs.compare') }}" method="GET" class="mt-5">
         <button type="submit" class="btn-primary">{{ __('ui.listing.compare') }}</button>
     </form>
-    <div class="mt-6">{{ $madrasahs->links() }}</div>
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        @include('partials.results-range', ['paginator' => $madrasahs])
+        <div>{{ $madrasahs->links() }}</div>
+    </div>
 @endif
 @endsection

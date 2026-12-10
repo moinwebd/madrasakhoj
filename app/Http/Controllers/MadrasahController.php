@@ -122,7 +122,7 @@ class MadrasahController extends Controller
             $query->whereNotIn('madrasahs.id', $premiumMadrasahs->pluck('id')->all());
         }
 
-        $madrasahs = $query->orderBy('name_bn')->paginate(24)->withQueryString();
+        $madrasahs = $query->orderBy('name_bn')->paginate(12)->withQueryString();
 
         // Map markers for THIS page of the (possibly filtered) listing —
         // only madrasahs with verified coordinates get a pin. Premium
@@ -205,7 +205,7 @@ class MadrasahController extends Controller
         $madrasahs = Madrasah::with(['district', 'division'])
             ->where('verified', true)->where('district_id', $district->id)
             ->when($premiumMadrasahs->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $premiumMadrasahs->pluck('id')->all()))
-            ->orderBy('name_bn')->paginate(24);
+            ->orderBy('name_bn')->paginate(12);
 
         // Nearby districts in the same division (internal links).
         $nearbyDistricts = District::where('division_id', $district->division_id)

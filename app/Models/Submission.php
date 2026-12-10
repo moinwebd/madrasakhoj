@@ -19,7 +19,7 @@ class Submission extends Model
     ];
 
     protected $fillable = [
-        'kind', 'status',
+        'kind', 'status', 'user_id',
         'name', 'name_bn', 'type', 'district_id', 'upazila_id',
         'address', 'phone', 'email', 'website', 'founded_year',
         'level', 'gender', 'residential', 'muhtamim', 'description',
@@ -32,6 +32,12 @@ class Submission extends Model
         'residential' => 'boolean',
         'reviewed_at' => 'datetime',
     ];
+
+    /** The account that registered this submission (null for anonymous /joma submissions). */
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     public function district(): BelongsTo
     {

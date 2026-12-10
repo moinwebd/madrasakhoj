@@ -57,6 +57,28 @@ class User extends Authenticatable
         return $this->role === 'super_admin';
     }
 
+    /** Madrasah submissions this account registered (via /nibondhon). */
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class, 'user_id');
+    }
+
+    /** The account's most recent registration submission, if any. */
+    public function latestRegistrationSubmission(): ?Submission
+    {
+        return $this->submissions()
+            ->where('kind', 'new_madrasah')
+            ->orderByDesc('created_at')->first();
+    }
+
+    /** True when the account registered a madrasah that is still awaiting a decision. */
+    public function hasPendingRegistration(): bool
+    {
+        return $this->submissions()
+            ->where('kind', 'new_madrasah')
+            ->where('status', 'pending')->exists();
+    }
+
     /** All representative links for this user (any status). */
     public function representatives(): HasMany
     {

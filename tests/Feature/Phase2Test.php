@@ -43,12 +43,15 @@ class Phase2Test extends TestCase
 
     // --- Admin auth ---
 
-    public function test_guest_admin_redirects_to_login(): void
+    public function test_guest_admin_sees_the_admin_login_page(): void
     {
-        // Guests are sent to /login from the admin URL (Moin, 10 Dec
-        // 2026) — the slug is the admin's entry point. Only logged-in
-        // non-admins get a 404, so the panel stays hidden from reps.
-        $this->get($this->adminUrl())->assertRedirect(route('login'));
+        // The slug root IS the dedicated admin login page (Moin, 10 Dec
+        // 2026) — it shows the login form (200), it does not redirect
+        // guests to the public /login. Guests on other admin routes
+        // are redirected to this page. Only logged-in non-admins get
+        // a 404, so the panel stays hidden from reps.
+        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন লগইন');
+        $this->get($this->adminUrl('/madrasahs'))->assertRedirect($this->adminUrl());
     }
 
     public function test_non_admin_user_gets_404_on_admin(): void
@@ -59,17 +62,19 @@ class Phase2Test extends TestCase
 
     public function test_admin_can_log_in_and_see_dashboard(): void
     {
+        // Admins log in at the slug root, not at the public /login
+        // (which rejects admin accounts).
         $this->withoutMiddleware(VerifyCsrfToken::class)
-            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
-            ->assertRedirect($this->adminUrl());
+            ->post($this->adminUrl('/login'), ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
+            ->assertRedirect($this->adminUrl('/dashboard'));
 
-        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
+        $this->get($this->adminUrl('/dashboard'))->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
     }
 
     public function test_wrong_password_does_not_log_in(): void
     {
         $this->withoutMiddleware(VerifyCsrfToken::class)
-            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'wrong-password'])
+            ->post($this->adminUrl('/login'), ['email' => 'admin@madrasakhoj.com', 'password' => 'wrong-password'])
             ->assertSessionHasErrors('email');
 
         $this->assertGuest();

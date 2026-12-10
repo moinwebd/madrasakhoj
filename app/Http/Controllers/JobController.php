@@ -88,7 +88,7 @@ class JobController extends Controller
             ->pluck('aggregate', 'category')
             ->all();
 
-        $jobs = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
+        $jobs = $query->orderByDesc('created_at')->paginate(12)->withQueryString();
 
         return view('jobs.index', [
             'jobs' => $jobs,

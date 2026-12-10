@@ -2,12 +2,17 @@
     Admin sidebar navigation. Only links to features that actually exist —
     every item below is a real route (see routes/web.php). Counts come from
     the AdminSidebarComposer (AppServiceProvider) and are live database
-    values, never hardcoded.
+    values, never hardcoded. Submenus use <details> (no JS needed) and
+    stay open when one of their pages is active.
 --}}
 @php
     $counts = $adminNavCounts ?? [];
     $n = fn ($key) => (int) ($counts[$key] ?? 0);
     $dash = route('admin.dashboard');
+    $mgmtOpen = request()->routeIs('admin.madrasahs.*', 'admin.verification.*', 'admin.update-requests.*', 'admin.cover-requests.*', 'admin.reports.*');
+    $contentOpen = request()->routeIs('admin.notices.*', 'admin.jobs.*');
+    $usersOpen = request()->routeIs('admin.representatives.*', 'admin.profile.*');
+    $settingsOpen = request()->routeIs('admin.profile.*', 'admin.security.*');
 @endphp
 
 <p class="admin-group">{{ __('ui.admin.nav_dashboard') }}</p>
@@ -17,52 +22,101 @@
 </a>
 
 <p class="admin-group">{{ __('ui.admin.nav_madrasahs') }}</p>
-<a href="{{ route('admin.madrasahs.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.index')]) @if(request()->routeIs('admin.madrasahs.index')) aria-current="page" @endif>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-    {{ __('ui.admin.menu_all_madrasahs') }}
-</a>
-<a href="{{ route('admin.verification.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.verification.index', 'admin.madrasahs.show')]) @if(request()->routeIs('admin.verification.index', 'admin.madrasahs.show')) aria-current="page" @endif>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-    {{ __('ui.admin.verification_center') }}
-    @if($n('unverified') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('unverified')) }}</span>@endif
-</a>
-<a href="{{ $dash }}#pending-submissions" class="admin-link">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-    {{ __('ui.admin.pending_submissions') }}
-    @if($n('submissions') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('submissions')) }}</span>@endif
-</a>
-<a href="{{ route('admin.update-requests.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.update-requests.*')]) @if(request()->routeIs('admin.update-requests.*')) aria-current="page" @endif>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-    {{ __('ui.admin.update_requests') }}
-    @if($n('updateRequests') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('updateRequests')) }}</span>@endif
-</a>
-<a href="{{ route('admin.cover-requests.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.cover-requests.*')]) @if(request()->routeIs('admin.cover-requests.*')) aria-current="page" @endif>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-    {{ __('ui.admin.cover_requests') }}
-    @if($n('coverRequests') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('coverRequests')) }}</span>@endif
-</a>
+<details class="admin-submenu" @if($mgmtOpen) open @endif>
+    <summary class="admin-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="flex-1">{{ __('ui.admin.nav_madrasahs') }}</span>
+        <svg class="admin-chevron h-4 w-4 shrink-0 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="admin-sub">
+        <a href="{{ route('admin.madrasahs.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.index')]) @if(request()->routeIs('admin.madrasahs.index')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_all_madrasahs') }}
+        </a>
+        <a href="{{ route('admin.madrasahs.pending') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.pending')]) @if(request()->routeIs('admin.madrasahs.pending')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_pending') }}
+            @if($n('submissions') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('submissions')) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.madrasahs.approved') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.approved')]) @if(request()->routeIs('admin.madrasahs.approved')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_approved') }}
+        </a>
+        <a href="{{ route('admin.madrasahs.rejected') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.rejected')]) @if(request()->routeIs('admin.madrasahs.rejected')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_rejected') }}
+        </a>
+        <a href="{{ route('admin.madrasahs.claims') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.claims')]) @if(request()->routeIs('admin.madrasahs.claims')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_claims') }}
+            @if($n('claims') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('claims')) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.madrasahs.reports') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.madrasahs.reports', 'admin.reports.*')]) @if(request()->routeIs('admin.madrasahs.reports', 'admin.reports.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_reports') }}
+            @if($n('reports') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('reports')) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.verification.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.verification.index', 'admin.madrasahs.show')]) @if(request()->routeIs('admin.verification.index', 'admin.madrasahs.show')) aria-current="page" @endif>
+            {{ __('ui.admin.verification_center') }}
+            @if($n('unverified') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('unverified')) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.update-requests.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.update-requests.*')]) @if(request()->routeIs('admin.update-requests.*')) aria-current="page" @endif>
+            {{ __('ui.admin.update_requests') }}
+            @if($n('updateRequests') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('updateRequests')) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.cover-requests.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.cover-requests.*')]) @if(request()->routeIs('admin.cover-requests.*')) aria-current="page" @endif>
+            {{ __('ui.admin.cover_requests') }}
+            @if($n('coverRequests') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('coverRequests')) }}</span>@endif
+        </a>
+    </div>
+</details>
 
 <p class="admin-group">{{ __('ui.admin.nav_content') }}</p>
-<a href="{{ $dash }}#notices" class="admin-link">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-    {{ __('ui.admin.menu_notices') }}
-    @if($n('draftNotices') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('draftNotices')) }}</span>@endif
-</a>
-<a href="{{ $dash }}#jobs" class="admin-link">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-    {{ __('ui.admin.menu_jobs') }}
-    @if($n('pendingJobs') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('pendingJobs')) }}</span>@endif
-</a>
-<a href="{{ $dash }}#applications" class="admin-link">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-    {{ __('ui.admin.menu_applications') }}
-    @if($n('pendingApplications') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('pendingApplications')) }}</span>@endif
-</a>
-<a href="{{ $dash }}#reviews" class="admin-link">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-    {{ __('ui.admin.menu_reviews') }}
-    @if($n('pendingReviews') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('pendingReviews')) }}</span>@endif
-</a>
+<details class="admin-submenu" @if($contentOpen) open @endif>
+    <summary class="admin-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span class="flex-1">{{ __('ui.admin.nav_content') }}</span>
+        <svg class="admin-chevron h-4 w-4 shrink-0 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="admin-sub">
+        <a href="{{ route('admin.notices.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.notices.*')]) @if(request()->routeIs('admin.notices.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_notices') }}
+            @if($n('draftNotices') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('draftNotices')) }}</span>@endif
+        </a>
+        <a href="{{ route('admin.jobs.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.jobs.*')]) @if(request()->routeIs('admin.jobs.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_jobs') }}
+            @if($n('pendingJobs') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('pendingJobs')) }}</span>@endif
+        </a>
+    </div>
+</details>
+
+<p class="admin-group">{{ __('ui.admin.nav_users') }}</p>
+<details class="admin-submenu" @if($usersOpen) open @endif>
+    <summary class="admin-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-5a2 2 0 0 1-2-2 4 4 0 0 0-4 0 2 2 0 0 0-2 2v5"/><circle cx="12" cy="7" r="4"/><path d="M22 21v-5a2 2 0 0 0-2-2 4 4 0 0 0-3 1.87"/><path d="M2 21v-5a2 2 0 0 1 2-2 4 4 0 0 1 3 1.87"/></svg>
+        <span class="flex-1">{{ __('ui.admin.nav_users') }}</span>
+        <svg class="admin-chevron h-4 w-4 shrink-0 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="admin-sub">
+        <a href="{{ route('admin.representatives.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.representatives.*')]) @if(request()->routeIs('admin.representatives.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_representatives') }}
+        </a>
+        <a href="{{ route('admin.profile.edit') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.profile.*')]) @if(request()->routeIs('admin.profile.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_admin_profile') }}
+        </a>
+    </div>
+</details>
+
+<p class="admin-group">{{ __('ui.admin.nav_settings') }}</p>
+<details class="admin-submenu" @if($settingsOpen) open @endif>
+    <summary class="admin-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="flex-1">{{ __('ui.admin.nav_settings') }}</span>
+        <svg class="admin-chevron h-4 w-4 shrink-0 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="admin-sub">
+        <a href="{{ route('admin.profile.edit') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.profile.*')]) @if(request()->routeIs('admin.profile.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_account_settings') }}
+        </a>
+        <a href="{{ route('admin.security.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.security.*')]) @if(request()->routeIs('admin.security.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_security') }}
+        </a>
+    </div>
+</details>
 
 <p class="admin-group">{{ __('ui.admin.nav_data') }}</p>
 <a href="{{ route('admin.import.create') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.import.*', 'admin.export')]) @if(request()->routeIs('admin.import.*', 'admin.export')) aria-current="page" @endif>

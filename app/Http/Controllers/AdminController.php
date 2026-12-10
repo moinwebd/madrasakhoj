@@ -12,10 +12,9 @@ use App\Models\Notice;
 use App\Models\Review;
 use App\Models\Submission;
 use App\Support\AdminLog;
-use App\Support\Duplicates;
 use App\Support\Notify;
+use App\Support\SubmissionReview;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /**
  * Admin (Phase 2). Every route lives behind `auth` + `admin` middleware
@@ -75,13 +74,13 @@ class AdminController extends Controller
     }
 
     /**
-     * All madrasahs — searchable, filterable admin table (read-only
-     * list; verification and detail actions live on the madrasah
-     * detail page). No edit/delete routes exist, so none are offered.
+     * All madrasahs — searchable, filterable, sortable admin table.
+     * Edit/delete live on the row actions (MadrasahManagementController);
+     * verification and detail actions live on the madrasah detail page.
      */
     public function madrasahs(Request $request)
     {
-        $query = Madrasah::with(['district', 'division'])
+        $query = Madrasah::with(['district', 'division', 'upazila'])
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = '%'.$request->input('q').'%';
                 $q->where(function ($q2) use ($term) {
@@ -89,55 +88,46 @@ class AdminController extends Controller
                 });
             })
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->input('type')))
+            ->when($request->filled('division'), fn ($q) => $q->where('division_id', $request->input('division')))
             ->when($request->filled('district'), fn ($q) => $q->where('district_id', $request->input('district')))
+            ->when($request->filled('upazila'), fn ($q) => $q->where('upazila_id', $request->input('upazila')))
             ->when($request->input('verified') === 'verified', fn ($q) => $q->where('verified', true))
-            ->when($request->input('verified') === 'unverified', fn ($q) => $q->where('verified', false))
-            ->orderByDesc('updated_at');
+            ->when($request->input('verified') === 'unverified', fn ($q) => $q->where('verified', false));
+
+        // Sorting: newest / oldest by submission date, or by name.
+        match ($request->input('sort', 'newest')) {
+            'oldest' => $query->orderBy('created_at'),
+            'name_asc' => $query->orderBy('name_bn'),
+            'name_desc' => $query->orderByDesc('name_bn'),
+            default => $query->orderByDesc('created_at'),
+        };
 
         return view('admin.madrasahs.index', [
             'madrasahs' => $query->paginate(20)->withQueryString(),
+            'divisions' => Division::orderBy('name_bn')->get(['id', 'name_bn', 'name_en']),
             'districts' => \App\Models\District::orderBy('name_bn')->get(['id', 'name_bn', 'name_en']),
-            'filters' => $request->only(['q', 'type', 'district', 'verified']),
+            'upazilas' => \App\Models\Upazila::orderBy('name_bn')->get(['id', 'name_bn', 'name_en', 'district_id']),
+            'filters' => $request->only(['q', 'type', 'division', 'district', 'upazila', 'verified', 'sort']),
         ]);
     }
 
     /** Approve a submission. New-madrasah: creates the madrasah UNVERIFIED
      *  (verified=false until the admin checks it separately). Claim:
-     *  only marks the claim approved — the profile is never changed. */
+     *  only marks the claim approved — the profile is never changed.
+     *  The real work lives in SubmissionReview so bulk actions use the
+     *  exact same code path. */
     public function approveSubmission(Request $request, Submission $submission)
     {
         if ($submission->status !== 'pending') {
             return back()->with('error', __('ui.flash.already_reviewed'));
         }
 
-        $madrasah = null;
-        if ($submission->kind === 'new_madrasah') {
-            // Phase 3: never silently create a duplicate — if this
-            // submission matches an existing madrasah, keep it pending
-            // and show the candidates to the admin.
-            $candidates = Duplicates::findForRow([
-                'name' => $submission->name,
-                'name_bn' => $submission->name_bn,
-                'district_id' => $submission->district_id,
-                'phone' => $submission->phone,
-            ]);
-            if ($candidates !== []) {
-                $names = collect($candidates)
-                    ->map(fn ($c) => $c['madrasah']->name_bn ?? $c['madrasah']->name)
-                    ->implode(', ');
-                return back()->with('error', __('ui.flash.duplicate_blocked', ['names' => $names]));
-            }
-            $madrasah = $this->createMadrasahFromSubmission($submission);
-            AdminLog::verifyHistory($madrasah, 'created', 'জমা থেকে তৈরি');
+        try {
+            SubmissionReview::approve($submission, $request->user(), $request->input('admin_notes'));
+        } catch (\RuntimeException $e) {
+            // Duplicate guard: keep it pending and show the candidates.
+            return back()->with('error', $e->getMessage());
         }
-
-        $submission->update([
-            'status' => 'approved',
-            'admin_notes' => $request->input('admin_notes'),
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
-        AdminLog::record('submission.approve', $submission, 'জমা অনুমোদন করা হয়েছে ('.$submission->kindLabel().')');
 
         $message = $submission->kind === 'new_madrasah'
             ? __('ui.flash.submission_approved_new')
@@ -154,13 +144,7 @@ class AdminController extends Controller
             return back()->with('error', __('ui.flash.already_reviewed'));
         }
 
-        $submission->update([
-            'status' => 'rejected',
-            'admin_notes' => $request->input('admin_notes'),
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
-        AdminLog::record('submission.reject', $submission, 'জমা বাতিল করা হয়েছে ('.$submission->kindLabel().')');
+        SubmissionReview::reject($submission, $request->user(), $request->input('admin_notes'));
 
         return back()->with('success', __('ui.flash.submission_rejected'));
     }
@@ -240,47 +224,4 @@ class AdminController extends Controller
         return back()->with('success', __('ui.flash.review_rejected'));
     }
 
-    /**
-     * Build a Madrasah from an approved submission. Verified stays false;
-     * the source is recorded and the founding year is only copied when the
-     * submitter gave one (never invented).
-     */
-    protected function createMadrasahFromSubmission(Submission $submission): Madrasah
-    {
-        $slug = Str::slug($submission->name ?: $submission->name_bn ?: 'madrasah');
-        if ($slug === '') {
-            $slug = 'madrasah-' . $submission->id;
-        }
-        $base = $slug;
-        $i = 2;
-        while (Madrasah::where('slug', $slug)->exists()) {
-            $slug = $base . '-' . $i++;
-        }
-
-        $district = $submission->district;
-
-        return Madrasah::create([
-            'name' => $submission->name ?? $submission->name_bn,
-            'name_bn' => $submission->name_bn,
-            'slug' => $slug,
-            'type' => $submission->type,
-            'gender' => $submission->gender,
-            'level' => $submission->level,
-            'residential' => $submission->residential,
-            'admission_open' => false,
-            'address' => $submission->address,
-            'district_id' => $submission->district_id,
-            'upazila_id' => $submission->upazila_id,
-            'division_id' => $district?->division_id,
-            'phone' => $submission->phone,
-            'email' => $submission->email,
-            'website' => $submission->website,
-            'founded_year' => $submission->founded_year,
-            'muhtamim' => $submission->muhtamim,
-            'description' => $submission->description,
-            'verified' => false,
-            'source' => 'user-submission',
-            'data_notes' => 'জমা থেকে তৈরি — যাচাই বাকি।',
-        ]);
-    }
 }

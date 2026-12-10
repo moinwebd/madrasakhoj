@@ -8,14 +8,17 @@ use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 /**
  * Role-aware post-login redirect (Moin, 10 Dec 2026).
  *
- * The public /login is the entry point for BOTH admins and madrasah
- * representatives — after a successful login each role lands on
- * their own dashboard:
+ * The public /login is for MADRASAH REPRESENTATIVES only — admins
+ * are rejected there (see FortifyServiceProvider) and log in at the
+ * dedicated admin login page instead. After a successful login:
  *
- * - admin → the admin dashboard, or the admin URL they originally
- *   asked for (only if it is really under the ADMIN_PATH slug);
  * - representative (approved rep link) → /protinihi — NEVER an
  *   admin URL, even if that was the intended URL;
+ * - registered but not yet approved (pending/rejected submission)
+ *   → /protinihi/apekkha, the "awaiting approval" page;
+ * - admin (only reachable through non-/login flows) → the admin
+ *   dashboard, or the admin URL they originally asked for (only if
+ *   it is really under the ADMIN_PATH slug);
  * - any other logged-in user (no role) → the homepage.
  *
  * This replaces Fortify's static 'home' for logins; the 'home'
@@ -39,6 +42,10 @@ class LoginResponse implements LoginResponseContract
 
         if ($user?->isRepresentative()) {
             return redirect()->route('rep.dashboard');
+        }
+
+        if ($user && ($user->hasPendingRegistration() || $user->latestRegistrationSubmission())) {
+            return redirect()->route('rep.pending');
         }
 
         return redirect()->route('home');

@@ -350,6 +350,32 @@
             @endif
             <p class="mt-3">{{ __('ui.profile.correction_note') }}</p>
         </section>
+
+        {{-- "তথ্য ভুল আছে?" — public wrong-info report. Saved as pending
+             only; it never changes the profile. --}}
+        <section class="card p-6">
+            <h2 class="section-title">{{ __('ui.profile.report_heading') }}</h2>
+            <p class="mt-1 text-sm text-stone-500">{{ __('ui.profile.report_intro') }}</p>
+            <form action="{{ route('reports.store', $madrasah->slug) }}" method="POST" class="mt-4 space-y-3">
+                @csrf
+                <div>
+                    <label for="report-name" class="field-label">{{ __('ui.profile.report_name') }} *</label>
+                    <input id="report-name" type="text" name="name" value="{{ old('name') }}" required maxlength="255" class="field">
+                    @error('name')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="report-contact" class="field-label">{{ __('ui.profile.report_contact') }}</label>
+                    <input id="report-contact" type="text" name="contact" value="{{ old('contact') }}" maxlength="255" class="field">
+                    @error('contact')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="report-message" class="field-label">{{ __('ui.profile.report_message') }} *</label>
+                    <textarea id="report-message" name="message" required maxlength="2000" rows="3" class="field">{{ old('message') }}</textarea>
+                    @error('message')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <button type="submit" class="btn-outline">{{ __('ui.profile.report_submit') }}</button>
+            </form>
+        </section>
     </aside>
 </div>
 @endsection

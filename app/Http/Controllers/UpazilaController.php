@@ -24,7 +24,7 @@ class UpazilaController extends Controller
         $madrasahs = Madrasah::with(['district', 'division'])
             ->where('verified', true)->where('upazila_id', $upazila->id)
             ->when($premiumMadrasahs->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $premiumMadrasahs->pluck('id')->all()))
-            ->orderBy('name_bn')->paginate(24);
+            ->orderBy('name_bn')->paginate(12);
 
         // Other upazilas of the same district (internal links).
         $otherUpazilas = $upazila->district->upazilas()

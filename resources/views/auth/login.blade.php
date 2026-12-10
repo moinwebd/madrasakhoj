@@ -34,6 +34,7 @@
             <input type="checkbox" name="remember"> {{ __('ui.auth.remember') }}
         </label>
         <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">{{ __('ui.auth.login_btn') }}</button>
+        <p class="mt-4 text-center text-sm text-stone-500">{{ __('ui.auth.no_account') }} <a href="{{ route('rep.register') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.auth.register_link') }}</a></p>
     </form>
 </section>
 @endsection
