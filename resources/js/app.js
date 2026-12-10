@@ -26,6 +26,51 @@ document.addEventListener('DOMContentLoaded', () => {
             filterToggle.setAttribute('aria-expanded', String(isOpen));
         });
     }
+
+    // Admin sidebar: off-canvas on mobile (lg and up it is always
+    // visible via CSS). The overlay and the close button shut it.
+    const adminSidebar = document.querySelector('[data-admin-sidebar]');
+    const adminSidebarToggle = document.querySelector('[data-admin-sidebar-toggle]');
+    const adminSidebarClose = document.querySelector('[data-admin-sidebar-close]');
+    const adminOverlay = document.querySelector('[data-admin-overlay]');
+    const setAdminSidebar = (open) => {
+        if (!adminSidebar) return;
+        adminSidebar.classList.toggle('is-open', open);
+        if (adminOverlay) adminOverlay.classList.toggle('hidden', !open);
+        if (adminSidebarToggle) adminSidebarToggle.setAttribute('aria-expanded', String(open));
+        document.body.style.overflow = open ? 'hidden' : '';
+    };
+    if (adminSidebarToggle) {
+        adminSidebarToggle.addEventListener('click', () => {
+            setAdminSidebar(!adminSidebar.classList.contains('is-open'));
+        });
+    }
+    if (adminSidebarClose) adminSidebarClose.addEventListener('click', () => setAdminSidebar(false));
+    if (adminOverlay) adminOverlay.addEventListener('click', () => setAdminSidebar(false));
+
+    // Admin profile menu in the top header.
+    const adminMenuToggle = document.querySelector('[data-admin-menu-toggle]');
+    const adminMenu = document.querySelector('[data-admin-menu]');
+    if (adminMenuToggle && adminMenu) {
+        adminMenuToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isHidden = adminMenu.classList.toggle('hidden');
+            adminMenuToggle.setAttribute('aria-expanded', String(!isHidden));
+        });
+        document.addEventListener('click', (event) => {
+            if (!adminMenu.classList.contains('hidden') && !adminMenu.contains(event.target)) {
+                adminMenu.classList.add('hidden');
+                adminMenuToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                adminMenu.classList.add('hidden');
+                adminMenuToggle.setAttribute('aria-expanded', 'false');
+                setAdminSidebar(false);
+            }
+        });
+    }
 });
 
 // PWA: register the service worker (only in browsers that support it).

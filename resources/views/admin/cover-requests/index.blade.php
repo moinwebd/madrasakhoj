@@ -1,15 +1,15 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.cover_requests_title') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.cover_requests_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.cover_requests_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.cover_requests_intro') }}</p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
 <section class="mt-8">
     <h2 class="section-title">{{ __('ui.admin.pending_heading') }} ({{ \App\Support\Numbers::count($pending->count()) }})</h2>
     @if($pending->isEmpty())
-        <p class="mt-2 text-sm text-stone-500">{{ __('ui.admin.no_pending') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_pending')])
     @else
         <ul class="mt-2 space-y-4">
             @foreach($pending as $r)
@@ -42,7 +42,7 @@
 <section class="mt-8">
     <h2 class="section-title">{{ __('ui.admin.recent_decisions') }}</h2>
     @if($decided->isEmpty())
-        <p class="mt-2 text-sm text-stone-500">{{ __('ui.admin.no_decisions') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_decisions')])
     @else
         <ul class="mt-2 space-y-2">
             @foreach($decided as $r)

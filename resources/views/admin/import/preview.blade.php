@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.import_preview_title') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.import_preview_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.import_preview_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.import_preview_intro') }}</p>
@@ -43,8 +44,8 @@
     </div>
 
     <div class="mt-4 flex gap-2">
-        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">{{ __('ui.admin.import_selected') }}</button>
-        <a href="{{ route('admin.import.create') }}" class="rounded-lg bg-stone-200 px-4 py-2 font-bold text-stone-700">{{ __('ui.common.cancel') }}</a>
+        <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.import_selected') }}</button>
+        <a href="{{ route('admin.import.create') }}" class="btn-outline btn-sm">{{ __('ui.common.cancel') }}</a>
     </div>
 </form>
 @endsection

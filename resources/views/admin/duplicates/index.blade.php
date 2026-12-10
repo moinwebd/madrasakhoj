@@ -1,14 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.duplicates') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.duplicates_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.duplicates_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.duplicates_intro') }}</p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
 <section class="mt-8">
     @if(empty($pairs))
-        <p class="text-sm text-stone-500">{{ __('ui.admin.no_duplicates') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_duplicates')])
     @else
         <p class="text-sm text-stone-600">{{ \App\Support\Numbers::count(count($pairs)) }} {{ __('ui.admin.pairs_found') }}</p>
         <ul class="mt-2 space-y-3">

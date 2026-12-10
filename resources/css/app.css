@@ -77,6 +77,10 @@
         @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[15px] font-bold text-white transition-colors duration-200 hover:bg-red-700;
     }
 
+    .btn-outline-danger {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[15px] font-bold text-red-700 ring-1 ring-red-300 transition-colors duration-200 hover:bg-red-50;
+    }
+
     .btn-sm {
         @apply min-h-9 px-3 py-1.5 text-sm;
     }
@@ -217,6 +221,131 @@
         .filter-more {
             display: grid;
         }
+    }
+
+    /* ---------- Admin dashboard ----------
+       SaaS-style admin on the same tokens: deep emerald sidebar,
+       paper content background, white cards. Sidebar is fixed on
+       desktop (lg) and off-canvas on smaller screens, opened with
+       the header toggle (resources/js/app.js, data-admin-sidebar).
+       No gradients, no emoji, no extra dependencies. */
+    .admin-sidebar {
+        @apply fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-emerald-950 text-emerald-50 transition-transform duration-200;
+        transform: translateX(-100%);
+    }
+
+    .admin-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    @media (min-width: 1024px) {
+        .admin-sidebar {
+            transform: translateX(0);
+        }
+    }
+
+    .admin-overlay {
+        @apply fixed inset-0 z-40 bg-emerald-950/50;
+    }
+
+    .admin-group {
+        @apply mt-5 px-3 text-[11px] font-bold tracking-[0.14em] text-emerald-300/70 uppercase;
+    }
+
+    .admin-link {
+        @apply flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] font-semibold text-emerald-100/80 transition hover:bg-emerald-900 hover:text-white;
+    }
+
+    .admin-link-active {
+        @apply bg-emerald-800 font-bold text-white hover:bg-emerald-800;
+    }
+
+    .admin-link svg {
+        @apply h-5 w-5 shrink-0 opacity-80;
+    }
+
+    .admin-link-count {
+        @apply ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-bold text-emerald-950;
+    }
+
+    /* ---------- Status badges (admin) ---------- */
+    .badge-pending {
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900;
+    }
+
+    .badge-approved {
+        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-900;
+    }
+
+    .badge-rejected {
+        @apply inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-red-800;
+    }
+
+    .badge-review {
+        @apply inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-sky-900;
+    }
+
+    /* ---------- Dashboard stat cards ---------- */
+    .stat-card {
+        /* Card base inlined: Tailwind v4 @apply cannot reference
+           another custom component class (.card). */
+        @apply block rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(6,78,59,0.12)] hover:ring-emerald-700/40;
+    }
+
+    .stat-icon {
+        @apply flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-800/10 text-emerald-800;
+    }
+
+    .stat-icon svg {
+        @apply h-5 w-5;
+    }
+
+    /* ---------- CSS bars (analytics, no chart library) ---------- */
+    .bar-row {
+        @apply flex items-center gap-3 text-sm;
+    }
+
+    .bar-label {
+        @apply w-28 shrink-0 truncate font-semibold text-stone-700;
+    }
+
+    .bar-track {
+        @apply h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100;
+    }
+
+    .bar-fill {
+        @apply h-full rounded-full bg-emerald-700;
+    }
+
+    .bar-value {
+        @apply w-10 shrink-0 text-right font-bold text-emerald-950;
+    }
+
+    /* ---------- Activity timeline ---------- */
+    .timeline {
+        @apply relative space-y-4 pl-6;
+    }
+
+    .timeline::before {
+        @apply absolute top-1 bottom-1 left-[7px] w-px bg-line content-[''];
+    }
+
+    .timeline-item {
+        @apply relative;
+    }
+
+    .timeline-item::before {
+        @apply absolute top-1.5 -left-6 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-700 shadow-sm content-[''];
+    }
+
+    /* ---------- Empty state ---------- */
+    .empty-state {
+        /* Card base inlined: see .stat-card above. */
+        @apply flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line;
+    }
+
+    .empty-state svg {
+        @apply h-8 w-8 text-stone-300;
     }
 
     /* ---------- Leaflet map: inherit the site font, rounded popups. ---------- */

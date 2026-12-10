@@ -1,21 +1,21 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.activity_log') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.activity_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.activity_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.activity_intro') }}</p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
-<section class="mt-8">
+<section class="card mt-6 p-5">
     @if($logs->isEmpty())
-        <p class="text-sm text-stone-500">{{ __('ui.admin.no_activity_yet') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_activity_yet')])
     @else
-        <ul class="mt-2 space-y-2">
+        <ul class="timeline">
             @foreach($logs as $log)
-                <li class="card px-4 py-2">
-                    <p class="font-semibold text-emerald-900">{{ \Illuminate\Support\Facades\Lang::has('ui.activity.'.$log->action) ? __('ui.activity.'.$log->action) : $log->action }}</p>
+                <li class="timeline-item">
+                    <p class="text-sm font-semibold text-emerald-950">{{ \Illuminate\Support\Facades\Lang::has('ui.activity.'.$log->action) ? __('ui.activity.'.$log->action) : $log->action }}</p>
                     @if($log->description)<p class="text-sm text-stone-600">{{ $log->description }}</p>@endif
-                    <p class="mt-1 text-xs text-stone-400">{{ $log->user?->name ?? __('ui.common.system') }} · {{ $log->created_at->format('d/m/Y H:i') }}{{ $log->ip ? ' · '.$log->ip : '' }}</p>
+                    <p class="mt-0.5 text-xs text-stone-400">{{ $log->user?->name ?? __('ui.common.system') }} · {{ $log->created_at->format('d/m/Y H:i') }}{{ $log->ip ? ' · '.$log->ip : '' }}</p>
                 </li>
             @endforeach
         </ul>

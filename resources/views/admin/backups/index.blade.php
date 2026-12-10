@@ -1,23 +1,23 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.backup') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.backups_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.backups_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.backups_intro') }}</p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
 <section class="mt-6 card p-4">
     <h2 class="font-bold text-emerald-950">{{ __('ui.admin.backup_now') }}</h2>
     <form action="{{ route('admin.backups.create') }}" method="POST" class="mt-2">
         @csrf
-        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">{{ __('ui.admin.create_backup') }}</button>
+        <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.create_backup') }}</button>
     </form>
 </section>
 
 <section class="mt-8">
     <h2 class="section-title">{{ __('ui.admin.backup_list') }} ({{ \App\Support\Numbers::count(count($backups)) }})</h2>
     @if(empty($backups))
-        <p class="mt-2 text-sm text-stone-500">{{ __('ui.admin.no_backups') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_backups')])
     @else
         <ul class="mt-2 space-y-2">
             @foreach($backups as $b)
@@ -46,7 +46,7 @@
             <span>{{ __('ui.admin.restore_confirm') }}</span>
         </label>
         @error('confirm')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-        <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 font-bold text-white">{{ __('ui.admin.restore_btn') }}</button>
+        <button type="submit" class="btn-danger btn-sm">{{ __('ui.admin.restore_btn') }}</button>
     </form>
     <p class="mt-3 text-xs text-stone-500">{{ __('ui.admin.restore_cli_hint') }} <code class="rounded bg-stone-100 px-1">php artisan madrasakhoj:restore &lt;filename&gt;</code></p>
 </section>

@@ -168,6 +168,8 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
     Route::post('/verification-requests/{verificationRequest}/reject', [VerificationController::class, 'rejectVerificationRequest'])->name('admin.verification-requests.reject');
 
     // Phase 3 — Advanced Admin Management.
+    // All madrasahs: searchable/filterable admin table (read-only list).
+    Route::get('/madrasahs', [AdminController::class, 'madrasahs'])->name('admin.madrasahs.index');
     // Verification center: unverified + recently verified + history.
     Route::get('/jachai', [VerificationController::class, 'index'])->name('admin.verification.index');
     Route::get('/madrasahs/{madrasah}', [VerificationController::class, 'show'])->name('admin.madrasahs.show');

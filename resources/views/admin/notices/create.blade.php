@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.notice_new_title') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.notice_new_title'))
 @section('content')
 <section class="card mx-auto max-w-2xl p-6 sm:p-8">
     <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.notice_new_title') }}</h1>

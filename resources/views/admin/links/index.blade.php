@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.links_title') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.links_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.links_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.links_intro') }}</p>
@@ -9,27 +10,40 @@
     {{ __('ui.admin.links_ok') }}: {{ \App\Support\Numbers::count($okCount) }}
     @if($lastChecked) · {{ __('ui.admin.links_last_checked') }}: {{ \Carbon\Carbon::parse($lastChecked)->format('d/m/Y H:i') }} @endif
 </p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
-<section class="mt-8">
+<section class="mt-6">
     @if($broken->isEmpty())
-        <p class="text-sm text-stone-500">{{ __('ui.admin.no_broken_links') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_broken_links')])
     @else
-        <ul class="mt-2 space-y-2">
-            @foreach($broken as $check)
-                <li class="card px-4 py-3 ring-1 ring-red-100">
-                    <p>
-                        <a href="{{ route('admin.madrasahs.show', $check->madrasah) }}" class="font-semibold text-emerald-900 underline">{{ $check->madrasah->displayName() }}</a>
-                        <span class="ml-2 rounded bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">{{ $check->statusLabel() }}</span>
-                    </p>
-                    <p class="mt-1 text-sm text-stone-600">{{ $check->url }}</p>
-                    <p class="mt-1 text-xs text-stone-400">
-                        @if($check->http_status) HTTP {{ $check->http_status }} · @endif
-                        {{ $check->error ?? '' }} · {{ __('ui.admin.checked_at') }}: {{ $check->checked_at?->format('d/m/Y H:i') ?? '—' }}
-                    </p>
-                </li>
-            @endforeach
-        </ul>
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>{{ __('ui.admin.col_name') }}</th>
+                        <th>{{ __('ui.common.status') }}</th>
+                        <th class="hidden md:table-cell">{{ __('ui.profile.website') }}</th>
+                        <th class="hidden lg:table-cell">{{ __('ui.admin.checked_at') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($broken as $check)
+                        <tr>
+                            <td>
+                                <a href="{{ route('admin.madrasahs.show', $check->madrasah) }}" class="font-semibold text-emerald-900 hover:underline">{{ $check->madrasah->displayName() }}</a>
+                                <span class="mt-0.5 block text-xs break-all text-stone-500 md:hidden">{{ $check->url }}</span>
+                            </td>
+                            <td>
+                                <span class="badge-rejected">{{ $check->statusLabel() }}</span>
+                                @if($check->http_status)<span class="ml-1 text-xs text-stone-500">HTTP {{ $check->http_status }}</span>@endif
+                                @if($check->error)<span class="mt-0.5 block text-xs text-stone-500">{{ $check->error }}</span>@endif
+                            </td>
+                            <td class="hidden max-w-64 truncate text-stone-600 md:table-cell">{{ $check->url }}</td>
+                            <td class="hidden text-stone-500 lg:table-cell">{{ $check->checked_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 </section>
 @endsection

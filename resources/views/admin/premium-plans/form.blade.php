@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', ($plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan')) . ' — ' . __('ui.site_name'))
+@section('admin_heading', $plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ $plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan') }}</h1>
 
@@ -48,7 +49,7 @@
         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $plan->is_active ?? true))> {{ __('ui.premium.is_active') }}
     </label>
 
-    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ __('ui.common.save') }}</button>
+    <button type="submit" class="btn-primary">{{ __('ui.common.save') }}</button>
     <a href="{{ route('admin.premium-plans.index') }}" class="ml-2 text-sm text-stone-600 underline">{{ __('ui.common.cancel') }}</a>
 </form>
 @endsection

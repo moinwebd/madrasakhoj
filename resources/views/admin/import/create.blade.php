@@ -1,10 +1,10 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.admin.import_title') . ' — ' . __('ui.nav.admin'))
+@section('admin_heading', __('ui.admin.import_title'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.import_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.import_intro') }}</p>
-<p class="mt-2"><a href="{{ route('admin.dashboard') }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
 
 <section class="mt-6 card p-4">
     <h2 class="font-bold text-emerald-950">{{ __('ui.admin.csv_columns') }}</h2>
@@ -19,13 +19,13 @@
             <input type="file" id="csv" name="csv" accept=".csv,text/csv" required class="field">
             @error('csv')<p class="field-error">{{ $message }}</p>@enderror
         </div>
-        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">{{ __('ui.admin.preview_btn') }}</button>
+        <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.preview_btn') }}</button>
     </form>
 </section>
 
 <section class="mt-6 card p-4">
     <h2 class="font-bold text-emerald-950">{{ __('ui.admin.export_heading') }}</h2>
     <p class="mt-1 text-sm text-stone-600">{{ __('ui.admin.export_intro') }}</p>
-    <p class="mt-2"><a href="{{ route('admin.export') }}" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">{{ __('ui.admin.export_btn') }}</a></p>
+    <p class="mt-2"><a href="{{ route('admin.export') }}" class="btn-primary btn-sm">{{ __('ui.admin.export_btn') }}</a></p>
 </section>
 @endsection

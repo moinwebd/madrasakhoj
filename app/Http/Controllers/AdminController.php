@@ -43,6 +43,21 @@ class AdminController extends Controller
             'byType' => Madrasah::selectRaw('type, count(*) as total')
                 ->groupBy('type')->orderByDesc('total')->pluck('total', 'type'),
             'byDivision' => Division::withCount('madrasahs')->orderByDesc('madrasahs_count')->get(),
+            // Admin dashboard redesign: district distribution (top 8)
+            // and monthly registrations for the last 6 months. The
+            // monthly grouping is done in PHP (not DATE_FORMAT) so it
+            // works on MySQL and SQLite alike.
+            'byDistrict' => \App\Models\District::withCount('madrasahs')
+                ->orderByDesc('madrasahs_count')->limit(8)->get(),
+            'monthlyTrend' => collect(range(5, 0))->map(function ($monthsAgo) {
+                $month = now()->subMonths($monthsAgo);
+
+                return [
+                    'label' => $month->locale(app()->getLocale())->translatedFormat('M Y'),
+                    'total' => Madrasah::whereYear('created_at', $month->year)
+                        ->whereMonth('created_at', $month->month)->count(),
+                ];
+            }),
             'pendingNewCount' => Submission::pending()->where('kind', 'new_madrasah')->count(),
             'pendingClaimsCount' => Submission::pending()->where('kind', 'claim')->count(),
             'pendingJobsCount' => Job::where('status', 'pending')->count(),
@@ -55,6 +70,33 @@ class AdminController extends Controller
             'pendingCoverRequestsCount' => \App\Models\CoverRequest::pending()->count(),
             'pendingVerificationRequestsCount' => \App\Models\VerificationRequest::pending()->count(),
             'draftNoticesCount' => Notice::where('status', 'draft')->count(),
+        ]);
+    }
+
+    /**
+     * All madrasahs — searchable, filterable admin table (read-only
+     * list; verification and detail actions live on the madrasah
+     * detail page). No edit/delete routes exist, so none are offered.
+     */
+    public function madrasahs(Request $request)
+    {
+        $query = Madrasah::with(['district', 'division'])
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = '%'.$request->input('q').'%';
+                $q->where(function ($q2) use ($term) {
+                    $q2->where('name_bn', 'like', $term)->orWhere('name', 'like', $term);
+                });
+            })
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->input('type')))
+            ->when($request->filled('district'), fn ($q) => $q->where('district_id', $request->input('district')))
+            ->when($request->input('verified') === 'verified', fn ($q) => $q->where('verified', true))
+            ->when($request->input('verified') === 'unverified', fn ($q) => $q->where('verified', false))
+            ->orderByDesc('updated_at');
+
+        return view('admin.madrasahs.index', [
+            'madrasahs' => $query->paginate(20)->withQueryString(),
+            'districts' => \App\Models\District::orderBy('name_bn')->get(['id', 'name_bn', 'name']),
+            'filters' => $request->only(['q', 'type', 'district', 'verified']),
         ]);
     }
 

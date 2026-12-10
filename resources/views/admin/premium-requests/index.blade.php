@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', __('ui.premium.admin_requests') . ' — ' . __('ui.site_name'))
+@section('admin_heading', __('ui.premium.admin_requests'))
 @section('content')
 <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.premium.admin_requests') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.premium.requests_intro') }}</p>
@@ -13,7 +14,7 @@
 <section class="mt-8">
     <h2 class="section-title">{{ __('ui.premium.pending_requests') }} ({{ \App\Support\Numbers::count($pending->count()) }})</h2>
     @if($pending->isEmpty())
-        <p class="mt-2 text-sm text-stone-500">{{ __('ui.premium.no_pending_requests') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.premium.no_pending_requests')])
     @else
         <ul class="mt-3 space-y-3">
             @foreach($pending as $premiumRequest)
@@ -39,7 +40,7 @@
                         <form action="{{ route('admin.premium-requests.reject', $premiumRequest) }}" method="POST" class="inline-flex items-center gap-2">
                             @csrf
                             <input name="admin_notes" type="text" maxlength="1000" placeholder="{{ __('ui.premium.reject_note_placeholder') }}" class="field py-1.5 text-sm">
-                            <button type="submit" class="rounded-lg bg-white px-4 py-2 text-sm font-bold text-red-700 ring-1 ring-red-300">{{ __('ui.premium.reject') }}</button>
+                            <button type="submit" class="btn-outline-danger btn-sm">{{ __('ui.premium.reject') }}</button>
                         </form>
                     </div>
                 </li>
@@ -51,7 +52,7 @@
 <section class="mt-8">
     <h2 class="section-title">{{ __('ui.premium.decided_requests') }}</h2>
     @if($decided->isEmpty())
-        <p class="mt-2 text-sm text-stone-500">{{ __('ui.premium.no_decided_requests') }}</p>
+        @include('admin.partials.empty-state', ['text' => __('ui.premium.no_decided_requests')])
     @else
         <ul class="mt-3 space-y-2">
             @foreach($decided as $premiumRequest)
