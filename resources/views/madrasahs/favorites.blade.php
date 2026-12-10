@@ -5,7 +5,7 @@
 @section('canonical', url('/pochondo'))
 @section('og_url', url('/pochondo'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.favorites.heading') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ __('ui.favorites.heading') }}</h1>
 <p class="page-sub">{{ __('ui.favorites.intro') }}</p>
 
 @if($madrasahs->isEmpty())

@@ -3,7 +3,7 @@
 @section('title', __('ui.admin.verification_title') . ' — ' . __('ui.nav.admin'))
 @section('admin_heading', __('ui.admin.verification_title'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.verification_title') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.verification_title') }}</h1>
 <p class="page-sub">{{ __('ui.admin.verification_intro') }}</p>
 
 {{-- Phase 2: verification requests from representatives. Approving a

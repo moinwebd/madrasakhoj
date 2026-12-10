@@ -30,10 +30,10 @@
 <section class="rounded-3xl bg-emerald-900 px-6 py-10 text-white sm:px-10 sm:py-14">
     <span class="block h-1 w-14 rounded-full bg-amber-400" aria-hidden="true"></span>
     <p class="mt-5 text-xs font-bold tracking-[0.16em] text-amber-300 uppercase">{{ __('ui.home.eyebrow') }}</p>
-    <h1 class="mt-3 max-w-2xl text-3xl font-bold sm:text-[2.75rem] sm:leading-[1.2]">{{ __('ui.home.heading') }}</h1>
+    <h1 class="mt-3 max-w-2xl text-3xl font-semibold sm:text-[2.75rem] sm:leading-[1.25]">{{ __('ui.home.heading') }}</h1>
     <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-emerald-100">{{ __('ui.home.subheading') }}</p>
 
-    <form action="{{ route('madrasahs.index') }}" method="GET" class="mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl focus-within:ring-2 focus-within:ring-amber-300/80 sm:flex-row sm:items-center" role="search">
+    <form action="{{ route('madrasahs.index') }}" method="GET" class="mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(18,42,30,0.22)] focus-within:ring-2 focus-within:ring-amber-300/80 sm:flex-row sm:items-center" role="search">
         <label class="flex min-w-0 flex-1 items-center gap-2.5 px-2">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input type="text" name="q" placeholder="{{ __('ui.home.search_placeholder') }}" class="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-stone-900 placeholder:text-stone-400 focus:outline-none" aria-label="{{ __('ui.home.search_aria') }}">
@@ -52,7 +52,7 @@
         @if($totalMadrasahs > 0)
         <div>
             <dt class="text-[13px] font-semibold text-emerald-200">{{ __('ui.home.total_prefix') }}</dt>
-            <dd class="mt-1 text-xl font-bold text-white sm:text-2xl">{{ \App\Support\Numbers::count($totalMadrasahs) }} <span class="text-base font-semibold text-emerald-100">{{ trans_choice('ui.home.total_suffix', $totalMadrasahs) }}</span></dd>
+            <dd class="mt-1 text-xl font-semibold text-white sm:text-2xl">{{ \App\Support\Numbers::count($totalMadrasahs) }} <span class="text-base font-semibold text-emerald-100">{{ trans_choice('ui.home.total_suffix', $totalMadrasahs) }}</span></dd>
         </div>
         @else
         <div>
@@ -61,11 +61,11 @@
         @endif
         <div class="border-l border-white/15 pl-4">
             <dt class="text-[13px] font-semibold text-emerald-200">{{ __('ui.location.district_suffix') }}</dt>
-            <dd class="mt-1 text-xl font-bold text-white sm:text-2xl">{{ \App\Support\Numbers::format(count($districts)) }}</dd>
+            <dd class="mt-1 text-xl font-semibold text-white sm:text-2xl">{{ \App\Support\Numbers::format(count($districts)) }}</dd>
         </div>
         <div class="border-l border-white/15 pl-4">
             <dt class="text-[13px] font-semibold text-emerald-200">{{ __('ui.location.division_suffix') }}</dt>
-            <dd class="mt-1 text-xl font-bold text-white sm:text-2xl">{{ \App\Support\Numbers::format(count($divisions)) }}</dd>
+            <dd class="mt-1 text-xl font-semibold text-white sm:text-2xl">{{ \App\Support\Numbers::format(count($divisions)) }}</dd>
         </div>
     </dl>
 </section>
@@ -101,9 +101,9 @@
         @foreach($divisions as $division)
             <a href="{{ route('madrasahs.index', ['division' => $division->slug]) }}"
                data-reveal style="transition-delay: {{ $loop->index * 60 }}ms"
-               class="card card-hover group block p-5">
+               class="card card-hover group block p-6">
                 <span class="flex items-start justify-between gap-2">
-                    <span class="text-xl font-bold text-emerald-950">{{ $division->displayName() }}</span>
+                    <span class="text-xl font-semibold text-emerald-950">{{ $division->displayName() }}</span>
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-800/10 text-emerald-800 transition group-hover:bg-emerald-800 group-hover:text-white" aria-hidden="true">→</span>
                 </span>
                 <span class="mt-4 block text-[15px] text-stone-500">{{ trans_choice('ui.counts.madrasahs', $division->madrasahs_count, ['count' => \App\Support\Numbers::format($division->madrasahs_count)]) }}</span>

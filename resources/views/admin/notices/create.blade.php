@@ -4,7 +4,7 @@
 @section('admin_heading', __('ui.admin.notice_new_title'))
 @section('content')
 <section class="card mx-auto max-w-2xl p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.notice_new_title') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.notice_new_title') }}</h1>
 
     @if($errors->any())
         <div class="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-100">

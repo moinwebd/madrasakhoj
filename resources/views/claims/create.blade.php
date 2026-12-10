@@ -5,7 +5,7 @@
 
 @section('content')
 <section class="card mx-auto max-w-2xl p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.claim.heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.claim.heading') }}</h1>
     <p class="mt-1 text-stone-600">
         <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="link">{{ $madrasah->displayName() }}</a>
         — {{ $madrasah->district?->displayName() }}

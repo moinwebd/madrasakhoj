@@ -4,7 +4,7 @@
 @section('admin_heading', __('ui.admin.edit_title', ['name' => $madrasah->displayName()]))
 @section('content')
 <div>
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.edit_title', ['name' => $madrasah->displayName()]) }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.edit_title', ['name' => $madrasah->displayName()]) }}</h1>
     <p class="page-sub">{{ __('ui.admin.edit_intro') }}</p>
 </div>
 

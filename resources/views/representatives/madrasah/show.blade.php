@@ -47,7 +47,7 @@
             </div>
         @endif
         <div class="min-w-0">
-            <h2 class="text-lg font-bold text-emerald-950">{{ $madrasah->displayName() }}</h2>
+            <h2 class="text-lg font-semibold text-emerald-950">{{ $madrasah->displayName() }}</h2>
             <p class="mt-1 text-sm text-stone-500">
                 {{ $madrasah->typeLabel() }}
                 @if($madrasah->division) · {{ $madrasah->division->displayName() }} @endif

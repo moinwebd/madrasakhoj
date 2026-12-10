@@ -28,7 +28,7 @@
 @endpush
 
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ $district->madrasahsLabel() }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ $district->madrasahsLabel() }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ $district->division->displayName() }} {{ __('ui.location.division_suffix') }} · {{ trans_choice('ui.counts.verified_madrasahs', $madrasahs->total(), ['count' => \App\Support\Numbers::format($madrasahs->total())]) }}</p>
 
 @if($madrasahs->total() > 0)

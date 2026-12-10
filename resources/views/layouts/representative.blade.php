@@ -22,7 +22,7 @@
         <div class="flex items-center gap-3 border-b border-line px-4 py-3.5">
             <img src="{{ asset('images/favicon.png') }}" alt="" width="36" height="36" decoding="async" class="h-9 w-9 rounded-lg bg-emerald-50 p-0.5 ring-1 ring-line">
             <span class="min-w-0">
-                <span class="block truncate text-[15px] font-bold text-emerald-950">{{ auth()->user()->name }}</span>
+                <span class="block truncate text-[15px] font-semibold text-emerald-950">{{ auth()->user()->name }}</span>
                 <span class="block truncate text-xs text-stone-500">{{ auth()->user()->email }}</span>
             </span>
             <button type="button" data-rep-sidebar-close aria-label="{{ __('ui.admin.close_menu') }}" class="ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-emerald-950 ring-1 ring-line hover:bg-emerald-50 lg:hidden">
@@ -56,7 +56,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
             <div class="min-w-0">
-                <h1 class="text-2xl font-bold text-emerald-950">@yield('rep_title')</h1>
+                <h1 class="text-2xl font-semibold text-emerald-950">@yield('rep_title')</h1>
                 @hasSection('rep_subtitle')
                     <p class="mt-1 text-sm text-stone-500">@yield('rep_subtitle')</p>
                 @endif

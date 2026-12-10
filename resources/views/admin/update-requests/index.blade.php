@@ -3,7 +3,7 @@
 @section('title', __('ui.admin.update_requests_title') . ' — ' . __('ui.nav.admin'))
 @section('admin_heading', __('ui.admin.update_requests_title'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.update_requests_title') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.update_requests_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.update_requests_intro') }}</p>
 
 @php
@@ -35,7 +35,7 @@
         <ul class="mt-2 space-y-4">
             @foreach($pending as $r)
                 <li class="card p-4">
-                    <p class="font-bold text-emerald-950">{{ $r->madrasah->displayName() }}</p>
+                    <p class="font-semibold text-emerald-950">{{ $r->madrasah->displayName() }}</p>
                     <p class="text-sm text-stone-500">{{ $r->user?->name ?? '' }} · {{ $r->created_at->format('d/m/Y H:i') }}</p>
                     <table class="mt-3 w-full text-sm">
                         <thead>

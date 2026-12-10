@@ -12,7 +12,7 @@
 <p class="mb-4"><a href="{{ route('rep.notices.index', $madrasah) }}" class="link">← {{ __('ui.rep.notices_heading') }}</a></p>
 
 <div class="card p-4">
-    <h2 class="text-lg font-bold text-emerald-950">{{ $notice->title }}</h2>
+    <h2 class="text-lg font-semibold text-emerald-950">{{ $notice->title }}</h2>
     <p class="mt-1 text-sm text-stone-500">
         {{ $notice->created_at->format('d/m/Y H:i') }}
         @if($notice->publish_date)

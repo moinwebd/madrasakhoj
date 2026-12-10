@@ -12,7 +12,7 @@
 @endpush
 
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.notices.heading') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ __('ui.notices.heading') }}</h1>
 <p class="page-sub">{{ __('ui.notices.note') }}</p>
 
 @if($notices->isEmpty())
@@ -21,7 +21,7 @@
     <div class="mt-6 space-y-4">
         @foreach($notices as $notice)
             <article class="card p-5 sm:p-6">
-                <h2 class="text-lg font-bold text-emerald-950">{{ $notice->title }}</h2>
+                <h2 class="text-lg font-semibold text-emerald-950">{{ $notice->title }}</h2>
                 <p class="mt-1 text-sm text-stone-500">
                     @if($notice->madrasah)
                         <a href="{{ route('madrasahs.show', $notice->madrasah->slug) }}" class="link">{{ $notice->madrasah->displayName() }}</a> ·

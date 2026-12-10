@@ -83,19 +83,19 @@
                         <a href="{{ route('notifications.index') }}" aria-label="{{ __('ui.nav.notifications') }}" class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-emerald-950 ring-1 ring-line hover:bg-emerald-50">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                             @if($unreadCount > 0)
-                                <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ $unreadCount }}</span>
+                                <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-semibold text-emerald-950">{{ $unreadCount }}</span>
                             @endif
                         </a>
                         {{-- Admin profile menu --}}
                         <div class="relative">
                             <button type="button" data-admin-menu-toggle aria-expanded="false" aria-haspopup="true" class="flex h-11 items-center gap-2 rounded-xl px-2 py-1 ring-1 ring-line hover:bg-emerald-50">
                                 <span class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-800 text-sm font-bold text-white" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
-                                <span class="hidden max-w-32 truncate text-sm font-bold text-emerald-950 sm:block">{{ auth()->user()->name }}</span>
+                                <span class="hidden max-w-32 truncate text-sm font-semibold text-emerald-950 sm:block">{{ auth()->user()->name }}</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden h-4 w-4 text-stone-500 sm:block" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
-                            <div data-admin-menu class="absolute right-0 z-40 mt-2 hidden w-56 rounded-2xl bg-white p-2 shadow-[0_8px_24px_rgba(6,78,59,0.18)] ring-1 ring-line" role="menu">
+                            <div data-admin-menu class="absolute right-0 z-40 mt-2 hidden w-56 rounded-2xl bg-white p-2 shadow-[0_8px_24px_rgba(58,69,60,0.16)] ring-1 ring-line" role="menu">
                                 <p class="px-3 py-2 text-sm">
-                                    <span class="block font-bold text-emerald-950">{{ auth()->user()->name }}</span>
+                                    <span class="block font-semibold text-emerald-950">{{ auth()->user()->name }}</span>
                                     <span class="block truncate text-xs text-stone-500">{{ auth()->user()->email }}</span>
                                 </p>
                                 <a href="{{ route('home') }}" class="nav-link flex" role="menuitem">{{ __('ui.admin.view_site') }}</a>

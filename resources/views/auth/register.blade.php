@@ -5,7 +5,7 @@
 
 @section('content')
 <section class="card mx-auto max-w-2xl p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.auth.register_heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.auth.register_heading') }}</h1>
     <p class="mt-1 text-sm text-stone-500">{{ __('ui.auth.register_note') }}</p>
 
     @if($errors->any())
@@ -21,7 +21,7 @@
     <form action="{{ route('rep.register.store') }}" method="POST" class="mt-6 space-y-4">
         @csrf
 
-        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.auth.account_section') }}</h2>
+        <h2 class="text-lg font-semibold text-emerald-950">{{ __('ui.auth.account_section') }}</h2>
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="name" class="field-label">{{ __('ui.auth.your_name') }} *</label>
@@ -48,7 +48,7 @@
             </div>
         </div>
 
-        <h2 class="pt-2 text-lg font-bold text-emerald-950">{{ __('ui.auth.madrasah_section') }}</h2>
+        <h2 class="pt-2 text-lg font-semibold text-emerald-950">{{ __('ui.auth.madrasah_section') }}</h2>
         <div>
             <label for="madrasah_name" class="field-label">{{ __('ui.submit.name_en') }} *</label>
             <input id="madrasah_name" type="text" name="madrasah_name" value="{{ old('madrasah_name') }}" required maxlength="255"
@@ -148,7 +148,7 @@
             <input type="checkbox" name="residential" value="1" @checked(old('residential'))> {{ __('ui.submit.residential') }}
         </label>
 
-        <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">{{ __('ui.auth.register_btn') }}</button>
+        <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-semibold text-white">{{ __('ui.auth.register_btn') }}</button>
         <p class="text-center text-sm text-stone-500">{{ __('ui.auth.have_account') }} <a href="{{ route('login') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.auth.login_btn') }}</a></p>
     </form>
 </section>

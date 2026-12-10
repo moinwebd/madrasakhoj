@@ -3,7 +3,7 @@
 @section('title', __('ui.admin.import_preview_title') . ' — ' . __('ui.nav.admin'))
 @section('admin_heading', __('ui.admin.import_preview_title'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.import_preview_title') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.import_preview_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.import_preview_intro') }}</p>
 
 @php

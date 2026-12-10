@@ -82,6 +82,6 @@
         <input id="j-contact" type="text" name="contact" value="{{ old('contact', $job?->contact) }}" maxlength="255" placeholder="{{ __('ui.rep.job_contact_hint') }}" class="field">
         @error('contact')<p class="field-error">{{ $message }}</p>@enderror
     </div>
-    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ $job ? __('ui.rep.job_update') : __('ui.rep.job_submit') }}</button>
+    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-semibold text-white">{{ $job ? __('ui.rep.job_update') : __('ui.rep.job_submit') }}</button>
 </form>
 @endsection

@@ -36,7 +36,7 @@
 @section('content')
 <a href="{{ route('madrasahs.index') }}" class="link text-sm">{{ __('ui.profile.back') }}</a>
 
-<h1 class="mt-3 text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.compare.heading') }}</h1>
+<h1 class="mt-3 text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ __('ui.compare.heading') }}</h1>
 <p class="page-sub">{{ __('ui.compare.note') }}</p>
 
 <div class="tbl-wrap mt-6">
@@ -46,7 +46,7 @@
                 <th></th>
                 @foreach($madrasahs as $madrasah)
                     <th>
-                        <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="font-bold text-emerald-800 hover:underline">{{ $madrasah->displayName() }}</a>
+                        <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="font-semibold text-emerald-800 hover:underline">{{ $madrasah->displayName() }}</a>
                         @if($madrasah->secondaryName())
                             <span class="block text-xs font-normal text-stone-500">{{ $madrasah->secondaryName() }}</span>
                         @endif

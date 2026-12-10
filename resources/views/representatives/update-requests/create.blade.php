@@ -160,7 +160,7 @@
         </div>
     </fieldset>
 
-    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ __('ui.rep.submit_request') }}</button>
+    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-semibold text-white">{{ __('ui.rep.submit_request') }}</button>
 </form>
 
 @if($pending->isNotEmpty())

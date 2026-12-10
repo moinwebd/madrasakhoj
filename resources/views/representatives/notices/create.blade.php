@@ -26,6 +26,6 @@
         <input id="n-date" type="date" name="publish_date" value="{{ old('publish_date', $notice?->publish_date?->format('Y-m-d')) }}" class="field">
         @error('publish_date')<p class="field-error">{{ $message }}</p>@enderror
     </div>
-    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ $notice ? __('ui.rep.notice_update') : __('ui.rep.submit_draft') }}</button>
+    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-semibold text-white">{{ $notice ? __('ui.rep.notice_update') : __('ui.rep.submit_draft') }}</button>
 </form>
 @endsection

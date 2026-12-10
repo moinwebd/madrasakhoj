@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-bold text-emerald-950">{{ $madrasah->displayName() }}</h1>
+        <h1 class="text-2xl font-semibold text-emerald-950">{{ $madrasah->displayName() }}</h1>
         <p class="page-sub">
             {{ $madrasah->typeLabel() }}
             @if($madrasah->district) · {{ $madrasah->district->displayName() }} @endif

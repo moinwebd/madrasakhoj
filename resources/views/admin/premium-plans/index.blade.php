@@ -3,7 +3,7 @@
 @section('title', __('ui.premium.admin_plans') . ' — ' . __('ui.site_name'))
 @section('admin_heading', __('ui.premium.admin_plans'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.premium.admin_plans') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.premium.admin_plans') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.premium.plans_intro') }}</p>
 <p class="mt-2 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">{{ __('ui.premium.placeholder_note') }}</p>
 

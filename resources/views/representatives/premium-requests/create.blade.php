@@ -2,13 +2,13 @@
 
 @section('title', __('ui.premium.request_heading') . ' — ' . __('ui.site_name'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.premium.request_heading') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.premium.request_heading') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ $madrasah->displayName() }} — {{ __('ui.premium.request_intro') }}</p>
 <p class="mt-2 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900">{{ __('ui.premium.manual_payment_note') }}</p>
 
 @if($active->isNotEmpty())
     <section class="mt-6 card p-4">
-        <h2 class="font-bold text-emerald-950">{{ __('ui.premium.active_premium') }}</h2>
+        <h2 class="font-semibold text-emerald-950">{{ __('ui.premium.active_premium') }}</h2>
         <ul class="mt-2 space-y-1 text-sm">
             @foreach($active as $premiumRequest)
                 <li>{{ $premiumRequest->plan->name }} · {{ __('ui.premium.expires') }}: {{ $premiumRequest->expires_at->format('d/m/Y') }}</li>
@@ -19,7 +19,7 @@
 
 @if($pending->isNotEmpty())
     <section class="mt-6 card p-4">
-        <h2 class="font-bold text-emerald-950">{{ __('ui.premium.pending_requests') }}</h2>
+        <h2 class="font-semibold text-emerald-950">{{ __('ui.premium.pending_requests') }}</h2>
         <ul class="mt-2 space-y-1 text-sm">
             @foreach($pending as $premiumRequest)
                 <li>{{ $premiumRequest->plan->name }} · {{ $premiumRequest->created_at->format('d/m/Y') }}</li>
@@ -61,7 +61,7 @@
             </div>
         </div>
 
-        <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ __('ui.premium.request_btn') }}</button>
+        <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-semibold text-white">{{ __('ui.premium.request_btn') }}</button>
         <a href="{{ route('rep.dashboard', ['madrasah' => $madrasah->id]) }}" class="ml-2 text-sm text-stone-600 underline">{{ __('ui.common.cancel') }}</a>
     </form>
 @else

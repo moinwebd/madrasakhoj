@@ -4,7 +4,7 @@
 @section('admin_heading', __('ui.admin.jobs_title'))
 @section('content')
 <div>
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.jobs_title') }} ({{ \App\Support\Numbers::format($jobs->total()) }})</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.jobs_title') }} ({{ \App\Support\Numbers::format($jobs->total()) }})</h1>
     <p class="page-sub">{{ __('ui.admin.jobs_intro') }}</p>
 </div>
 

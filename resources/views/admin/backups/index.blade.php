@@ -3,11 +3,11 @@
 @section('title', __('ui.admin.backup') . ' — ' . __('ui.nav.admin'))
 @section('admin_heading', __('ui.admin.backups_title'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.backups_title') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.backups_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.backups_intro') }}</p>
 
 <section class="mt-6 card p-4">
-    <h2 class="font-bold text-emerald-950">{{ __('ui.admin.backup_now') }}</h2>
+    <h2 class="font-semibold text-emerald-950">{{ __('ui.admin.backup_now') }}</h2>
     <form action="{{ route('admin.backups.create') }}" method="POST" class="mt-2">
         @csrf
         <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.create_backup') }}</button>
@@ -33,7 +33,7 @@
 
 @if(auth()->user()?->isSuperAdmin())
 <section class="mt-8 rounded-xl bg-red-50 p-4 ring-1 ring-red-100">
-    <h2 class="font-bold text-red-900">{{ __('ui.admin.restore_title') }}</h2>
+    <h2 class="font-semibold text-red-900">{{ __('ui.admin.restore_title') }}</h2>
     <p class="mt-1 text-sm text-red-800">{{ __('ui.admin.restore_warning') }}</p>
     <form action="{{ route('admin.backups.restore') }}" method="POST" enctype="multipart/form-data" class="mt-3 space-y-3">
         @csrf

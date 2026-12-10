@@ -3,7 +3,7 @@
 @section('title', __('ui.premium.new_request_admin') . ' — ' . __('ui.site_name'))
 @section('admin_heading', __('ui.premium.new_request_admin'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.premium.new_request_admin') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.premium.new_request_admin') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.premium.new_request_admin_hint') }}</p>
 
 <form action="{{ route('admin.premium-requests.store') }}" method="POST" class="card mt-6 max-w-xl space-y-4 p-5">

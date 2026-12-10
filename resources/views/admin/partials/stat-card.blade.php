@@ -16,6 +16,6 @@
     <span class="stat-icon">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icons[$icon] ?? $icons['building'] !!}</svg>
     </span>
-    <span class="mt-3 block text-3xl leading-none font-bold text-emerald-950">{{ $number }}</span>
+    <span class="mt-3 block text-3xl leading-none font-semibold text-emerald-950">{{ $number }}</span>
     <span class="mt-1.5 block text-sm font-semibold text-stone-500">{{ $label }}</span>
 </a>

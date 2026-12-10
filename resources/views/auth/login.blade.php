@@ -5,7 +5,7 @@
 
 @section('content')
 <section class="card mx-auto max-w-md p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.auth.login_heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.auth.login_heading') }}</h1>
     <p class="mt-1 text-sm text-stone-500">{{ __('ui.auth.login_note') }}</p>
 
     @if(session('status'))
@@ -39,7 +39,7 @@
         <label class="flex items-center gap-2 text-sm text-stone-600">
             <input type="checkbox" name="remember"> {{ __('ui.auth.remember') }}
         </label>
-        <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">{{ __('ui.auth.login_btn') }}</button>
+        <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-semibold text-white">{{ __('ui.auth.login_btn') }}</button>
         <p class="mt-4 text-center text-sm text-stone-500"><a href="{{ route('password.request') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.auth.forgot_password_link') }}</a></p>
         <p class="mt-2 text-center text-sm text-stone-500">{{ __('ui.auth.no_account') }} <a href="{{ route('rep.register') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.auth.register_link') }}</a></p>
     </form>

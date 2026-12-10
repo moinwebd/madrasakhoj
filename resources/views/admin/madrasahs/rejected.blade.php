@@ -4,7 +4,7 @@
 @section('admin_heading', __('ui.admin.rejected_title'))
 @section('content')
 <div>
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.rejected_title') }} ({{ \App\Support\Numbers::format($submissions->total()) }})</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.rejected_title') }} ({{ \App\Support\Numbers::format($submissions->total()) }})</h1>
     <p class="page-sub">{{ __('ui.admin.rejected_intro') }}</p>
 </div>
 

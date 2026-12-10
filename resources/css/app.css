@@ -8,24 +8,80 @@
 /*
  * MadrasaKhoj design system.
  *
- * Direction: premium, minimal, professional Bangladeshi educational
- * directory. Deep emerald green + warm gold accent on a very light
- * mint off-white. White cards, dark green-charcoal text, subtle
- * borders and shadows. No gradients, no decorative animation.
+ * Direction: calm, warm, easy on the eyes — a soft printed page, not
+ * a harsh screen. Warm paper background, warm-white cards, muted sage
+ * emerald (never saturated), muted gold, soft warm-gray borders and
+ * secondary text. No pure black anywhere: the darkest text is a soft
+ * deep green, and solid saturated pills are replaced by gentle tints.
+ *
+ * The palette is set here in @theme so it flows to every page: the
+ * default emerald / stone / amber / sky / red scales are overridden
+ * with muted, slightly warmer values, and --color-white itself is a
+ * warm white — so every bg-white card, chip, header, footer and form
+ * field is warm without touching each view. No gradients, no
+ * decorative animation.
  *
  * Type: Hind Siliguri (Bengali + Latin) with Noto Sans Bengali as
  * fallback, loaded from Google Fonts in layouts/app.blade.php.
  * Manrope carries the Latin brand line (madrasakhoj.com) via the
  * .logo-english class. Bengali text needs generous line-height —
  * 1.7 on body, 1.35 on headings — so it never feels cramped.
+ * Headings are semibold (600), not bold — 600 reads calmer at
+ * Bengali display sizes.
  */
 @theme {
     --font-sans: 'Hind Siliguri', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    --color-paper: #f4f6f1;
-    --color-ink: #1e2b25;
-    --color-line: #dfe6dd;
-    --color-gold: #d97706;
+    /* Warm white everywhere (cards, header, footer, fields, chips). */
+    --color-white: #fdfcf7;
+
+    /* Muted sage emerald — the brand, softened and a touch warmer. */
+    --color-emerald-50: #edf3ec;
+    --color-emerald-100: #dfece2;
+    --color-emerald-200: #c2d8c8;
+    --color-emerald-300: #9dbfa8;
+    --color-emerald-600: #4a8a70;
+    --color-emerald-700: #3a7d63;
+    --color-emerald-800: #2f6b52;
+    --color-emerald-900: #24503f;
+    --color-emerald-950: #1d3a2d;
+
+    /* Warm stone — secondary text and borders, never cold gray. */
+    --color-stone-50: #f5f2e9;
+    --color-stone-100: #ece9dd;
+    --color-stone-200: #e2ddd0;
+    --color-stone-300: #d3cdbb;
+    --color-stone-400: #9d9684;
+    --color-stone-500: #7d7767;
+    --color-stone-600: #6a6355;
+    --color-stone-700: #57503f;
+    --color-stone-900: #2e2a22;
+
+    /* Muted gold — soft accent, never glaring. */
+    --color-amber-100: #f7ecd2;
+    --color-amber-200: #f0dcab;
+    --color-amber-300: #e3c07e;
+    --color-amber-400: #d9a94e;
+    --color-amber-600: #a97f2e;
+    --color-amber-900: #6d4f16;
+    --color-amber-950: #4a3208;
+
+    /* Dusty teal (was cool sky blue) — gender / review badges. */
+    --color-sky-100: #e0e9e4;
+    --color-sky-900: #33584a;
+
+    /* Muted reds — functional errors / danger only. */
+    --color-red-50: #fdf3ef;
+    --color-red-100: #f9e9e3;
+    --color-red-600: #c0432f;
+    --color-red-700: #a83a28;
+    --color-red-800: #8f3222;
+    --color-red-900: #7a2c1e;
+
+    --color-paper: #f7f5ee;
+    --color-ink: #33413a;
+    --color-line: #e4dfd0;
+    --color-gold: #c08a2d;
 }
 
 @layer base {
@@ -39,11 +95,11 @@
     }
 
     ::selection {
-        background: #a7f3d0;
+        background: #d9e8d2;
     }
 
     :focus-visible {
-        outline: 2px solid #047857;
+        outline: 2px solid #3a7d63;
         outline-offset: 2px;
         border-radius: 4px;
     }
@@ -63,36 +119,38 @@
        component class, so the shared base is repeated in each
        variant instead of a .btn helper. */
     .btn-primary {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-[15px] font-bold text-white transition-colors duration-200 hover:bg-emerald-900;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-emerald-900;
     }
 
     .btn-gold {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-[15px] font-bold text-emerald-950 transition-colors duration-200 hover:bg-amber-300;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-[15px] font-semibold text-emerald-950 transition-colors duration-200 hover:bg-amber-300;
     }
 
     .btn-outline {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[15px] font-bold text-emerald-900 ring-1 ring-emerald-800/30 transition-colors duration-200 hover:bg-emerald-50 hover:ring-emerald-800;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[15px] font-semibold text-emerald-900 ring-1 ring-emerald-800/30 transition-colors duration-200 hover:bg-emerald-50 hover:ring-emerald-800;
     }
 
     .btn-danger {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[15px] font-bold text-white transition-colors duration-200 hover:bg-red-700;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-red-700;
     }
 
     .btn-outline-danger {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[15px] font-bold text-red-700 ring-1 ring-red-300 transition-colors duration-200 hover:bg-red-50;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[15px] font-semibold text-red-700 ring-1 ring-red-300 transition-colors duration-200 hover:bg-red-50;
     }
 
     .btn-sm {
         @apply min-h-9 px-3 py-1.5 text-sm;
     }
 
-    /* ---------- Cards ---------- */
+    /* ---------- Cards ----------
+       Warm-white surface, soft warm border, one diffused soft shadow
+       (never a hard drop shadow), slightly larger radius. */
     .card {
-        @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line;
+        @apply rounded-[1.25rem] bg-white shadow-[0_1px_3px_rgba(58,69,60,0.05),0_10px_28px_rgba(58,69,60,0.05)] ring-1 ring-line;
     }
 
     .card-hover {
-        @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(6,78,59,0.12)] hover:ring-emerald-700/40;
+        @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_6px_rgba(58,69,60,0.06),0_16px_36px_rgba(58,69,60,0.09)] hover:ring-emerald-800/25;
     }
 
     /* ---------- Forms ---------- */
@@ -116,7 +174,12 @@
         @apply mt-1 text-sm text-red-600;
     }
 
-    /* ---------- Badges & chips ---------- */
+    /* ---------- Badges & chips ----------
+       No solid saturated pills: every badge is a soft tint with muted
+       text and a hairline ring, clearly readable but never shouting.
+       Type/verified share the sage family (verified adds the check
+       icon); level/admission share the pale-gold family; premium keeps
+       a muted gold fill so it stays distinguishable. */
     .badge {
         @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap;
     }
@@ -124,27 +187,31 @@
     /* Badge base is repeated per variant: Tailwind v4 @apply cannot
        reference another custom component class. */
     .badge-type {
-        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-900;
+        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-800 ring-1 ring-emerald-800/15;
     }
 
     .badge-level {
-        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900;
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900 ring-1 ring-amber-700/20;
     }
 
     .badge-gender {
-        @apply inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-sky-900;
+        @apply inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-sky-900 ring-1 ring-sky-900/15;
     }
 
     .badge-premium {
-        @apply inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-950;
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-950 ring-1 ring-amber-600/30;
     }
 
     .badge-verified {
-        @apply inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-white;
+        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-800 ring-1 ring-emerald-800/20;
+    }
+
+    .badge-admission {
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900 ring-1 ring-amber-700/20;
     }
 
     .badge-soft {
-        @apply inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-stone-700;
+        @apply inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-stone-700 ring-1 ring-stone-300/60;
     }
 
     .chip {
@@ -157,7 +224,7 @@
     }
 
     .section-title {
-        @apply text-xl font-bold text-emerald-950;
+        @apply text-xl font-semibold text-emerald-950;
     }
 
     .page-sub {
@@ -182,7 +249,7 @@
         font-weight: 700;
         line-height: 1.3;
         letter-spacing: -0.4px;
-        color: #064e3b;
+        color: #20503c;
     }
 
     .logo-english {
@@ -191,7 +258,7 @@
         font-weight: 600;
         line-height: 1.4;
         letter-spacing: 0.15px;
-        color: #08765a;
+        color: #2f6b52;
     }
 
     /* ---------- Header navigation ---------- */
@@ -205,7 +272,7 @@
 
     /* ---------- Tables (admin) ---------- */
     .tbl-wrap {
-        @apply overflow-x-auto rounded-2xl bg-white shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line;
+        @apply overflow-x-auto rounded-[1.25rem] bg-white shadow-[0_1px_3px_rgba(58,69,60,0.05),0_10px_28px_rgba(58,69,60,0.05)] ring-1 ring-line;
     }
 
     .tbl {
@@ -325,26 +392,26 @@
 
     /* ---------- Status badges (admin) ---------- */
     .badge-pending {
-        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900;
+        @apply inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-amber-900 ring-1 ring-amber-700/20;
     }
 
     .badge-approved {
-        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-900;
+        @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-emerald-800 ring-1 ring-emerald-800/20;
     }
 
     .badge-rejected {
-        @apply inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-red-800;
+        @apply inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-red-800 ring-1 ring-red-700/20;
     }
 
     .badge-review {
-        @apply inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-sky-900;
+        @apply inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-sky-900 ring-1 ring-sky-900/15;
     }
 
     /* ---------- Dashboard stat cards ---------- */
     .stat-card {
         /* Card base inlined: Tailwind v4 @apply cannot reference
            another custom component class (.card). */
-        @apply block rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(6,78,59,0.12)] hover:ring-emerald-700/40;
+        @apply block rounded-[1.25rem] bg-white p-4 shadow-[0_1px_3px_rgba(58,69,60,0.05),0_10px_28px_rgba(58,69,60,0.05)] ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_6px_rgba(58,69,60,0.06),0_16px_36px_rgba(58,69,60,0.09)] hover:ring-emerald-800/25;
     }
 
     .stat-icon {
@@ -396,7 +463,7 @@
     /* ---------- Empty state ---------- */
     .empty-state {
         /* Card base inlined: see .stat-card above. */
-        @apply flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line;
+        @apply flex flex-col items-center gap-2 rounded-[1.25rem] bg-white px-6 py-10 text-center shadow-[0_1px_3px_rgba(58,69,60,0.05),0_10px_28px_rgba(58,69,60,0.05)] ring-1 ring-line;
     }
 
     .empty-state svg {
@@ -424,10 +491,10 @@
     /* ---------- Leaflet map: inherit the site font, rounded popups. ---------- */
     .leaflet-container {
         font-family: inherit;
-        background: #e6eee7;
+        background: #e9ece1;
     }
 
-    /* Brand map pin: emerald dot with a white ring. The divIcon
+    /* Brand map pin: muted sage dot with a white ring. The divIcon
        wrapper itself is transparent — only the inner span is drawn. */
     .map-pin {
         background: transparent;
@@ -440,14 +507,14 @@
         height: 14px;
         margin: 2px;
         border-radius: 9999px;
-        background: #047857;
+        background: #3a7d63;
         border: 2.5px solid #ffffff;
-        box-shadow: 0 1px 5px rgba(6, 78, 59, 0.45);
+        box-shadow: 0 1px 5px rgba(46, 61, 53, 0.35);
     }
 
     .leaflet-popup-content-wrapper {
         border-radius: 14px;
-        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.18);
+        box-shadow: 0 8px 24px rgba(46, 61, 53, 0.16);
     }
 
     .leaflet-popup-content {
@@ -458,12 +525,12 @@
 
     .leaflet-popup-content a {
         font-weight: 700;
-        color: #065f46;
+        color: #2f6b52;
     }
 
     .leaflet-popup-content .map-popup-meta {
         margin-top: 2px;
         font-size: 12px;
-        color: #57534e;
+        color: #6a6355;
     }
 }

@@ -77,7 +77,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                         <span class="sr-only">{{ __('ui.nav.notifications') }}</span>
                         @if($unreadCount > 0)
-                            <span class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ $unreadCount }}</span>
+                            <span class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-semibold text-emerald-950">{{ $unreadCount }}</span>
                         @endif
                     </a>
                     @if(auth()->user()->is_admin)
@@ -122,7 +122,7 @@
                     <a href="{{ route('notifications.index') }}" class="nav-link flex items-center justify-between @if(request()->routeIs('notifications.*')) nav-link-active @endif">
                         <span>{{ __('ui.nav.notifications') }}</span>
                         @if(auth()->user()->unreadNotifications()->count() > 0)
-                            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-bold text-emerald-950">{{ auth()->user()->unreadNotifications()->count() }}</span>
+                            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-semibold text-emerald-950">{{ auth()->user()->unreadNotifications()->count() }}</span>
                         @endif
                     </a>
                     @if(auth()->user()->is_admin)

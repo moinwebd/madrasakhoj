@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.notifications.title') }}</h1>
+        <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.notifications.title') }}</h1>
         @if($notifications->whereNull('read_at')->isNotEmpty())
             <form action="{{ route('notifications.read-all') }}" method="POST">
                 @csrf
@@ -28,7 +28,7 @@
                             <span class="shrink-0 text-right text-xs font-normal text-stone-400">
                                 {{ $notification->created_at->diffForHumans() }}
                                 @if(! $notification->read_at)
-                                    <span class="mt-1 block rounded-full bg-amber-400 px-2 py-0.5 font-bold text-emerald-950">{{ __('ui.notifications.unread') }}</span>
+                                    <span class="mt-1 block rounded-full bg-amber-400 px-2 py-0.5 font-semibold text-emerald-950">{{ __('ui.notifications.unread') }}</span>
                                 @endif
                             </span>
                         </span>

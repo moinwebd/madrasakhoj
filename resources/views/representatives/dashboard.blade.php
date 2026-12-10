@@ -26,7 +26,7 @@
 @else
     {{-- Welcome + approval status --}}
     <section class="card p-4">
-        <h2 class="text-lg font-bold text-emerald-950">{{ __('ui.rep.welcome', ['name' => auth()->user()->name]) }}</h2>
+        <h2 class="text-lg font-semibold text-emerald-950">{{ __('ui.rep.welcome', ['name' => auth()->user()->name]) }}</h2>
         <p class="mt-1 text-sm text-stone-600">
             {{ $madrasah->displayName() }} · {{ $madrasah->typeLabel() }}
             @if($madrasah->district) · {{ $madrasah->district->displayName() }} @endif
@@ -44,19 +44,19 @@
     <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="card p-4">
             <dt class="text-sm font-bold text-stone-500">{{ __('ui.rep.views') }}</dt>
-            <dd class="mt-1 text-2xl font-bold text-emerald-950">{{ \App\Support\Numbers::format($madrasah->views_count) }}</dd>
+            <dd class="mt-1 text-2xl font-semibold text-emerald-950">{{ \App\Support\Numbers::format($madrasah->views_count) }}</dd>
         </div>
         <div class="card p-4">
             <dt class="text-sm font-bold text-stone-500">{{ __('ui.rep.phone_clicks') }}</dt>
-            <dd class="mt-1 text-2xl font-bold text-emerald-950">{{ \App\Support\Numbers::format($clicks['phone']) }}</dd>
+            <dd class="mt-1 text-2xl font-semibold text-emerald-950">{{ \App\Support\Numbers::format($clicks['phone']) }}</dd>
         </div>
         <div class="card p-4">
             <dt class="text-sm font-bold text-stone-500">{{ __('ui.rep.website_clicks') }}</dt>
-            <dd class="mt-1 text-2xl font-bold text-emerald-950">{{ \App\Support\Numbers::format($clicks['website']) }}</dd>
+            <dd class="mt-1 text-2xl font-semibold text-emerald-950">{{ \App\Support\Numbers::format($clicks['website']) }}</dd>
         </div>
         <div class="card p-4">
             <dt class="text-sm font-bold text-stone-500">{{ __('ui.rep.completion_label') }}</dt>
-            <dd class="mt-1 text-2xl font-bold text-emerald-950">{{ \App\Support\Numbers::format($completion['percent']) }}%</dd>
+            <dd class="mt-1 text-2xl font-semibold text-emerald-950">{{ \App\Support\Numbers::format($completion['percent']) }}%</dd>
         </div>
     </dl>
     <p class="mt-2 text-xs text-stone-500">{{ __('ui.rep.stats_note') }}</p>

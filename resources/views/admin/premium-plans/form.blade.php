@@ -3,7 +3,7 @@
 @section('title', ($plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan')) . ' — ' . __('ui.site_name'))
 @section('admin_heading', $plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ $plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ $plan->exists ? __('ui.premium.edit_plan') : __('ui.premium.new_plan') }}</h1>
 
 <form action="{{ $plan->exists ? route('admin.premium-plans.update', $plan) : route('admin.premium-plans.store') }}" method="POST" class="card mt-6 max-w-xl space-y-4 p-5">
     @csrf

@@ -43,7 +43,7 @@
 <a href="{{ route('jobs.index') }}" class="link text-sm">{{ __('ui.common.all_jobs') }}</a>
 
 <article class="card mt-3 p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ $job->title }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ $job->title }}</h1>
     <p class="mt-1 text-stone-600">
         <a href="{{ route('madrasahs.show', $job->madrasah->slug) }}" class="link">{{ $job->madrasah->displayName() }}</a>
         @if($job->district) · {{ $job->district->displayName() }} @endif
@@ -71,7 +71,7 @@
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.gender_requirement') }}</dt><dd class="mt-1">{{ $job->genderRequirementLabel() }}</dd></div>
         @endif
         @if($job->deadline)
-            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.deadline') }}</dt><dd class="mt-1">{{ $job->deadline->format('d/m/Y') }} @if($job->isDeadlineSoon())<span class="ml-1 inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-900">{{ __('ui.jobs.deadline_soon') }}</span>@endif</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.deadline') }}</dt><dd class="mt-1">{{ $job->deadline->format('d/m/Y') }} @if($job->isDeadlineSoon())<span class="ml-1 inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-900">{{ __('ui.jobs.deadline_soon') }}</span>@endif</dd></div>
         @endif
         @if($job->contact)
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.contact') }}</dt><dd class="mt-1 font-semibold">{{ $job->contact }}</dd></div>

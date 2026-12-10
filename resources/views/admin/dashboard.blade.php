@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.dashboard') }}</h1>
+        <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.dashboard') }}</h1>
         <p class="page-sub">{{ __('ui.admin.dashboard_sub') }}</p>
     </div>
     <p class="text-sm text-stone-500">{{ __('ui.admin.logged_in_as', ['name' => auth()->user()->name, 'email' => auth()->user()->email]) }}</p>
@@ -45,7 +45,7 @@
                     <span class="font-semibold text-emerald-950">{{ $row['label'] }}</span>
                 </span>
                 <span class="flex items-center gap-3">
-                    <span class="text-lg font-bold text-emerald-950">{{ \App\Support\Numbers::format($row['count']) }}</span>
+                    <span class="text-lg font-semibold text-emerald-950">{{ \App\Support\Numbers::format($row['count']) }}</span>
                     <a href="{{ $row['href'] }}" class="link text-sm">{{ __('ui.admin.view') }}</a>
                 </span>
             </li>
@@ -227,7 +227,7 @@
     <div class="space-y-6">
         <section id="analytics" class="card scroll-mt-24 p-5">
             <h2 class="section-title">{{ __('ui.admin.stats') }}</h2>
-            <h3 class="mt-4 font-bold text-emerald-950">{{ __('ui.admin.by_type') }}</h3>
+            <h3 class="mt-4 font-semibold text-emerald-950">{{ __('ui.admin.by_type') }}</h3>
             @php($maxType = $byType->max() ?: 1)
             <ul class="mt-2 space-y-2">
                 @foreach($byType as $type => $count)
@@ -238,7 +238,7 @@
                     </li>
                 @endforeach
             </ul>
-            <h3 class="mt-5 font-bold text-emerald-950">{{ __('ui.admin.by_division') }}</h3>
+            <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.by_division') }}</h3>
             @php($maxDivision = $byDivision->max('madrasahs_count') ?: 1)
             <ul class="mt-2 space-y-2">
                 @foreach($byDivision as $division)
@@ -249,7 +249,7 @@
                     </li>
                 @endforeach
             </ul>
-            <h3 class="mt-5 font-bold text-emerald-950">{{ __('ui.admin.by_district') }}</h3>
+            <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.by_district') }}</h3>
             @php($maxDistrict = $byDistrict->max('madrasahs_count') ?: 1)
             <ul class="mt-2 space-y-2">
                 @foreach($byDistrict as $district)
@@ -260,7 +260,7 @@
                     </li>
                 @endforeach
             </ul>
-            <h3 class="mt-5 font-bold text-emerald-950">{{ __('ui.admin.monthly_trend') }}</h3>
+            <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.monthly_trend') }}</h3>
             @php($maxMonth = $monthlyTrend->max('total') ?: 1)
             <ul class="mt-2 space-y-2">
                 @foreach($monthlyTrend as $month)

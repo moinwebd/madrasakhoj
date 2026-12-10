@@ -12,7 +12,7 @@
 @endpush
 @section('content')
 <div class="flex flex-wrap items-baseline justify-between gap-2">
-    <h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.jobs.heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ __('ui.jobs.heading') }}</h1>
     <p class="text-sm text-stone-500">{{ trans_choice('ui.counts.found_jobs', $jobs->total(), ['count' => \App\Support\Numbers::format($jobs->total())]) }}</p>
 </div>
 <p class="page-sub">{{ __('ui.jobs.note') }}</p>
@@ -83,7 +83,7 @@
         @foreach($jobs as $job)
             <a href="{{ route('jobs.show', $job->id) }}" class="card card-hover group flex items-center justify-between gap-4 p-5">
                 <span>
-                    <span class="block text-lg font-bold text-emerald-950 group-hover:underline">{{ $job->title }}</span>
+                    <span class="block text-lg font-semibold text-emerald-950 group-hover:underline">{{ $job->title }}</span>
                     <span class="mt-1 block text-sm text-stone-600">{{ $job->madrasah->displayName() }}@if($job->district) · {{ $job->district->displayName() }}@endif</span>
                     <span class="mt-2 flex flex-wrap gap-1.5">
                         @if($job->categoryLabel())
@@ -96,7 +96,7 @@
                             <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">{{ __('ui.jobs.deadline') }}: {{ $job->deadline->format('d/m/Y') }}</span>
                         @endif
                         @if($job->isDeadlineSoon())
-                            <span class="inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-900">{{ __('ui.jobs.deadline_soon') }}</span>
+                            <span class="inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-900">{{ __('ui.jobs.deadline_soon') }}</span>
                         @endif
                     </span>
                 </span>

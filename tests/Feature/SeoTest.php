@@ -34,7 +34,7 @@ class SeoTest extends TestCase
         $response->assertOk();
         $response->assertSee('<title>ময়মনসিংহের মাদ্রাসা | MadrasaKhoj</title>', false);
         $response->assertSee('ময়মনসিংহের', false);
-        $response->assertSee('<h1 class="text-2xl font-bold text-emerald-950">ময়মনসিংহের মাদ্রাসা</h1>', false);
+        $response->assertSee('<h1 class="text-2xl font-semibold text-emerald-950">ময়মনসিংহের মাদ্রাসা</h1>', false);
         $response->assertSee('<link rel="canonical" href="http://localhost/jela/mymensingh">', false);
         $response->assertSee('property="og:title" content="ময়মনসিংহের মাদ্রাসা | MadrasaKhoj"', false);
         $response->assertSee('"@type":"CollectionPage"', false);

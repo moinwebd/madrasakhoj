@@ -46,7 +46,7 @@
 @section('og_url', url('/madrasahs'))
 @section('content')
 <div class="flex flex-wrap items-baseline justify-between gap-2">
-    <h1 class="text-2xl font-bold text-emerald-950 sm:text-3xl">{{ __('ui.listing.heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ __('ui.listing.heading') }}</h1>
     <p class="text-sm text-stone-500">{{ trans_choice('ui.counts.found_madrasahs', $madrasahs->total(), ['count' => \App\Support\Numbers::format($madrasahs->total())]) }}</p>
 </div>
 

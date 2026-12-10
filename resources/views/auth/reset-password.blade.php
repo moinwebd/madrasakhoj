@@ -5,7 +5,7 @@
 
 @section('content')
 <section class="card mx-auto max-w-md p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.auth.reset_heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.auth.reset_heading') }}</h1>
     <p class="mt-1 text-sm text-stone-500">{{ __('ui.auth.reset_note') }}</p>
 
     @if($errors->any())
@@ -37,7 +37,7 @@
             <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8"
                    class="field" autocomplete="new-password">
         </div>
-        <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">{{ __('ui.auth.reset_btn') }}</button>
+        <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-semibold text-white">{{ __('ui.auth.reset_btn') }}</button>
         <p class="mt-4 text-center text-sm text-stone-500"><a href="{{ route('login') }}" class="font-semibold text-emerald-800 underline">{{ __('ui.auth.back_to_login') }}</a></p>
     </form>
 </section>

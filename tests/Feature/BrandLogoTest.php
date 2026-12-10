@@ -64,11 +64,11 @@ class BrandLogoTest extends TestCase
         $this->assertMatchesRegularExpression("/\.logo-bengali\s*\{[^}]*font-family:\s*'Hind Siliguri'/s", $css);
         $this->assertMatchesRegularExpression("/\.logo-bengali\s*\{[^}]*font-size:\s*25px/s", $css);
         $this->assertMatchesRegularExpression("/\.logo-bengali\s*\{[^}]*font-weight:\s*700/s", $css);
-        $this->assertMatchesRegularExpression("/\.logo-bengali\s*\{[^}]*color:\s*#064e3b/s", $css);
+        $this->assertMatchesRegularExpression("/\.logo-bengali\s*\{[^}]*color:\s*#20503c/s", $css);
         $this->assertMatchesRegularExpression("/\.logo-english\s*\{[^}]*font-family:\s*'Manrope'/s", $css);
         $this->assertMatchesRegularExpression("/\.logo-english\s*\{[^}]*font-size:\s*13px/s", $css);
         $this->assertMatchesRegularExpression("/\.logo-english\s*\{[^}]*font-weight:\s*600/s", $css);
-        $this->assertMatchesRegularExpression("/\.logo-english\s*\{[^}]*color:\s*#08765a/s", $css);
+        $this->assertMatchesRegularExpression("/\.logo-english\s*\{[^}]*color:\s*#2f6b52/s", $css);
     }
 
     public function test_admin_sidebar_lockup_uses_logo_bengali_and_loads_manrope(): void
@@ -93,8 +93,10 @@ class BrandLogoTest extends TestCase
         $html = $this->get('/madrasahs')->assertOk()->getContent();
 
         // 64px logo box with clear margin below it, so it never
-        // touches the badges / name underneath. Size unchanged.
-        $this->assertStringContainsString('mb-4 flex h-16 w-16 items-center justify-center', $html);
+        // touches the badges / name underneath. Size unchanged; mb-5
+        // (was mb-4) since the soothing redesign, 10 Dec 2026, gave
+        // the card more breathing room.
+        $this->assertStringContainsString('mb-5 flex h-16 w-16 items-center justify-center', $html);
     }
 
     public function test_profile_header_leaves_margin_below_the_overlapping_logo(): void

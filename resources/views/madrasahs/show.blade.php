@@ -123,7 +123,7 @@
                 <span class="badge-soft">{{ __('ui.fields.residential') }}</span>
             @endif
             @if($madrasah->admission_open)
-                <span class="badge bg-emerald-700 text-white">{{ __('ui.profile.admission_ongoing') }}</span>
+                <span class="badge-admission">{{ __('ui.profile.admission_ongoing') }}</span>
             @endif
             @if($madrasah->verified)
                 <span class="badge-verified">
@@ -136,7 +136,7 @@
             @endif
         </div>
 
-        <h1 class="mt-4 text-2xl font-bold text-emerald-950 sm:text-3xl">{{ $madrasah->displayName() }}</h1>
+        <h1 class="mt-4 text-2xl font-semibold text-emerald-950 sm:text-3xl">{{ $madrasah->displayName() }}</h1>
         @if($madrasah->secondaryName())
             <p class="mt-1 text-stone-500">{{ $madrasah->secondaryName() }}</p>
         @endif
@@ -215,7 +215,7 @@
             <section class="card border-emerald-700/20 bg-emerald-50/50 p-6">
                 <h2 class="section-title">{{ __('ui.profile.admission_heading') }}</h2>
                 @if($madrasah->admission_open)
-                    <p class="mt-3"><span class="badge bg-emerald-700 text-white">{{ __('ui.profile.admission_ongoing') }}</span></p>
+                    <p class="mt-3"><span class="badge-admission">{{ __('ui.profile.admission_ongoing') }}</span></p>
                 @endif
                 @if($madrasah->admission_info)
                     <p class="mt-3 whitespace-pre-line leading-relaxed">{{ $madrasah->admission_info }}</p>
@@ -266,7 +266,7 @@
 
             <form action="{{ route('reviews.store', $madrasah->slug) }}" method="POST" class="mt-6 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
                 @csrf
-                <h3 class="font-bold text-emerald-950">{{ __('ui.profile.write_review') }}</h3>
+                <h3 class="font-semibold text-emerald-950">{{ __('ui.profile.write_review') }}</h3>
                 <p class="field-hint">{{ __('ui.profile.review_note') }}</p>
                 <div class="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
@@ -306,7 +306,7 @@
                     @if($madrasah->phone)
                         <li>
                             <span class="block text-xs font-semibold text-stone-500">{{ __('ui.profile.phone') }}</span>
-                            <a href="{{ route('madrasahs.contact', [$madrasah->slug, 'phone']) }}" class="mt-0.5 inline-block font-bold text-emerald-800 hover:underline">{{ $madrasah->phone }}</a>
+                            <a href="{{ route('madrasahs.contact', [$madrasah->slug, 'phone']) }}" class="mt-0.5 inline-block font-semibold text-emerald-800 hover:underline">{{ $madrasah->phone }}</a>
                         </li>
                     @endif
                     @if($madrasah->email)

@@ -177,9 +177,9 @@ class RepDashboardRedesignTest extends TestCase
             ->assertSee('ওয়েবসাইটে ক্লিক')
             ->assertSee('প্রোফাইল সম্পূর্ণ')
             // Exact stat values (Bengali digits), not just labels.
-            ->assertSee('<dd class="mt-1 text-2xl font-bold text-emerald-950">১২</dd>', false)
-            ->assertSee('<dd class="mt-1 text-2xl font-bold text-emerald-950">৩</dd>', false)
-            ->assertSee('<dd class="mt-1 text-2xl font-bold text-emerald-950">২</dd>', false)
+            ->assertSee('<dd class="mt-1 text-2xl font-semibold text-emerald-950">১২</dd>', false)
+            ->assertSee('<dd class="mt-1 text-2xl font-semibold text-emerald-950">৩</dd>', false)
+            ->assertSee('<dd class="mt-1 text-2xl font-semibold text-emerald-950">২</dd>', false)
             ->assertSee('প্রোফাইল সম্পূর্ণ: '.\App\Support\Numbers::format($percent).'%');
     }
 

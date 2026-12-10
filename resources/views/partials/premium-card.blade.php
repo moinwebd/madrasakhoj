@@ -18,7 +18,7 @@
                 <span class="badge-level">{{ $madrasah->levelLabel() }}</span>
             @endif
         </div>
-        <h3 class="mt-3 text-lg font-bold text-emerald-950">
+        <h3 class="mt-3 text-lg font-semibold text-emerald-950">
             <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="hover:underline">{{ $madrasah->displayName() }}</a>
         </h3>
         @if($madrasah->secondaryName())
@@ -29,7 +29,7 @@
             <span>{{ $madrasah->district?->displayName() }}@if($madrasah->division), {{ $madrasah->division->displayName() }} {{ __('ui.location.division_suffix') }}@endif</span>
         </p>
         @if($madrasah->admission_open)
-            <p class="mt-2"><span class="badge bg-emerald-700 text-white">{{ __('ui.listing.admission_open') }}</span></p>
+            <p class="mt-2"><span class="badge-admission">{{ __('ui.listing.admission_open') }}</span></p>
         @endif
         <div class="mt-auto border-t border-line pt-4">
             <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="btn-gold btn-sm w-full">{{ __('ui.listing.view_profile') }}</a>

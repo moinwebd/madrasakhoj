@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.madrasah_list_title') }} ({{ \App\Support\Numbers::format($madrasahs->total()) }})</h1>
+        <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.madrasah_list_title') }} ({{ \App\Support\Numbers::format($madrasahs->total()) }})</h1>
         <p class="page-sub">{{ __('ui.admin.madrasah_list_intro') }}</p>
     </div>
 </div>

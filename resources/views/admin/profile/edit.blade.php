@@ -4,7 +4,7 @@
 @section('admin_heading', __('ui.admin.profile_title'))
 @section('content')
 <div>
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.profile_title') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.profile_title') }}</h1>
     <p class="page-sub">{{ __('ui.admin.profile_intro') }}</p>
 </div>
 

@@ -28,7 +28,7 @@
     </div>
 
     <section class="card mt-6 p-6 sm:p-8">
-        <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.login_heading') }}</h1>
+        <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.login_heading') }}</h1>
         <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.login_note') }}</p>
 
         @if($errors->any())
@@ -56,7 +56,7 @@
             <label class="flex items-center gap-2 text-sm text-stone-600">
                 <input type="checkbox" name="remember"> {{ __('ui.auth.remember') }}
             </label>
-            <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-bold text-white">{{ __('ui.auth.login_btn') }}</button>
+            <button type="submit" class="w-full rounded-lg bg-emerald-800 px-6 py-3 font-semibold text-white">{{ __('ui.auth.login_btn') }}</button>
         </form>
     </section>
 </main>

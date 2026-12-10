@@ -3,7 +3,7 @@
 @section('title', __('ui.admin.links_title') . ' — ' . __('ui.nav.admin'))
 @section('admin_heading', __('ui.admin.links_title'))
 @section('content')
-<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.admin.links_title') }}</h1>
+<h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.admin.links_title') }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.links_intro') }}</p>
 <p class="mt-1 text-sm text-stone-500">{{ __('ui.admin.links_cli') }} <code class="rounded bg-stone-100 px-1">php artisan madrasakhoj:check-links</code></p>
 <p class="mt-1 text-sm text-stone-500">

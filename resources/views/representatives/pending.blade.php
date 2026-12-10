@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="card mx-auto max-w-2xl p-6 sm:p-8">
-    <h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.rep.pending_heading') }}</h1>
+    <h1 class="text-2xl font-semibold text-emerald-950">{{ __('ui.rep.pending_heading') }}</h1>
 
     @if(session('success'))
         <p class="flash-success mt-4" role="status">{{ session('success') }}</p>

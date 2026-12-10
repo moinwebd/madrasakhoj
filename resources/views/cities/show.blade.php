@@ -31,7 +31,7 @@
 @section('content')
 <a href="{{ route('districts.show', $city->district->slug) }}" class="text-sm text-emerald-800 underline">{{ __('ui.location.back_to_district', ['district' => $city->district->displayName()]) }}</a>
 
-<h1 class="mt-3 text-2xl font-bold text-emerald-950">{{ $city->madrasahsLabel() }}</h1>
+<h1 class="mt-3 text-2xl font-semibold text-emerald-950">{{ $city->madrasahsLabel() }}</h1>
 <p class="mt-1 text-sm text-stone-500">{{ $city->district->division->displayName() }} {{ __('ui.location.division_suffix') }} · {{ trans_choice('ui.counts.verified_madrasahs', $madrasahs->total(), ['count' => \App\Support\Numbers::format($madrasahs->total())]) }}</p>
 
 <p class="mt-4 leading-relaxed">{{ __('ui.location.city_intro', ['place' => $city->displayName()]) }}</p>
