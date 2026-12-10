@@ -95,7 +95,7 @@ class AdminController extends Controller
 
         return view('admin.madrasahs.index', [
             'madrasahs' => $query->paginate(20)->withQueryString(),
-            'districts' => \App\Models\District::orderBy('name_bn')->get(['id', 'name_bn', 'name']),
+            'districts' => \App\Models\District::orderBy('name_bn')->get(['id', 'name_bn', 'name_en']),
             'filters' => $request->only(['q', 'type', 'district', 'verified']),
         ]);
     }
