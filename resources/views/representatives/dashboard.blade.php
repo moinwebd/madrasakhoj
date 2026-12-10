@@ -109,6 +109,33 @@
         @error('cover')<p class="field-error">{{ $message }}</p>@enderror
     </section>
 
+    {{-- Logo request --}}
+    <section class="mt-6 card p-4">
+        <h2 class="section-title">{{ __('ui.rep.logo_heading') }}</h2>
+        @if($madrasah->logoImageUrl())
+            <div class="mt-3 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-line">
+                <img src="{{ $madrasah->logoImageUrl() }}" alt="{{ __('ui.rep.logo_alt') }}" width="{{ $madrasah->logo_image_width ?? 512 }}" height="{{ $madrasah->logo_image_height ?? 512 }}" class="h-full w-full object-contain" decoding="async">
+            </div>
+        @else
+            <p class="mt-2 text-sm text-stone-500">{{ __('ui.rep.no_logo') }}</p>
+        @endif
+        @if($pendingLogoRequests->isNotEmpty())
+            <p class="mt-2 text-sm text-amber-800">{{ __('ui.rep.logo_pending', ['date' => $pendingLogoRequests->first()->created_at->format('d/m/Y')]) }}</p>
+            <form action="{{ route('rep.logo-requests.destroy', $madrasah) }}" method="POST" class="mt-2 inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn-danger btn-sm">{{ __('ui.rep.cancel_request') }}</button>
+            </form>
+        @endif
+        <form action="{{ route('rep.logo-requests.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
+            @csrf
+            <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+            <button type="submit" class="btn-primary btn-sm">{{ __('ui.rep.logo_request_btn') }}</button>
+        </form>
+        <p class="field-hint">{{ __('ui.rep.logo_hint') }}</p>
+        @error('logo')<p class="field-error">{{ $message }}</p>@enderror
+    </section>
+
     {{-- Pending update requests --}}
     <section class="mt-6 card p-4">
         <h2 class="section-title">{{ __('ui.rep.pending_requests') }} ({{ \App\Support\Numbers::count($pendingUpdateRequests->count()) }})</h2>

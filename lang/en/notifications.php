@@ -33,6 +33,10 @@ return [
         'title' => 'Cover photo request: :name',
         'body' => ':name — a representative uploaded a new cover photo, waiting for approval.',
     ],
+    'logo_request_new' => [
+        'title' => 'Logo request: :name',
+        'body' => ':name — a representative uploaded a new logo, waiting for approval.',
+    ],
     'verification_request_new' => [
         'title' => 'Verification request: :name',
         'body' => ':name — a representative asked for this madrasah to be verified.',

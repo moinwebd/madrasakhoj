@@ -49,6 +49,7 @@ class Madrasah extends Model
         'admission_info', 'views_count',
         'latitude', 'longitude', 'coordinates_source',
         'cover_image_path', 'cover_image_width', 'cover_image_height',
+        'logo_image_path', 'logo_image_width', 'logo_image_height',
         'verified', 'eiin', 'source', 'last_verified_at',
         'data_notes',
     ];
@@ -270,6 +271,24 @@ class Madrasah extends Model
         }
 
         return url(Storage::disk('public')->url($this->cover_image_path));
+    }
+
+    /**
+     * Absolute URL of the madrasah's own logo, or null when there
+     * is none. A missing file is treated as no logo (never a broken
+     * image) — the profile then shows the default icon instead.
+     */
+    public function logoImageUrl(): ?string
+    {
+        if (! $this->logo_image_path) {
+            return null;
+        }
+
+        if (! Storage::disk('public')->exists($this->logo_image_path)) {
+            return null;
+        }
+
+        return url(Storage::disk('public')->url($this->logo_image_path));
     }
 
     /** The name shown in the current locale (English name in en). */

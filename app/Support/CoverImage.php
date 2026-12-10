@@ -24,6 +24,11 @@ use Illuminate\Validation\ValidationException;
  *   user-supplied filename, which is untrusted input.
  * - Rejects images GD cannot decode or that are absurdly large
  *   (over 6000px on either side — a memory-exhaustion guard).
+ *
+ * The same converter also handles the per-madrasah LOGO (one per
+ * madrasah, under storage/app/public/logos/): max 512px wide,
+ * steps 512 → 384 → 256, and transparency is preserved
+ * ($preserveAlpha) instead of flattening onto white.
  */
 class CoverImage
 {
@@ -49,9 +54,9 @@ class CoverImage
      * 800 → 640) and the quality loop runs again. Real photos
      * almost always fit at 1200px; small photos are never upscaled.
      */
-    public static function store(UploadedFile $file, string $slug, string $directory = 'covers'): array
+    public static function store(UploadedFile $file, string $slug, string $directory = 'covers', int $maxWidth = self::MAX_WIDTH, bool $preserveAlpha = false, string $field = 'cover'): array
     {
-        return self::storeContents($file->get(), $slug, $directory);
+        return self::storeContents($file->get(), $slug, $directory, null, $maxWidth, $preserveAlpha, $field);
     }
 
     /**
@@ -62,20 +67,26 @@ class CoverImage
      * which is what makes the job idempotent. Without a token a
      * random suffix is used, as before.
      */
-    public static function storeContents(string $contents, string $slug, string $directory = 'covers', ?string $token = null): array
+    public static function storeContents(string $contents, string $slug, string $directory = 'covers', ?string $token = null, int $maxWidth = self::MAX_WIDTH, bool $preserveAlpha = false, string $field = 'cover'): array
     {
-        [$srcWidth, $srcHeight] = self::checkContents($contents);
+        [$srcWidth, $srcHeight] = self::checkContents($contents, $field);
 
         $source = @imagecreatefromstring($contents);
         if ($source === false) {
             throw ValidationException::withMessages([
-                'cover' => __('ui.cover.not_image'),
+                $field => __('ui.'.$field.'.not_image'),
             ]);
         }
 
+        // Covers step down 1200 → 1000 → 800 → 640 (unchanged).
+        // Logos are small: 512 → 384 → 256.
+        $widthSteps = $maxWidth >= self::MAX_WIDTH
+            ? [self::MAX_WIDTH, 1000, 800, 640]
+            : [$maxWidth, (int) round($maxWidth * 0.75), (int) round($maxWidth * 0.5)];
+
         $result = null;
-        foreach ([self::MAX_WIDTH, 1000, 800, 640] as $targetWidth) {
-            $result = self::encode($source, $srcWidth, $srcHeight, $targetWidth);
+        foreach ($widthSteps as $targetWidth) {
+            $result = self::encode($source, $srcWidth, $srcHeight, $targetWidth, $preserveAlpha);
             if (strlen($result['data']) <= self::MAX_BYTES) {
                 break;
             }
@@ -101,19 +112,19 @@ class CoverImage
      * in the request with a validation error, instead of failing
      * silently inside the background job. Returns [width, height].
      */
-    public static function checkContents(string $contents): array
+    public static function checkContents(string $contents, string $field = 'cover'): array
     {
         $size = @getimagesizefromstring($contents);
         if ($size === false) {
             throw ValidationException::withMessages([
-                'cover' => __('ui.cover.not_image'),
+                $field => __('ui.'.$field.'.not_image'),
             ]);
         }
 
         [$srcWidth, $srcHeight] = $size;
         if ($srcWidth > self::MAX_DIMENSION || $srcHeight > self::MAX_DIMENSION || $srcWidth < 1 || $srcHeight < 1) {
             throw ValidationException::withMessages([
-                'cover' => __('ui.cover.too_large'),
+                $field => __('ui.'.$field.'.too_large'),
             ]);
         }
 
@@ -125,7 +136,7 @@ class CoverImage
      * stepping the quality down until the file fits (or the floor
      * quality is reached). Returns [data, width, height].
      */
-    protected static function encode($source, int $srcWidth, int $srcHeight, int $targetWidth): array
+    protected static function encode($source, int $srcWidth, int $srcHeight, int $targetWidth, bool $preserveAlpha = false): array
     {
         // Scale down to the target width; never upscale a small photo.
         $scale = $srcWidth > $targetWidth ? $targetWidth / $srcWidth : 1.0;
@@ -133,10 +144,20 @@ class CoverImage
         $height = (int) round($srcHeight * $scale);
 
         $canvas = imagecreatetruecolor($width, $height);
-        // White background: cover photos do not need transparency, and
-        // this keeps palette/alpha PNGs predictable when re-encoded.
-        $white = imagecolorallocate($canvas, 255, 255, 255);
-        imagefill($canvas, 0, 0, $white);
+        if ($preserveAlpha) {
+            // Logos: keep the source transparency (transparent PNG
+            // stays transparent in the WebP) instead of flattening
+            // onto white.
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+            imagefill($canvas, 0, 0, $transparent);
+        } else {
+            // White background: cover photos do not need transparency, and
+            // this keeps palette/alpha PNGs predictable when re-encoded.
+            $white = imagecolorallocate($canvas, 255, 255, 255);
+            imagefill($canvas, 0, 0, $white);
+        }
         imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $srcWidth, $srcHeight);
 
         $quality = self::START_QUALITY;

@@ -5,11 +5,14 @@
 @section('canonical', url('/madrasahs/' . $madrasah->slug))
 @section('og_url', url('/madrasahs/' . $madrasah->slug))
 @section('og_type', 'profile')
-{{-- OG image: the cover photo when the madrasah has one, otherwise
-     the square logo fallback from the layout. --}}
+{{-- OG image: the cover photo when the madrasah has one, else its
+     own logo, else the square site logo fallback from the layout. --}}
 @if($madrasah->coverImageUrl())
     @section('og_image', $madrasah->coverImageUrl())
     @section('og_image_alt', __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]))
+@elseif($madrasah->logoImageUrl())
+    @section('og_image', $madrasah->logoImageUrl())
+    @section('og_image_alt', __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]))
 @endif
 
 @push('head')
@@ -26,6 +29,7 @@
         'email' => $madrasah->email,
         'url' => $madrasah->website ?: url('/madrasahs/' . $madrasah->slug),
         'foundingDate' => $madrasah->founded_year ? (string) $madrasah->founded_year : null,
+        'logo' => $madrasah->logoImageUrl(),
         'identifier' => $madrasah->eiin ? ['@type' => 'PropertyValue', 'name' => 'EIIN', 'value' => $madrasah->eiin] : null,
     ], fn ($v) => $v !== null && $v !== '');
     if ($madrasah->address || $madrasah->district || $madrasah->upazila) {
@@ -77,12 +81,30 @@
 @section('content')
 <a href="{{ route('madrasahs.index') }}" class="link text-sm">{{ __('ui.profile.back') }}</a>
 
-{{-- Header card: cover, badges, name, actions. --}}
+{{-- Profile header: wide cover band (16:5) with the madrasah logo
+     overlapping its bottom-left corner. No cover → a solid branded
+     emerald band (never a generic photo). No logo → a default
+     institutional icon (never a fake official logo). --}}
 <article class="card mt-3 overflow-hidden">
-    @if($madrasah->coverImageUrl())
-        @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'w-full object-cover'])
-    @endif
-    <div class="p-6">
+    <div class="relative">
+        @if($madrasah->coverImageUrl())
+            @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'aspect-[16/7] w-full object-cover sm:aspect-[16/5]'])
+        @else
+            <div data-cover-fallback class="flex aspect-[16/7] w-full items-center justify-center bg-emerald-900 sm:aspect-[16/5]" role="img" aria-label="{{ __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]) }}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" class="h-20 w-20 text-white/10 sm:h-28 sm:w-28" aria-hidden="true"><path d="M32 4c.8 2.6 3.4 4.4 3.4 7H28.6C28.6 8.4 31.2 6.6 32 4zM32 13c-8.2 4.2-14 9.4-14 16.4h28C46 22.4 40.2 17.2 32 13zM13 31h38v21a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V31zM6 19h4v33H6V19zm48 0h4v33h-4V19zM28 40a4 4 0 0 1 8 0v12h-8V40z"/></svg>
+            </div>
+        @endif
+        <div class="absolute bottom-0 left-4 translate-y-1/2 sm:left-6">
+            <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-md ring-1 ring-line sm:h-28 sm:w-28">
+                @if($madrasah->logoImageUrl())
+                    <img src="{{ $madrasah->logoImageUrl() }}" alt="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}" width="{{ $madrasah->logo_image_width ?? 512 }}" height="{{ $madrasah->logo_image_height ?? 512 }}" class="h-full w-full object-contain" decoding="async">
+                @else
+                    <svg data-logo-fallback xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" class="h-11 w-11 text-emerald-800 sm:h-16 sm:w-16" role="img" aria-label="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}"><path d="M32 4c.8 2.6 3.4 4.4 3.4 7H28.6C28.6 8.4 31.2 6.6 32 4zM32 13c-8.2 4.2-14 9.4-14 16.4h28C46 22.4 40.2 17.2 32 13zM13 31h38v21a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V31zM6 19h4v33H6V19zm48 0h4v33h-4V19zM28 40a4 4 0 0 1 8 0v12h-8V40z"/></svg>
+                @endif
+            </div>
+        </div>
+    </div>
+    <div class="p-6 pt-12 sm:pt-16">
         <div class="flex flex-wrap gap-1.5">
             <span class="badge-type">{{ $madrasah->typeLabel() }}</span>
             @if($madrasah->levelLabel())
@@ -111,6 +133,12 @@
         <h1 class="mt-4 text-2xl font-bold text-emerald-950 sm:text-3xl">{{ $madrasah->displayName() }}</h1>
         @if($madrasah->secondaryName())
             <p class="mt-1 text-stone-500">{{ $madrasah->secondaryName() }}</p>
+        @endif
+        @if($madrasah->upazila || $madrasah->district || $madrasah->division)
+            <p class="mt-2 flex items-center gap-1.5 text-sm text-stone-500">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>@if($madrasah->upazila){{ $madrasah->upazila->displayName() }} {{ __('ui.location.upazila_suffix') }}, @endif @if($madrasah->district){{ $madrasah->district->displayName() }}@endif @if($madrasah->division), {{ $madrasah->division->displayName() }} {{ __('ui.location.division_suffix') }}@endif</span>
+            </p>
         @endif
 
         <div class="mt-4 flex flex-wrap gap-2">

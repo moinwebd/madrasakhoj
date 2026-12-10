@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PremiumPlanController;
 use App\Http\Controllers\Admin\PremiumRequestController;
 use App\Http\Controllers\Admin\CoverImageController;
 use App\Http\Controllers\Admin\CoverRequestController;
+use App\Http\Controllers\Admin\LogoImageController;
 use App\Http\Controllers\Admin\DuplicatesController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\LinkCheckController;
@@ -119,6 +120,11 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
         ->middleware('throttle:10,1')->name('rep.cover-requests.store');
     Route::delete('/madrasahs/{madrasah}/cover', [RepCoverRequestController::class, 'destroy'])
         ->middleware('throttle:10,1')->name('rep.cover-requests.destroy');
+    // Logo requests — same pending-approval flow as covers.
+    Route::post('/madrasahs/{madrasah}/logo', [RepCoverRequestController::class, 'storeLogo'])
+        ->middleware('throttle:10,1')->name('rep.logo-requests.store');
+    Route::delete('/madrasahs/{madrasah}/logo', [RepCoverRequestController::class, 'destroyLogo'])
+        ->middleware('throttle:10,1')->name('rep.logo-requests.destroy');
     // Notices for their own madrasah — saved as draft, admin publishes.
     Route::get('/madrasahs/{madrasah}/notices/notun', [RepNoticeController::class, 'create'])->name('rep.notices.create');
     Route::post('/madrasahs/{madrasah}/notices', [RepNoticeController::class, 'store'])
@@ -182,6 +188,11 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
         ->middleware('throttle:10,1')->name('admin.madrasahs.cover.store');
     Route::delete('/madrasahs/{madrasah}/cover', [CoverImageController::class, 'destroy'])
         ->middleware('throttle:10,1')->name('admin.madrasahs.cover.destroy');
+    // Madrasah logo: ONE logo per madrasah (admin-only).
+    Route::post('/madrasahs/{madrasah}/logo', [LogoImageController::class, 'store'])
+        ->middleware('throttle:10,1')->name('admin.madrasahs.logo.store');
+    Route::delete('/madrasahs/{madrasah}/logo', [LogoImageController::class, 'destroy'])
+        ->middleware('throttle:10,1')->name('admin.madrasahs.logo.destroy');
     // Duplicate report.
     Route::get('/duplicates', [DuplicatesController::class, 'index'])->name('admin.duplicates.index');
     // Admin activity log.

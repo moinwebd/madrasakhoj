@@ -32,8 +32,9 @@ class CoverRequestController extends Controller
         ]);
 
         // One pending cover at a time — an older pending file is
-        // removed so pending covers never pile up.
-        $oldPending = $madrasah->coverRequests()->pending()->first();
+        // removed so pending covers never pile up. Scoped to kind
+        // 'cover' so a pending LOGO request is never touched here.
+        $oldPending = $madrasah->coverRequests()->pending()->ofKind('cover')->first();
         if ($oldPending) {
             CoverImage::delete($oldPending->path);
             $oldPending->delete();
@@ -64,7 +65,7 @@ class CoverRequestController extends Controller
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        $pending = $madrasah->coverRequests()->pending()->first();
+        $pending = $madrasah->coverRequests()->pending()->ofKind('cover')->first();
 
         if (! $pending) {
             return back()->with('error', __('ui.flash.no_pending_cover'));
@@ -74,5 +75,60 @@ class CoverRequestController extends Controller
         $pending->delete();
 
         return back()->with('success', __('ui.flash.cover_request_cancelled'));
+    }
+
+    /**
+     * Logo requests — the same pending-approval flow as covers,
+     * same table (kind 'logo'), same queued compression (max
+     * 512px, transparency preserved). One pending logo at a time.
+     */
+    public function storeLogo(Request $request, Madrasah $madrasah)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+
+        $request->validate([
+            'logo' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $oldPending = $madrasah->coverRequests()->pending()->ofKind('logo')->first();
+        if ($oldPending) {
+            CoverImage::delete($oldPending->path);
+            $oldPending->delete();
+        }
+
+        $contents = $request->file('logo')->get();
+
+        CoverImage::checkContents($contents, 'logo');
+
+        $tempPath = 'logos/tmp/'.Str::random(10);
+        Storage::disk('public')->put($tempPath, $contents);
+
+        ProcessCoverImage::dispatch(
+            $madrasah->id,
+            $tempPath,
+            'pending',
+            $request->user()->id,
+            null,
+            'logo',
+        );
+
+        return back()->with('success', __('ui.flash.logo_request_submitted'));
+    }
+
+    /** Cancel the rep's own pending logo request (removes the file). */
+    public function destroyLogo(Request $request, Madrasah $madrasah)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+
+        $pending = $madrasah->coverRequests()->pending()->ofKind('logo')->first();
+
+        if (! $pending) {
+            return back()->with('error', __('ui.flash.no_pending_logo'));
+        }
+
+        CoverImage::delete($pending->path);
+        $pending->delete();
+
+        return back()->with('success', __('ui.flash.logo_request_cancelled'));
     }
 }

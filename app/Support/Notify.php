@@ -228,14 +228,15 @@ class Notify
         ));
     }
 
-    public static function newCoverRequest(Madrasah $madrasah): void
+    public static function newCoverRequest(Madrasah $madrasah, string $kind = 'cover'): void
     {
         $name = $madrasah->displayName();
+        $key = $kind === 'logo' ? 'logo_request_new' : 'cover_request_new';
 
         self::toAdmins(new MadrasaKhojNotification(
-            'cover_request.new',
-            __('notifications.cover_request_new.title', ['name' => $name]),
-            __('notifications.cover_request_new.body', ['name' => $name]),
+            $kind === 'logo' ? 'logo_request.new' : 'cover_request.new',
+            __('notifications.'.$key.'.title', ['name' => $name]),
+            __('notifications.'.$key.'.body', ['name' => $name]),
             route('admin.cover-requests.index'),
             $madrasah->id,
         ));

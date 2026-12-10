@@ -14,10 +14,16 @@
         <ul class="mt-2 space-y-4">
             @foreach($pending as $r)
                 <li class="card p-4">
-                    <p class="font-bold text-emerald-950">{{ $r->madrasah->displayName() }}</p>
+                    <p class="font-bold text-emerald-950">{{ $r->madrasah->displayName() }} <span class="badge-soft ml-1">{{ $r->kindLabel() }}</span></p>
                     <p class="text-sm text-stone-500">{{ $r->user?->name ?? '' }} · {{ $r->created_at->format('d/m/Y H:i') }}</p>
                     @if($r->previewUrl())
-                        <img src="{{ $r->previewUrl() }}" alt="{{ __('ui.admin.proposed_cover') }}" width="{{ $r->width ?? 1200 }}" height="{{ $r->height ?? 800 }}" class="mt-3 max-h-64 rounded-lg object-cover" decoding="async">
+                        @if($r->kind === 'logo')
+                            <div class="mt-3 flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-line">
+                                <img src="{{ $r->previewUrl() }}" alt="{{ __('ui.admin.proposed_logo') }}" width="{{ $r->width ?? 512 }}" height="{{ $r->height ?? 512 }}" class="h-full w-full object-contain" decoding="async">
+                            </div>
+                        @else
+                            <img src="{{ $r->previewUrl() }}" alt="{{ __('ui.admin.proposed_cover') }}" width="{{ $r->width ?? 1200 }}" height="{{ $r->height ?? 800 }}" class="mt-3 max-h-64 rounded-lg object-cover" decoding="async">
+                        @endif
                         <p class="field-hint">{{ $r->width }}×{{ $r->height }} {{ __('ui.admin.pixels') }}</p>
                     @else
                         <p class="mt-2 text-sm text-red-600">{{ __('ui.admin.cover_file_missing') }}</p>
@@ -48,6 +54,7 @@
             @foreach($decided as $r)
                 <li class="card px-4 py-2 text-sm">
                     <span class="font-semibold">{{ $r->madrasah->displayName() }}</span>
+                    <span class="badge-soft ml-1">{{ $r->kindLabel() }}</span>
                     — {{ $r->statusLabel() }} · {{ $r->reviewedBy?->name ?? '' }} · {{ $r->reviewed_at?->format('d/m/Y H:i') ?? '' }}
                     @if($r->admin_notes)<p class="mt-1 text-stone-600">{{ $r->admin_notes }}</p>@endif
                 </li>

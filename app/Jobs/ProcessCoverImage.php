@@ -32,6 +32,10 @@ use Illuminate\Support\Facades\Storage;
  * Modes: 'live' (admin upload — replaces the live cover) and
  * 'pending' (rep upload — creates a pending CoverRequest; the
  * live cover never changes until the admin approves it).
+ *
+ * Kinds: 'cover' (the photo, covers/) and 'logo' (the madrasah
+ * logo, logos/, max 512px, transparency preserved). Both kinds
+ * share this one job, one request table and one admin review.
  */
 class ProcessCoverImage implements ShouldQueue
 {
@@ -50,6 +54,7 @@ class ProcessCoverImage implements ShouldQueue
         public string $mode = 'live',
         public ?int $userId = null,
         public ?string $oldPath = null,
+        public string $kind = 'cover',
     ) {}
 
     public function handle(): void
@@ -70,9 +75,18 @@ class ProcessCoverImage implements ShouldQueue
 
         $contents = $disk->get($this->tempPath);
         $token = basename($this->tempPath);
-        $directory = $this->mode === 'pending' ? 'covers/pending' : 'covers';
+        $base = $this->kind === 'logo' ? 'logos' : 'covers';
+        $directory = $this->mode === 'pending' ? $base.'/pending' : $base;
 
-        $cover = CoverImage::storeContents($contents, $madrasah->slug, $directory, $token);
+        $cover = CoverImage::storeContents(
+            $contents,
+            $madrasah->slug,
+            $directory,
+            $token,
+            $this->kind === 'logo' ? 512 : CoverImage::MAX_WIDTH,
+            $this->kind === 'logo',
+            $this->kind === 'logo' ? 'logo' : 'cover',
+        );
 
         if ($this->mode === 'pending') {
             $created = CoverRequest::firstOrCreate(
@@ -83,20 +97,29 @@ class ProcessCoverImage implements ShouldQueue
                     'width' => $cover['width'],
                     'height' => $cover['height'],
                     'status' => 'pending',
+                    'kind' => $this->kind,
                 ],
             );
 
             // Notify the admin only once, when the request is new —
             // a retry after a crash must not send a duplicate.
             if ($created->wasRecentlyCreated) {
-                Notify::newCoverRequest($madrasah);
+                Notify::newCoverRequest($madrasah, $this->kind);
             }
         } else {
-            $madrasah->update([
-                'cover_image_path' => $cover['path'],
-                'cover_image_width' => $cover['width'],
-                'cover_image_height' => $cover['height'],
-            ]);
+            if ($this->kind === 'logo') {
+                $madrasah->update([
+                    'logo_image_path' => $cover['path'],
+                    'logo_image_width' => $cover['width'],
+                    'logo_image_height' => $cover['height'],
+                ]);
+            } else {
+                $madrasah->update([
+                    'cover_image_path' => $cover['path'],
+                    'cover_image_width' => $cover['width'],
+                    'cover_image_height' => $cover['height'],
+                ]);
+            }
 
             // Deleting a missing file is a no-op, so a retry is safe.
             CoverImage::delete($this->oldPath);

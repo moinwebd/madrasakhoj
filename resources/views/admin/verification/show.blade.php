@@ -113,6 +113,34 @@
             </form>
             @error('cover')<p class="field-error">{{ $message }}</p>@enderror
         </section>
+
+        {{-- Madrasah logo: ONE logo per madrasah (not a gallery).
+             Admin-only. Only the madrasah's own logo — never a stock
+             image or another madrasah's logo. Converted to WebP
+             (max 512px, ~200 KB, transparency preserved). --}}
+        <section class="card p-5">
+            <h2 class="section-title">{{ __('ui.admin.logo_title') }}</h2>
+            <p class="page-sub">{{ __('ui.admin.logo_intro') }}</p>
+            @if($madrasah->logoImageUrl())
+                <div class="mt-3 flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-line">
+                    <img src="{{ $madrasah->logoImageUrl() }}" alt="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}" width="{{ $madrasah->logo_image_width ?? 512 }}" height="{{ $madrasah->logo_image_height ?? 512 }}" class="h-full w-full object-contain" decoding="async">
+                </div>
+                <p class="mt-2 text-xs text-stone-500">{{ $madrasah->logo_image_width }}×{{ $madrasah->logo_image_height }} {{ __('ui.admin.pixels') }} · {{ $madrasah->logo_image_path }}</p>
+                <form action="{{ route('admin.madrasahs.logo.destroy', $madrasah) }}" method="POST" class="mt-2 inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-danger btn-sm">{{ __('ui.admin.remove_logo') }}</button>
+                </form>
+            @else
+                <p class="mt-2 text-sm text-stone-500">{{ __('ui.admin.no_logo') }}</p>
+            @endif
+            <form action="{{ route('admin.madrasahs.logo.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
+                @csrf
+                <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+                <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.upload_logo') }}</button>
+            </form>
+            @error('logo')<p class="field-error">{{ $message }}</p>@enderror
+        </section>
     </div>
 
     <div class="space-y-6">

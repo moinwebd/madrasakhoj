@@ -40,18 +40,30 @@ class CoverRequestController extends Controller
             return back()->with('error', __('ui.flash.cover_request_file_missing'));
         }
 
-        // Move covers/pending/xxx.webp → covers/xxx.webp.
-        $newPath = 'covers/'.basename($coverRequest->path);
+        // Move covers/pending/xxx.webp → covers/xxx.webp (or the
+        // logos/ equivalent for a logo request).
+        $isLogo = $coverRequest->kind === 'logo';
+        $base = $isLogo ? 'logos' : 'covers';
+        $newPath = $base.'/'.basename($coverRequest->path);
         if (! $disk->move($coverRequest->path, $newPath)) {
             return back()->with('error', __('ui.flash.cover_remove_failed'));
         }
 
-        $oldPath = $madrasah->cover_image_path;
-        $madrasah->update([
-            'cover_image_path' => $newPath,
-            'cover_image_width' => $coverRequest->width,
-            'cover_image_height' => $coverRequest->height,
-        ]);
+        if ($isLogo) {
+            $oldPath = $madrasah->logo_image_path;
+            $madrasah->update([
+                'logo_image_path' => $newPath,
+                'logo_image_width' => $coverRequest->width,
+                'logo_image_height' => $coverRequest->height,
+            ]);
+        } else {
+            $oldPath = $madrasah->cover_image_path;
+            $madrasah->update([
+                'cover_image_path' => $newPath,
+                'cover_image_width' => $coverRequest->width,
+                'cover_image_height' => $coverRequest->height,
+            ]);
+        }
         CoverImage::delete($oldPath);
 
         $coverRequest->update([
@@ -62,14 +74,14 @@ class CoverRequestController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        AdminLog::verifyHistory($madrasah, 'updated', 'প্রতিনিধির অনুরোধে কভার ছবি বদলানো হয়েছে');
+        AdminLog::verifyHistory($madrasah, 'updated', $isLogo ? 'প্রতিনিধির অনুরোধে লোগো বদলানো হয়েছে' : 'প্রতিনিধির অনুরোধে কভার ছবি বদলানো হয়েছে');
         AdminLog::record(
-            'cover-request.approve',
+            $isLogo ? 'logo-request.approve' : 'cover-request.approve',
             $madrasah,
-            'কভার ছবির অনুরোধ অনুমোদন: '.($madrasah->name_bn ?? $madrasah->name)
+            ($isLogo ? 'লোগোর অনুরোধ অনুমোদন: ' : 'কভার ছবির অনুরোধ অনুমোদন: ').($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', __('ui.flash.cover_request_approved'));
+        return back()->with('success', __('ui.flash.'.($isLogo ? 'logo_request_approved' : 'cover_request_approved')));
     }
 
     public function reject(Request $request, CoverRequest $coverRequest)
@@ -89,12 +101,13 @@ class CoverRequestController extends Controller
             'reviewed_at' => now(),
         ]);
 
+        $isLogo = $coverRequest->kind === 'logo';
         AdminLog::record(
-            'cover-request.reject',
+            $isLogo ? 'logo-request.reject' : 'cover-request.reject',
             $coverRequest->madrasah,
-            'কভার ছবির অনুরোধ বাতিল: '.($coverRequest->madrasah->name_bn ?? $coverRequest->madrasah->name)
+            ($isLogo ? 'লোগোর অনুরোধ বাতিল: ' : 'কভার ছবির অনুরোধ বাতিল: ').($coverRequest->madrasah->name_bn ?? $coverRequest->madrasah->name)
         );
 
-        return back()->with('success', __('ui.flash.cover_request_rejected'));
+        return back()->with('success', __('ui.flash.'.($isLogo ? 'logo_request_rejected' : 'cover_request_rejected')));
     }
 }
