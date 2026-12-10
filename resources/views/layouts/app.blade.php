@@ -60,7 +60,7 @@
                  lets the image's pure-white background disappear into the
                  warm-white header instead of showing a white rectangle. --}}
             <a href="{{ route('home') }}" class="shrink-0">
-                <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-11 w-auto mix-blend-multiply sm:h-12">
+                <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-11 w-auto mix-blend-multiply sm:h-15">
             </a>
 
             {{-- Desktop navigation --}}
@@ -164,13 +164,13 @@
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-3">
             <div>
                 <p>
-                    <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-10 w-auto mix-blend-multiply">
+                    <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-20 w-auto mix-blend-multiply">
                 </p>
-                <p class="mt-3 max-w-xs text-sm leading-relaxed text-stone-500">{{ __('ui.footer.tagline') }}</p>
+                <p class="mt-3 max-w-xs text-base leading-relaxed text-stone-500">{{ __('ui.footer.tagline') }}</p>
             </div>
             <nav aria-label="{{ __('ui.nav.main') }}">
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.explore') }}</p>
-                <ul class="mt-4 space-y-2.5 text-sm">
+                <ul class="mt-4 space-y-2.5 text-base leading-relaxed">
                     <li><a href="{{ route('madrasahs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.search_madrasahs') }}</a></li>
                     <li><a href="{{ route('jobs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.jobs') }}</a></li>
                     <li><a href="{{ route('notices.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.notices') }}</a></li>
@@ -184,11 +184,11 @@
             </nav>
             <div>
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.about') }}</p>
-                <p class="mt-4 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
+                <p class="mt-4 text-base leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
             </div>
         </div>
         <div class="border-t border-line">
-            <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-stone-400"><span>{{ __('ui.site_name') }} — madrasakhoj.com</span><a href="{{ route('madrasahs.index') }}" class="font-semibold text-emerald-800 hover:text-emerald-900">{{ __('ui.common.all_madrasahs') }} →</a></p>
+            <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm leading-relaxed text-stone-400"><span>{{ __('ui.site_name') }} — madrasakhoj.com</span><a href="{{ route('madrasahs.index') }}" class="font-semibold text-emerald-800 hover:text-emerald-900">{{ __('ui.common.all_madrasahs') }} →</a></p>
         </div>
     </footer>
 </body>

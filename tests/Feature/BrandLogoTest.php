@@ -53,6 +53,8 @@ class BrandLogoTest extends TestCase
         $this->assertStringContainsString('decoding="async"', $matches[0]);
         $this->assertStringContainsString('alt="মাদ্রাসাখোঁজ"', $matches[0]);
         $this->assertStringNotContainsString('loading="lazy"', $matches[0], 'Above-the-fold logo must not be lazy-loaded');
+        // Header logo size (Moin, 10 Dec 2026): h-12 -> h-15 on desktop.
+        $this->assertStringContainsString('sm:h-15', $matches[0]);
     }
 
     public function test_footer_uses_lockup_image(): void
@@ -62,6 +64,9 @@ class BrandLogoTest extends TestCase
         // The same lockup image appears in the footer (header + footer = 2
         // <img> tags; og:image + twitter:image reference it twice more).
         $this->assertSame(2, preg_match_all('/<img[^>]*images\/logo-lockup\.webp"[^>]*>/', $html), 'Header and footer must both use the lockup image');
+        // Footer logo size (Moin, 10 Dec 2026): h-20.
+        preg_match_all('/<img[^>]*images\/logo-lockup\.webp"[^>]*>/', $html, $imgs);
+        $this->assertStringContainsString('h-20', $imgs[0][1], 'Footer lockup must be h-20');
         // No HTML text lockup remains on public pages (admin sidebar keeps it).
         $this->assertSame(0, substr_count($html, 'class="logo-bengali block"'), 'Public header/footer brand is the image now');
     }
