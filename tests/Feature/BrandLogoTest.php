@@ -8,11 +8,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Brand lockup typography: Manrope (Latin brand line) loaded from the
- * same Google Fonts hosts as Hind Siliguri (CSP already allows them),
- * and the .logo-bengali / .logo-english classes applied to the brand
- * lockup in the public header, the footer and the admin sidebar.
- * The header logo img dimensions stay pinned by Phase4SeoTest.
+ * Brand lockup: the full horizontal logo image (pin + Bengali wordmark +
+ * madrasakhoj.com baked in, public/images/logo-lockup.webp) is the brand
+ * in the public header and footer. The .logo-bengali / .logo-english
+ * classes still exist in the stylesheet and are still used by the dark
+ * admin sidebar (text-only lockup there — a white-background image would
+ * look broken on dark emerald). The header logo img dimensions stay
+ * pinned by Phase4SeoTest.
  */
 class BrandLogoTest extends TestCase
 {
@@ -32,28 +34,36 @@ class BrandLogoTest extends TestCase
         $this->assertStringContainsString('family=Hind+Siliguri:wght@400;500;600;700', $html, 'Hind Siliguri must stay in the Google Fonts link');
     }
 
-    public function test_header_lockup_uses_logo_classes_with_unchanged_logo_image(): void
+    public function test_header_uses_lockup_image(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        // Brand lockup: Bengali name primary, English domain secondary.
-        $this->assertStringContainsString('<span class="logo-bengali block">মাদ্রাসাখোঁজ</span>', $html);
-        $this->assertStringContainsString('<span class="logo-english block">madrasakhoj.com</span>', $html);
+        $this->assertFileExists(public_path('images/logo-lockup.webp'), 'The lockup image must exist');
 
-        // Header logo img itself is untouched (40x40, not lazy).
-        preg_match('/<img[^>]*src="[^"]*images\/logo\.png"[^>]*>/', $html, $matches);
-        $this->assertNotEmpty($matches, 'Header logo img must be present');
-        $this->assertStringContainsString('width="40"', $matches[0]);
-        $this->assertStringContainsString('height="40"', $matches[0]);
+        // Brand lockup: the image carries the pin + Bengali wordmark +
+        // madrasakhoj.com, so no HTML text spans sit beside it.
+        $this->assertStringNotContainsString('<span class="logo-bengali block">মাদ্রাসাখোঁজ</span>', $html, 'Header brand is the lockup image now, not HTML text');
+        $this->assertStringNotContainsString('<span class="logo-english block">madrasakhoj.com</span>', $html, 'Header brand is the lockup image now, not HTML text');
+
+        // Lockup img: intrinsic dimensions, not lazy (above the fold).
+        preg_match('/<img[^>]*src="[^"]*images\/logo-lockup\.webp"[^>]*>/', $html, $matches);
+        $this->assertNotEmpty($matches, 'Header lockup img must be present');
+        $this->assertStringContainsString('width="1493"', $matches[0]);
+        $this->assertStringContainsString('height="640"', $matches[0]);
+        $this->assertStringContainsString('decoding="async"', $matches[0]);
+        $this->assertStringContainsString('alt="মাদ্রাসাখোঁজ"', $matches[0]);
+        $this->assertStringNotContainsString('loading="lazy"', $matches[0], 'Above-the-fold logo must not be lazy-loaded');
     }
 
-    public function test_footer_lockup_uses_logo_classes(): void
+    public function test_footer_uses_lockup_image(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        // The same two-line lockup appears in the footer (header + footer).
-        $this->assertSame(2, substr_count($html, 'class="logo-bengali block"'), 'Header and footer must both use .logo-bengali');
-        $this->assertSame(2, substr_count($html, 'class="logo-english block"'), 'Header and footer must both use .logo-english');
+        // The same lockup image appears in the footer (header + footer = 2
+        // <img> tags; og:image + twitter:image reference it twice more).
+        $this->assertSame(2, preg_match_all('/<img[^>]*images\/logo-lockup\.webp"[^>]*>/', $html), 'Header and footer must both use the lockup image');
+        // No HTML text lockup remains on public pages (admin sidebar keeps it).
+        $this->assertSame(0, substr_count($html, 'class="logo-bengali block"'), 'Public header/footer brand is the image now');
     }
 
     public function test_logo_classes_are_defined_in_the_stylesheet_source(): void
@@ -81,11 +91,12 @@ class BrandLogoTest extends TestCase
         $this->assertStringContainsString('<span class="logo-bengali block text-white">মাদ্রাসাখোঁজ</span>', $html);
     }
 
-    public function test_site_header_lockup_has_gap_between_logo_and_name(): void
+    public function test_header_brand_link_wraps_lockup_image_and_points_home(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('class="flex shrink-0 items-center gap-4"', $html, 'Header brand link must leave a gap between the logo icon and the name');
+        preg_match('/<a href="http:\/\/localhost" class="shrink-0">\s*<img[^>]*images\/logo-lockup\.webp"[^>]*>/', $html, $matches);
+        $this->assertNotEmpty($matches, 'Header brand link must wrap the lockup image and point home');
     }
 
     public function test_madrasah_card_logo_has_margin_below_it(): void

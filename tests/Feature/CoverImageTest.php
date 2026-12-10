@@ -271,7 +271,7 @@ class CoverImageTest extends TestCase
         $this->get(route('madrasahs.show', $madrasah->slug))
             ->assertOk()
             ->assertDontSee('storage/covers')
-            ->assertSee('images/favicon.png');
+            ->assertSee('images/logo-lockup.webp');
 
         $this->get(route('madrasahs.index'))
             ->assertOk()

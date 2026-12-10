@@ -19,13 +19,13 @@
     @hasSection('og_url')
         <meta property="og:url" content="@yield('og_url')">
     @endif
-    {{-- OG/Twitter image: the square MadrasaKhoj logo is the fallback for
-         every page (no per-madrasah images exist yet — never invent one).
-         A page may override via @section('og_image', ...) in future. --}}
-    <meta property="og:image" content="@yield('og_image', asset('images/favicon.png'))">
+    {{-- OG/Twitter image: the wide MadrasaKhoj lockup (1493x640) is the
+         fallback for every page (no per-madrasah images exist yet — never
+         invent one). A page may override via @section('og_image', ...). --}}
+    <meta property="og:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
     <meta property="og:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:image" content="@yield('og_image', asset('images/favicon.png'))">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
     <meta name="twitter:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
@@ -55,12 +55,12 @@
     @endphp
     <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-4">
-                <img src="{{ asset('images/logo.png') }}" alt="{{ __('ui.site_name') }}" width="40" height="40" decoding="async" class="h-10 w-10">
-                <span>
-                    <span class="logo-bengali block">{{ __('ui.site_name') }}</span>
-                    <span class="logo-english block">madrasakhoj.com</span>
-                </span>
+            {{-- Brand lockup: the full horizontal logo image (pin + Bengali
+                 wordmark + madrasakhoj.com baked in). mix-blend-multiply
+                 lets the image's pure-white background disappear into the
+                 warm-white header instead of showing a white rectangle. --}}
+            <a href="{{ route('home') }}" class="shrink-0">
+                <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-11 w-auto mix-blend-multiply sm:h-12">
             </a>
 
             {{-- Desktop navigation --}}
@@ -163,12 +163,8 @@
         <div class="h-1 bg-amber-400" aria-hidden="true"></div>
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-3">
             <div>
-                <p class="flex items-center gap-4">
-                    <img src="{{ asset('images/favicon.png') }}" alt="" width="28" height="28" decoding="async" class="h-7 w-7 shrink-0">
-                    <span>
-                        <span class="logo-bengali block">{{ __('ui.site_name') }}</span>
-                        <span class="logo-english block">madrasakhoj.com</span>
-                    </span>
+                <p>
+                    <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-10 w-auto mix-blend-multiply">
                 </p>
                 <p class="mt-3 max-w-xs text-sm leading-relaxed text-stone-500">{{ __('ui.footer.tagline') }}</p>
             </div>

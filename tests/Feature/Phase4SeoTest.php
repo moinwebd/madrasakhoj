@@ -120,10 +120,10 @@ class Phase4SeoTest extends TestCase
         foreach (['/', '/madrasahs/hathazari-madrasah'] as $url) {
             $response = $this->get($url);
             $response->assertOk();
-            $response->assertSee('property="og:image" content="http://localhost/images/favicon.png"', false);
+            $response->assertSee('property="og:image" content="http://localhost/images/logo-lockup.webp"', false);
             $response->assertSee('property="og:image:alt" content="মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়"', false);
             $response->assertSee('name="twitter:card" content="summary"', false);
-            $response->assertSee('name="twitter:image" content="http://localhost/images/favicon.png"', false);
+            $response->assertSee('name="twitter:image" content="http://localhost/images/logo-lockup.webp"', false);
             $response->assertSee('name="twitter:image:alt" content="মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়"', false);
         }
     }
@@ -132,11 +132,11 @@ class Phase4SeoTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        preg_match('/<img[^>]*src="[^"]*images\/logo\.png"[^>]*>/', $html, $matches);
+        preg_match('/<img[^>]*src="[^"]*images\/logo-lockup\.webp"[^>]*>/', $html, $matches);
         $this->assertNotEmpty($matches, 'Header logo img must be present');
         $tag = $matches[0];
-        $this->assertStringContainsString('width="40"', $tag);
-        $this->assertStringContainsString('height="40"', $tag);
+        $this->assertStringContainsString('width="1493"', $tag);
+        $this->assertStringContainsString('height="640"', $tag);
         $this->assertStringContainsString('decoding="async"', $tag);
         $this->assertStringNotContainsString('loading="lazy"', $tag, 'Above-the-fold logo must not be lazy-loaded');
     }
