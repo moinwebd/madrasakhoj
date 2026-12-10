@@ -50,6 +50,9 @@
     </p>
 
     <dl class="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
+        @if($job->categoryLabel())
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.category') }}</dt><dd class="mt-1 font-semibold">{{ $job->categoryLabel() }}</dd></div>
+        @endif
         @if($job->type)
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.type') }}</dt><dd class="mt-1">{{ $job->type }}</dd></div>
         @endif
@@ -61,8 +64,14 @@
         @else
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.salary') }}</dt><dd class="mt-1 text-stone-500">{{ __('ui.jobs.salary_not_mentioned') }}</dd></div>
         @endif
+        @if($job->qualification)
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.qualification') }}</dt><dd class="mt-1">{{ $job->qualification }}</dd></div>
+        @endif
+        @if($job->genderRequirementLabel())
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.gender_requirement') }}</dt><dd class="mt-1">{{ $job->genderRequirementLabel() }}</dd></div>
+        @endif
         @if($job->deadline)
-            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.deadline') }}</dt><dd class="mt-1">{{ $job->deadline->format('d/m/Y') }}</dd></div>
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.deadline') }}</dt><dd class="mt-1">{{ $job->deadline->format('d/m/Y') }} @if($job->isDeadlineSoon())<span class="ml-1 inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-900">{{ __('ui.jobs.deadline_soon') }}</span>@endif</dd></div>
         @endif
         @if($job->contact)
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.contact') }}</dt><dd class="mt-1 font-semibold">{{ $job->contact }}</dd></div>

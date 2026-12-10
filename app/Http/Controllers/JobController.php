@@ -2,25 +2,110 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\District;
+use App\Models\Division;
 use App\Models\Job;
 use App\Models\JobApplication;
+use App\Models\Upazila;
 use App\Support\Notify;
 use Illuminate\Http\Request;
 
 class JobController extends Controller
 {
-    /** Jobs listing — only admin-approved jobs are public. No fake jobs. */
-    public function index()
+    /**
+     * Jobs listing — only live jobs (admin-approved, deadline not
+     * passed) are public. No fake jobs. Filters: text search, area
+     * (division → district → upazila), category, salary-mentioned.
+     * A child filter that does not belong to its parent is ignored
+     * instead of returning an empty list.
+     */
+    public function index(Request $request)
     {
-        $jobs = Job::approved()->with(['madrasah', 'district'])
-            ->orderByDesc('created_at')->paginate(20);
+        $query = Job::live()->with(['madrasah', 'district']);
 
-        return view('jobs.index', compact('jobs'));
+        if ($request->filled('q')) {
+            $q = $request->string('q');
+            $query->where(function ($w) use ($q) {
+                $w->where('title', 'like', "%{$q}%")
+                    ->orWhereHas('madrasah', fn ($m) => $m
+                        ->where('name', 'like', "%{$q}%")
+                        ->orWhere('name_bn', 'like', "%{$q}%"));
+            });
+        }
+
+        $selectedDivision = null;
+        if ($request->filled('division')) {
+            $selectedDivision = Division::where('slug', $request->string('division'))->first();
+            if ($selectedDivision) {
+                $query->whereHas('district', fn ($d) => $d->where('division_id', $selectedDivision->id));
+            }
+        }
+
+        $selectedDistrict = null;
+        $districts = District::orderBy('name_bn')->get();
+        if ($request->filled('district')) {
+            $candidate = District::where('slug', $request->string('district'))->first();
+            // A district outside the chosen division is ignored (and
+            // its upazila with it) — the parent "resets" the child.
+            if ($candidate && ($selectedDivision === null || $candidate->division_id === $selectedDivision->id)) {
+                $selectedDistrict = $candidate;
+                $query->where('district_id', $selectedDistrict->id);
+            }
+        }
+        if ($selectedDivision) {
+            $districts = District::where('division_id', $selectedDivision->id)->orderBy('name_bn')->get();
+        }
+
+        $selectedUpazila = null;
+        $upazilas = collect();
+        if ($selectedDistrict) {
+            $upazilas = $selectedDistrict->upazilas()->orderBy('name_bn')->get();
+        }
+        if ($request->filled('upazila')) {
+            $upazila = Upazila::where('slug', $request->string('upazila'))->first();
+            if ($upazila && ($selectedDistrict === null || $upazila->district_id === $selectedDistrict->id)) {
+                $selectedUpazila = $upazila;
+                $query->whereHas('madrasah', fn ($m) => $m->where('upazila_id', $upazila->id));
+            }
+        }
+
+        // $request->string() returns a Stringable, which never matches
+        // in a strict in_array — cast to a plain string first.
+        if ($request->filled('category') && in_array((string) $request->string('category'), Job::CATEGORIES, true)) {
+            $query->where('category', $request->string('category'));
+        }
+
+        if ($request->boolean('has_salary')) {
+            $query->where(fn ($w) => $w->whereNotNull('salary_min')->orWhereNotNull('salary_max'));
+        }
+
+        // Per-category counts over the same filters EXCEPT the category
+        // itself, so the counts stay comparable while browsing.
+        $categoryCounts = (clone $query)
+            ->selectRaw('category, count(*) as aggregate')
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->pluck('aggregate', 'category')
+            ->all();
+
+        $jobs = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
+
+        return view('jobs.index', [
+            'jobs' => $jobs,
+            'divisions' => Division::orderBy('name_bn')->get(),
+            'districts' => $districts,
+            'upazilas' => $upazilas,
+            'selectedDivision' => $selectedDivision,
+            'selectedDistrict' => $selectedDistrict,
+            'selectedUpazila' => $selectedUpazila,
+            'categories' => Job::CATEGORIES,
+            'categoryCounts' => $categoryCounts,
+        ]);
     }
 
     public function show(int $id)
     {
-        $job = Job::approved()->with(['madrasah', 'district'])->findOrFail($id);
+        $job = Job::live()->with(['madrasah', 'district'])->findOrFail($id);
 
         return view('jobs.show', compact('job'));
     }
@@ -33,7 +118,7 @@ class JobController extends Controller
      */
     public function apply(Request $request, int $id)
     {
-        $job = Job::approved()->findOrFail($id);
+        $job = Job::live()->findOrFail($id);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

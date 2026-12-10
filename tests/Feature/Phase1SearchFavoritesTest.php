@@ -73,6 +73,35 @@ class Phase1SearchFavoritesTest extends TestCase
             ->assertDontSee($this->profileLink($this->hathazari()), false);
     }
 
+    // --- Type / gender / level filters ---
+
+    public function test_type_gender_and_level_filters_actually_filter(): void
+    {
+        // Regression test (Dec 2026): $request->string() returns a
+        // Stringable, which never matched in a strict in_array — so
+        // these three filters silently did nothing until cast to string.
+        $this->get('/madrasahs?type=qawmi')
+            ->assertOk()
+            ->assertSee($this->profileLink($this->hathazari()), false)
+            ->assertDontSee($this->profileLink($this->markazunNur()), false);
+
+        $this->get('/madrasahs?gender=girls')
+            ->assertOk()
+            ->assertSee($this->profileLink($this->markazunNur()), false)
+            ->assertDontSee($this->profileLink($this->hathazari()), false);
+
+        $this->get('/madrasahs?level=dawra')
+            ->assertOk()
+            ->assertSee($this->profileLink($this->hathazari()), false)
+            ->assertDontSee($this->profileLink($this->markazunNur()), false);
+
+        // An unknown type is ignored instead of emptying the list.
+        $this->get('/madrasahs?type=bogus')
+            ->assertOk()
+            ->assertSee($this->profileLink($this->hathazari()), false)
+            ->assertSee($this->profileLink($this->markazunNur()), false);
+    }
+
     // --- Area (address) search ---
 
     public function test_area_search_matches_the_address_field(): void

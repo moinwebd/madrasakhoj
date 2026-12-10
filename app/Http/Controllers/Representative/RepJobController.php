@@ -9,6 +9,7 @@ use App\Models\Madrasah;
 use App\Support\AdminLog;
 use App\Support\Notify;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Jobs from a representative (Moin, 10 Dec 2026). A rep may only
@@ -32,14 +33,17 @@ class RepJobController extends Controller
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        $validated = $this->validateJob($request);
+        $validated = $this->validateJob($request, $madrasah);
 
         $job = Job::create([
             'title' => $validated['title'],
             'madrasah_id' => $madrasah->id,
             'district_id' => $madrasah->district_id,
             'type' => $validated['type'] ?? null,
+            'category' => $validated['category'] ?? null,
             'description' => $validated['description'] ?? null,
+            'qualification' => $validated['qualification'] ?? null,
+            'gender_requirement' => $validated['gender_requirement'] ?? null,
             'vacancies' => $validated['vacancies'] ?? null,
             'salary_min' => $validated['salary_min'] ?? null,
             'salary_max' => $validated['salary_max'] ?? null,
@@ -70,13 +74,16 @@ class RepJobController extends Controller
         $this->representativeMadrasah($request, $madrasah);
         $this->ownJob($madrasah, $job);
 
-        $validated = $this->validateJob($request);
+        $validated = $this->validateJob($request, $madrasah);
         $wasApproved = $job->status === 'approved';
 
         $job->update([
             'title' => $validated['title'],
             'type' => $validated['type'] ?? null,
+            'category' => $validated['category'] ?? null,
             'description' => $validated['description'] ?? null,
+            'qualification' => $validated['qualification'] ?? null,
+            'gender_requirement' => $validated['gender_requirement'] ?? null,
             'vacancies' => $validated['vacancies'] ?? null,
             'salary_min' => $validated['salary_min'] ?? null,
             'salary_max' => $validated['salary_max'] ?? null,
@@ -121,12 +128,18 @@ class RepJobController extends Controller
     }
 
     /** Same rules for creating and editing a job. */
-    protected function validateJob(Request $request): array
+    protected function validateJob(Request $request, Madrasah $madrasah): array
     {
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'type' => ['nullable', 'string', 'max:100'],
+            // The category must be one of the titles offered for THIS
+            // madrasah's type (Qawmi titles for Qawmi, Alia titles for
+            // Alia, common ones for all) — or left empty.
+            'category' => ['nullable', 'string', Rule::in(Job::categoriesForType($madrasah->type))],
             'description' => ['nullable', 'string', 'max:5000'],
+            'qualification' => ['nullable', 'string', 'max:500'],
+            'gender_requirement' => ['nullable', 'string', Rule::in(Job::GENDER_REQUIREMENTS)],
             'vacancies' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'salary_min' => ['nullable', 'string', 'max:100'],
             'salary_max' => ['nullable', 'string', 'max:100'],

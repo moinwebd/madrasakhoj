@@ -81,6 +81,7 @@ return [
         'verified_madrasahs' => '{1} :count verified madrasah|[2,*] :count verified madrasahs',
         'reviews' => '{1} :count review|[2,*] :count reviews',
         'found_madrasahs' => '{1} :count madrasah found|[2,*] :count madrasahs found',
+        'found_jobs' => '{1} :count job post found|[2,*] :count job posts found',
         'favorited_madrasahs' => '{1} :count madrasah favorited|[2,*] :count madrasahs favorited',
     ],
 
@@ -241,6 +242,46 @@ return [
         'phone' => 'Phone',
         'message' => 'Message',
         'submit_application' => 'Submit application',
+        'search_placeholder' => 'Search by position or madrasah name',
+        'all_categories' => 'All positions',
+        'category' => 'Position category',
+        'has_salary' => 'Only with salary mentioned',
+        'deadline_soon' => 'Deadline approaching',
+        'qualification' => 'Required qualification',
+        'gender_requirement' => 'For which branch',
+    ],
+
+    // Job categories (Moin, 10 Dec 2026): each madrasah type offers
+    // its own titles — Qawmi: Muhtamim…; Alia: Principal…; the rest
+    // are common to all types.
+    'job_categories' => [
+        'muhtamim' => 'Muhtamim',
+        'naib_muhtamim' => 'Deputy Muhtamim',
+        'shaykhul_hadith' => 'Shaykhul Hadith',
+        'muhaddis' => 'Muhaddis',
+        'mufti' => 'Mufti',
+        'mudarris' => 'Mudarris',
+        'hifz_teacher' => 'Hifz Teacher',
+        'nurani_teacher' => 'Nurani Teacher',
+        'principal' => 'Principal',
+        'vice_principal' => 'Vice Principal',
+        'superintendent' => 'Superintendent',
+        'assistant_superintendent' => 'Assistant Superintendent',
+        'lecturer' => 'Lecturer',
+        'assistant_teacher' => 'Assistant Teacher',
+        'cook' => 'Cook',
+        'caretaker' => 'Khadim (Caretaker)',
+        'accountant' => 'Accountant',
+        'office_assistant' => 'Office Assistant',
+        'guard' => 'Guard',
+        'aya' => 'Aya',
+        'other' => 'Other',
+    ],
+
+    'job_genders' => [
+        'male' => 'Male only',
+        'female' => 'Female only',
+        'any' => 'Both male and female',
     ],
 
     'notices' => [
@@ -764,6 +805,10 @@ return [
         'job_new' => 'New Job Posting',
         'job_new_intro' => ':name — the posting will be saved as pending; it will appear on the jobs page only after the admin approves it.',
         'job_title' => 'Job title',
+        'job_category' => 'Position category',
+        'job_qualification' => 'Required qualification (optional)',
+        'job_qualification_hint' => 'e.g. Dawra-e-Hadith completed, Kamil',
+        'job_gender_requirement' => 'For which branch (optional)',
         'job_type' => 'Job type',
         'job_type_hint' => 'e.g. Hifz Teacher, Office Assistant',
         'job_description' => 'Description',

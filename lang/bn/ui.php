@@ -81,6 +81,7 @@ return [
         'verified_madrasahs' => '{1} :countটি যাচাই করা মাদ্রাসা|[2,*] :countটি যাচাই করা মাদ্রাসা',
         'reviews' => '{1} :countটি রিভিউ|[2,*] :countটি রিভিউ',
         'found_madrasahs' => '{1} :countটি মাদ্রাসা পাওয়া গেছে|[2,*] :countটি মাদ্রাসা পাওয়া গেছে',
+        'found_jobs' => '{1} :countটি চাকরির বিজ্ঞপ্তি পাওয়া গেছে|[2,*] :countটি চাকরির বিজ্ঞপ্তি পাওয়া গেছে',
         'favorited_madrasahs' => '{1} :countটি মাদ্রাসা পছন্দ করা হয়েছে|[2,*] :countটি মাদ্রাসা পছন্দ করা হয়েছে',
     ],
 
@@ -240,6 +241,46 @@ return [
         'phone' => 'ফোন',
         'message' => 'বার্তা',
         'submit_application' => 'আবেদন জমা দিন',
+        'search_placeholder' => 'পদ বা মাদ্রাসার নাম দিয়ে খুঁজুন',
+        'all_categories' => 'সব পদ',
+        'category' => 'পদের শ্রেণি',
+        'has_salary' => 'শুধু বেতন উল্লেখ আছে',
+        'deadline_soon' => 'শেষ তারিখ ঘনিয়ে আসছে',
+        'qualification' => 'প্রয়োজনীয় যোগ্যতা',
+        'gender_requirement' => 'কোন শাখার জন্য',
+    ],
+
+    // Job categories (Moin, 10 Dec 2026): each madrasah type offers
+    // its own titles — Qawmi: মুহতামিম…; Alia: অধ্যক্ষ…; the rest
+    // are common to all types.
+    'job_categories' => [
+        'muhtamim' => 'মুহতামিম',
+        'naib_muhtamim' => 'নায়েবে মুহতামিম',
+        'shaykhul_hadith' => 'শায়খুল হাদীস',
+        'muhaddis' => 'মুহাদ্দিস',
+        'mufti' => 'মুফতি',
+        'mudarris' => 'মুদাররিস',
+        'hifz_teacher' => 'হিফজ শিক্ষক',
+        'nurani_teacher' => 'নূরানী শিক্ষক',
+        'principal' => 'অধ্যক্ষ',
+        'vice_principal' => 'উপাধ্যক্ষ',
+        'superintendent' => 'সুপার',
+        'assistant_superintendent' => 'সহ-সুপার',
+        'lecturer' => 'প্রভাষক',
+        'assistant_teacher' => 'সহকারী শিক্ষক',
+        'cook' => 'বাবুর্চি',
+        'caretaker' => 'খাদিম',
+        'accountant' => 'হিসাবরক্ষক',
+        'office_assistant' => 'অফিস সহকারী',
+        'guard' => 'দারোয়ান',
+        'aya' => 'আয়া',
+        'other' => 'অন্যান্য',
+    ],
+
+    'job_genders' => [
+        'male' => 'শুধু পুরুষ',
+        'female' => 'শুধু মহিলা',
+        'any' => 'পুরুষ ও মহিলা উভয়',
     ],
 
     'notices' => [
@@ -763,6 +804,10 @@ return [
         'job_new' => 'নতুন চাকরির বিজ্ঞপ্তি',
         'job_new_intro' => ':name — বিজ্ঞপ্তিটি অপেক্ষমাণ হিসেবে জমা হবে; অ্যাডমিন অনুমোদন করলে তবেই চাকরির পাতায় দেখাবে।',
         'job_title' => 'পদের শিরোনাম',
+        'job_category' => 'পদের শ্রেণি',
+        'job_qualification' => 'প্রয়োজনীয় যোগ্যতা (ঐচ্ছিক)',
+        'job_qualification_hint' => 'যেমন: দাওরায়ে হাদীস সম্পন্ন, কামিল',
+        'job_gender_requirement' => 'কোন শাখার জন্য (ঐচ্ছিক)',
         'job_type' => 'পদের ধরন',
         'job_type_hint' => 'যেমন: হিফজ শিক্ষক, অফিস সহকারী',
         'job_description' => 'বিস্তারিত বিবরণ',

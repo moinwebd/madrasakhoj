@@ -47,7 +47,7 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $base.'/shohor/'.$c->slug, 'priority' => '0.8', 'changefreq' => 'weekly'];
         }
 
-        foreach (\App\Models\Job::approved()->orderBy('id')->get(['id']) as $job) {
+        foreach (\App\Models\Job::live()->orderBy('id')->get(['id']) as $job) {
             $urls[] = ['loc' => $base.'/chakri/'.$job->id, 'priority' => '0.5', 'changefreq' => 'weekly'];
         }
 

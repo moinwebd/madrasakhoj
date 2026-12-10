@@ -16,6 +16,16 @@
         @error('title')<p class="field-error">{{ $message }}</p>@enderror
     </div>
     <div>
+        <label for="j-category" class="field-label">{{ __('ui.rep.job_category') }}</label>
+        <select id="j-category" name="category" class="field">
+            <option value="">{{ __('ui.common.choose') }}</option>
+            @foreach(\App\Models\Job::categoriesForType($madrasah->type) as $key)
+                <option value="{{ $key }}" @selected(old('category', $job?->category) === $key)>{{ __('ui.job_categories.'.$key) }}</option>
+            @endforeach
+        </select>
+        @error('category')<p class="field-error">{{ $message }}</p>@enderror
+    </div>
+    <div>
         <label for="j-type" class="field-label">{{ __('ui.rep.job_type') }}</label>
         <input id="j-type" type="text" name="type" value="{{ old('type', $job?->type) }}" maxlength="100" placeholder="{{ __('ui.rep.job_type_hint') }}" class="field">
         @error('type')<p class="field-error">{{ $message }}</p>@enderror
@@ -24,6 +34,23 @@
         <label for="j-description" class="field-label">{{ __('ui.rep.job_description') }}</label>
         <textarea id="j-description" name="description" rows="5" maxlength="5000" class="field">{{ old('description', $job?->description) }}</textarea>
         @error('description')<p class="field-error">{{ $message }}</p>@enderror
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="j-qualification" class="field-label">{{ __('ui.rep.job_qualification') }}</label>
+            <input id="j-qualification" type="text" name="qualification" value="{{ old('qualification', $job?->qualification) }}" maxlength="500" placeholder="{{ __('ui.rep.job_qualification_hint') }}" class="field">
+            @error('qualification')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="j-gender" class="field-label">{{ __('ui.rep.job_gender_requirement') }}</label>
+            <select id="j-gender" name="gender_requirement" class="field">
+                <option value="">{{ __('ui.common.choose') }}</option>
+                @foreach(\App\Models\Job::GENDER_REQUIREMENTS as $key)
+                    <option value="{{ $key }}" @selected(old('gender_requirement', $job?->gender_requirement) === $key)>{{ __('ui.job_genders.'.$key) }}</option>
+                @endforeach
+            </select>
+            @error('gender_requirement')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
         <div>

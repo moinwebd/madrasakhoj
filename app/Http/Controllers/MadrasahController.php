@@ -93,13 +93,15 @@ class MadrasahController extends Controller
         if ($request->filled('district')) {
             $query->whereHas('district', fn ($d) => $d->where('slug', $request->string('district')));
         }
-        if ($request->filled('type') && in_array($request->string('type'), array_keys(Madrasah::TYPES), true)) {
+        // $request->string() returns a Stringable, which never matches
+        // in a strict in_array — cast to a plain string first.
+        if ($request->filled('type') && in_array((string) $request->string('type'), array_keys(Madrasah::TYPES), true)) {
             $query->where('type', $request->string('type'));
         }
-        if ($request->filled('gender') && in_array($request->string('gender'), array_keys(Madrasah::GENDERS), true)) {
+        if ($request->filled('gender') && in_array((string) $request->string('gender'), array_keys(Madrasah::GENDERS), true)) {
             $query->where('gender', $request->string('gender'));
         }
-        if ($request->filled('level') && in_array($request->string('level'), array_keys(Madrasah::LEVELS), true)) {
+        if ($request->filled('level') && in_array((string) $request->string('level'), array_keys(Madrasah::LEVELS), true)) {
             $query->where('level', $request->string('level'));
         }
         if ($request->boolean('residential')) {
@@ -152,7 +154,7 @@ class MadrasahController extends Controller
     {
         $madrasah = Madrasah::with([
                 'district', 'division', 'upazila', 'activePremiumRequests',
-                'jobs' => fn ($q) => $q->approved(),
+                'jobs' => fn ($q) => $q->live(),
                 'approvedReviews' => fn ($q) => $q->orderByDesc('created_at'),
             ])
             ->where('slug', $slug)->where('verified', true)->firstOrFail();
