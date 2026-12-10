@@ -115,6 +115,31 @@ class DashboardIconActionsTest extends TestCase
             ->assertOk()->getContent();
 
         $this->assertIconActions($html);
+        // The View action in the same row is an eye icon too.
+        $this->assertStringContainsString('M2.062 12.348', $html, 'Eye (view) icon must be present');
+        $this->assertStringContainsString('aria-label="দেখুন"', $html);
+        $this->assertStringNotContainsString('>দেখুন</a>', $html, 'View must not be visible link text');
+    }
+
+    public function test_admin_jobs_index_uses_icon_view_action(): void
+    {
+        // The eye icon only renders for decided jobs (pending ones
+        // show Approve/Reject instead), so seed an approved job.
+        $madrasah = $this->makeMadrasah();
+        Job::create([
+            'title' => 'হিফজ শিক্ষক আবশ্যক',
+            'madrasah_id' => $madrasah->id,
+            'district_id' => $madrasah->district_id,
+            'status' => 'approved',
+        ]);
+
+        $html = $this->actingAs($this->admin())
+            ->get(route('admin.jobs.index'))
+            ->assertOk()->getContent();
+
+        $this->assertStringContainsString('M2.062 12.348', $html, 'Eye (view) icon must be present');
+        $this->assertStringContainsString('aria-label="দেখুন"', $html);
+        $this->assertStringNotContainsString('>দেখুন</a>', $html, 'View must not be visible link text');
     }
 
     public function test_admin_premium_plans_use_icon_edit(): void

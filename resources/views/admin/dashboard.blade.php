@@ -12,26 +12,39 @@
 </div>
 
 {{-- Stat cards — real database values only, each links to its page. --}}
-<div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+<div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
     @include('admin.partials.stat-card', ['icon' => 'building', 'number' => \App\Support\Numbers::format($totalMadrasahs), 'label' => __('ui.admin.total_madrasahs'), 'href' => route('admin.madrasahs.index')])
-    @include('admin.partials.stat-card', ['icon' => 'check', 'number' => \App\Support\Numbers::format($verifiedMadrasahs), 'label' => __('ui.admin.verified'), 'href' => route('admin.verification.index')])
-    @include('admin.partials.stat-card', ['icon' => 'inbox', 'number' => \App\Support\Numbers::format($pendingSubmissions->count()), 'label' => __('ui.admin.pending_submissions'), 'href' => '#pending-submissions'])
-    @include('admin.partials.stat-card', ['icon' => 'shield', 'number' => \App\Support\Numbers::format($pendingClaimsCount), 'label' => __('ui.admin.pending_claims'), 'href' => '#pending-submissions'])
-    @include('admin.partials.stat-card', ['icon' => 'star', 'number' => \App\Support\Numbers::format($pendingReviews->count()), 'label' => __('ui.admin.pending_reviews'), 'href' => '#reviews'])
-    @include('admin.partials.stat-card', ['icon' => 'briefcase', 'number' => \App\Support\Numbers::format($pendingApplications->count()), 'label' => __('ui.admin.pending_applications'), 'href' => '#applications'])
+    @include('admin.partials.stat-card', ['icon' => 'check', 'number' => \App\Support\Numbers::format($verifiedMadrasahs), 'label' => __('ui.admin.verified_madrasahs'), 'href' => route('admin.verification.index')])
+    @include('admin.partials.stat-card', ['icon' => 'inbox', 'number' => \App\Support\Numbers::format($pendingApplications->count()), 'label' => __('ui.admin.pending_applications'), 'href' => '#applications'])
+    @include('admin.partials.stat-card', ['icon' => 'briefcase', 'number' => \App\Support\Numbers::format($totalJobs), 'label' => __('ui.admin.total_jobs'), 'href' => route('admin.jobs.index')])
 </div>
 
-{{-- Pending actions — everything waiting for a decision, in one place. --}}
+{{-- Quick actions — the five things an admin does most often. --}}
+<section class="card mt-6 p-5">
+    <h2 class="section-title">{{ __('ui.admin.quick_actions') }}</h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <a href="{{ route('admin.import.create') }}" class="rounded-xl bg-stone-50 px-4 py-3.5 font-semibold text-emerald-900 ring-1 ring-line transition hover:bg-emerald-50 hover:ring-emerald-800/30">{{ __('ui.admin.add_madrasah') }}</a>
+        <a href="{{ route('admin.verification.index') }}" class="rounded-xl bg-stone-50 px-4 py-3.5 font-semibold text-emerald-900 ring-1 ring-line transition hover:bg-emerald-50 hover:ring-emerald-800/30">{{ __('ui.admin.verify_madrasah') }}</a>
+        <a href="#applications" class="rounded-xl bg-stone-50 px-4 py-3.5 font-semibold text-emerald-900 ring-1 ring-line transition hover:bg-emerald-50 hover:ring-emerald-800/30">{{ __('ui.admin.review_applications') }}</a>
+        <a href="{{ route('admin.jobs.index') }}" class="rounded-xl bg-stone-50 px-4 py-3.5 font-semibold text-emerald-900 ring-1 ring-line transition hover:bg-emerald-50 hover:ring-emerald-800/30">{{ __('ui.admin.job_postings') }}</a>
+        <a href="{{ route('admin.notices.create') }}" class="rounded-xl bg-stone-50 px-4 py-3.5 font-semibold text-emerald-900 ring-1 ring-line transition hover:bg-emerald-50 hover:ring-emerald-800/30">{{ __('ui.admin.publish_notice') }}</a>
+    </div>
+</section>
+
+{{-- Pending tasks — everything waiting for a decision, in one place.
+     Every row shows its real count (0 when there is nothing waiting). --}}
 <section id="pending-actions" class="card mt-6 p-5">
     <h2 class="section-title">{{ __('ui.admin.pending_actions') }}</h2>
     <p class="page-sub">{{ __('ui.admin.pending_actions_intro') }}</p>
     <ul class="mt-3 divide-y divide-stone-100">
         @php
             $pendingRows = [
-                ['label' => __('ui.admin.pending_submissions'), 'count' => $pendingNewCount + $pendingClaimsCount, 'href' => '#pending-submissions'],
-                ['label' => __('ui.admin.update_requests'), 'count' => $pendingUpdateRequestsCount, 'href' => route('admin.update-requests.index')],
+                ['label' => __('ui.admin.new_madrasah_applications'), 'count' => $pendingNewCount, 'href' => route('admin.madrasahs.pending')],
+                ['label' => __('ui.admin.update_requests_pending'), 'count' => $pendingUpdateRequestsCount, 'href' => route('admin.update-requests.index')],
+                ['label' => __('ui.admin.profile_claims'), 'count' => $pendingClaimsCount, 'href' => route('admin.madrasahs.claims')],
+                ['label' => __('ui.admin.rep_approval'), 'count' => $pendingVerificationRequestsCount, 'href' => route('admin.verification.index')],
+                ['label' => __('ui.admin.job_applications'), 'count' => $pendingApplications->count(), 'href' => '#applications'],
                 ['label' => __('ui.admin.cover_requests'), 'count' => $pendingCoverRequestsCount, 'href' => route('admin.cover-requests.index')],
-                ['label' => __('ui.admin.verification_requests'), 'count' => $pendingVerificationRequestsCount, 'href' => route('admin.verification.index')],
                 ['label' => __('ui.premium.admin_requests'), 'count' => $pendingPremiumRequestsCount, 'href' => route('admin.premium-requests.index')],
                 ['label' => __('ui.admin.pending_jobs'), 'count' => $pendingJobsCount, 'href' => '#jobs'],
                 ['label' => __('ui.admin.notice_board'), 'count' => $draftNoticesCount, 'href' => '#notices'],
@@ -53,49 +66,135 @@
     </ul>
 </section>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-3">
-    {{-- Main column: the queues that need action. --}}
-    <div class="space-y-6 lg:col-span-2">
-        <section id="pending-submissions" class="card scroll-mt-24 p-5">
-            <h2 class="section-title">{{ __('ui.admin.pending_submissions_claims') }} ({{ \App\Support\Numbers::count($pendingSubmissions->count()) }})</h2>
-            @if($pendingSubmissions->isEmpty())
-                @include('admin.partials.empty-state', ['text' => __('ui.admin.no_pending_submissions')])
-            @else
-                <ul class="mt-3 space-y-3">
+{{-- Recent submissions — compact table with approve / reject actions. --}}
+<section id="pending-submissions" class="card mt-6 scroll-mt-24 p-5">
+    <h2 class="section-title">{{ __('ui.admin.recent_submissions') }} ({{ \App\Support\Numbers::count($pendingSubmissions->count()) }})</h2>
+    @if($pendingSubmissions->isEmpty())
+        @include('admin.partials.empty-state', ['text' => __('ui.admin.no_pending_submissions')])
+    @else
+        <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-line text-stone-500">
+                        <th scope="col" class="py-2 pr-3 font-semibold">{{ __('ui.admin.col_name') }}</th>
+                        <th scope="col" class="py-2 pr-3 font-semibold">{{ __('ui.admin.col_district') }}</th>
+                        <th scope="col" class="py-2 pr-3 font-semibold whitespace-nowrap">{{ __('ui.admin.applied_date') }}</th>
+                        <th scope="col" class="py-2 pr-3 font-semibold">{{ __('ui.common.status') }}</th>
+                        <th scope="col" class="py-2 font-semibold">{{ __('ui.admin.col_actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
                     @foreach($pendingSubmissions as $s)
-                        <li class="rounded-xl bg-stone-50 px-4 py-3 ring-1 ring-line">
-                            <p class="flex flex-wrap items-center gap-2 font-semibold text-emerald-900">
-                                {{ $s->kindLabel() }} — {{ $s->name_bn ?? $s->name ?? ($s->madrasah?->displayName() ?? '') }}
-                                @include('admin.partials.status-badge', ['status' => 'pending'])
-                            </p>
-                            <p class="mt-1 text-sm text-stone-600">
-                                @if($s->kind === 'claim')
-                                    {{ __('ui.admin.claimant') }}: {{ $s->claimant_name }} ({{ $s->relation }}) · {{ $s->claimant_phone ?? $s->claimant_email }} · {{ $s->message }}
-                                @else
-                                    {{ $s->type ? __('ui.types.'.$s->type) : '' }}
-                                    @if($s->district) · {{ $s->district->displayName() }} @endif
-                                    @if($s->phone) · {{ __('ui.common.phone') }}: {{ $s->phone }} @endif
-                                    @if($s->description) · {{ $s->description }} @endif
-                                @endif
-                            </p>
-                            <p class="mt-1 text-xs text-stone-400">{{ $s->created_at->format('d/m/Y H:i') }}</p>
-                            <div class="mt-2 flex gap-2">
-                                <form action="{{ route('admin.submissions.approve', $s) }}" method="POST" class="inline">
-                                    @csrf
-                                    <button type="submit" class="btn-primary btn-sm">{{ __('ui.common.approve') }}</button>
-                                </form>
-                                <form action="{{ route('admin.submissions.reject', $s) }}" method="POST" class="inline">
-                                    @csrf
-                                    <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
-                                </form>
-                            </div>
-                            <p class="mt-1 text-xs text-amber-800">{{ __('ui.admin.approval_note_new') }}</p>
-                        </li>
+                        <tr>
+                            <td class="py-3 pr-3 align-top">
+                                <p class="font-semibold text-emerald-900">{{ $s->kindLabel() }} — {{ $s->name_bn ?? $s->name ?? ($s->madrasah?->displayName() ?? '') }}</p>
+                                <p class="mt-0.5 text-xs text-stone-500">
+                                    @if($s->kind === 'claim')
+                                        {{ __('ui.admin.claimant') }}: {{ $s->claimant_name }} ({{ $s->relation }}) · {{ $s->claimant_phone ?? $s->claimant_email }}
+                                    @else
+                                        {{ $s->type ? __('ui.types.'.$s->type) : '' }}
+                                        @if($s->phone) · {{ __('ui.common.phone') }}: {{ $s->phone }} @endif
+                                        @if($s->description) · {{ \Illuminate\Support\Str::limit($s->description, 80) }} @endif
+                                    @endif
+                                </p>
+                            </td>
+                            <td class="py-3 pr-3 align-top whitespace-nowrap text-stone-600">{{ $s->district?->displayName() ?? $s->madrasah?->district?->displayName() ?? '—' }}</td>
+                            <td class="py-3 pr-3 align-top whitespace-nowrap text-stone-600">{{ $s->created_at->format('d/m/Y') }}</td>
+                            <td class="py-3 pr-3 align-top">@include('admin.partials.status-badge', ['status' => 'pending'])</td>
+                            <td class="py-3 align-top whitespace-nowrap">
+                                <span class="flex gap-2">
+                                    <form action="{{ route('admin.submissions.approve', $s) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="btn-primary btn-sm">{{ __('ui.common.approve') }}</button>
+                                    </form>
+                                    <form action="{{ route('admin.submissions.reject', $s) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
+                                    </form>
+                                </span>
+                            </td>
+                        </tr>
                     @endforeach
-                </ul>
-            @endif
-        </section>
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-3 text-xs text-amber-800">{{ __('ui.admin.approval_note_new') }}</p>
+    @endif
+</section>
 
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+    {{-- Recent activity — latest 8 of the 10 the controller passes. --}}
+    <section class="card p-5">
+        <h2 class="section-title">{{ __('ui.admin.recent_activity') }}</h2>
+        @if($recentActivity->isEmpty())
+            @include('admin.partials.empty-state', ['text' => __('ui.admin.no_activity')])
+        @else
+            <ul class="timeline mt-4">
+                @foreach($recentActivity->take(8) as $log)
+                    <li class="timeline-item">
+                        <p class="text-sm font-semibold text-emerald-950">{{ $log->description ?? (\Illuminate\Support\Facades\Lang::has('ui.activity.'.$log->action) ? __('ui.activity.'.$log->action) : $log->action) }}</p>
+                        <p class="text-xs text-stone-400">{{ $log->user?->name ?? __('ui.common.system') }} · {{ $log->created_at->format('d/m/Y H:i') }}</p>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-4"><a href="{{ route('admin.activity.index') }}" class="link text-sm">{{ __('ui.common.view_all_logs') }}</a></p>
+        @endif
+    </section>
+
+    {{-- Directory statistics — compact CSS bars, no JS chart library. --}}
+    <section id="analytics" class="card scroll-mt-24 p-5">
+        <h2 class="section-title">{{ __('ui.admin.stats') }}</h2>
+        <h3 class="mt-4 font-semibold text-emerald-950">{{ __('ui.admin.by_type') }}</h3>
+        @php($maxType = $byType->max() ?: 1)
+        <ul class="mt-2 space-y-2">
+            @foreach($byType as $type => $count)
+                <li class="bar-row">
+                    <span class="bar-label">{{ __('ui.types.'.$type) }}</span>
+                    <span class="bar-track"><span class="bar-fill block" style="width: {{ round($count / $maxType * 100) }}%"></span></span>
+                    <span class="bar-value">{{ \App\Support\Numbers::count($count) }}</span>
+                </li>
+            @endforeach
+        </ul>
+        <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.by_division') }}</h3>
+        @php($maxDivision = $byDivision->max('madrasahs_count') ?: 1)
+        <ul class="mt-2 space-y-2">
+            @foreach($byDivision as $division)
+                <li class="bar-row">
+                    <span class="bar-label">{{ $division->displayName() }}</span>
+                    <span class="bar-track"><span class="bar-fill block" style="width: {{ round($division->madrasahs_count / $maxDivision * 100) }}%"></span></span>
+                    <span class="bar-value">{{ \App\Support\Numbers::count($division->madrasahs_count) }}</span>
+                </li>
+            @endforeach
+        </ul>
+        <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.by_district') }}</h3>
+        @php($maxDistrict = $byDistrict->max('madrasahs_count') ?: 1)
+        <ul class="mt-2 space-y-2">
+            @foreach($byDistrict as $district)
+                <li class="bar-row">
+                    <span class="bar-label">{{ $district->displayName() }}</span>
+                    <span class="bar-track"><span class="bar-fill block" style="width: {{ round($district->madrasahs_count / $maxDistrict * 100) }}%"></span></span>
+                    <span class="bar-value">{{ \App\Support\Numbers::count($district->madrasahs_count) }}</span>
+                </li>
+            @endforeach
+        </ul>
+        <p class="mt-2 text-right"><a href="{{ route('admin.madrasahs.index') }}" class="link text-sm">{{ __('ui.admin.view_details') }}</a></p>
+        <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.monthly_trend') }}</h3>
+        @php($maxMonth = $monthlyTrend->max('total') ?: 1)
+        <ul class="mt-2 space-y-2">
+            @foreach($monthlyTrend as $month)
+                <li class="bar-row">
+                    <span class="bar-label">{{ $month['label'] }}</span>
+                    <span class="bar-track"><span class="bar-fill block" style="width: {{ round($month['total'] / $maxMonth * 100) }}%"></span></span>
+                    <span class="bar-value">{{ \App\Support\Numbers::count($month['total']) }}</span>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+    {{-- The action queues — unchanged functionality, kept reachable. --}}
+    <div class="space-y-6 lg:col-span-2">
         <section id="reviews" class="card scroll-mt-24 p-5">
             <h2 class="section-title">{{ __('ui.admin.pending_reviews_heading') }} ({{ \App\Support\Numbers::count($pendingReviews->count()) }})</h2>
             <p class="page-sub">{{ __('ui.admin.review_approval_note') }}</p>
@@ -223,73 +322,7 @@
         </section>
     </div>
 
-    {{-- Side column: analytics, activity, flags. --}}
     <div class="space-y-6">
-        <section id="analytics" class="card scroll-mt-24 p-5">
-            <h2 class="section-title">{{ __('ui.admin.stats') }}</h2>
-            <h3 class="mt-4 font-semibold text-emerald-950">{{ __('ui.admin.by_type') }}</h3>
-            @php($maxType = $byType->max() ?: 1)
-            <ul class="mt-2 space-y-2">
-                @foreach($byType as $type => $count)
-                    <li class="bar-row">
-                        <span class="bar-label">{{ __('ui.types.'.$type) }}</span>
-                        <span class="bar-track"><span class="bar-fill block" style="width: {{ round($count / $maxType * 100) }}%"></span></span>
-                        <span class="bar-value">{{ \App\Support\Numbers::count($count) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-            <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.by_division') }}</h3>
-            @php($maxDivision = $byDivision->max('madrasahs_count') ?: 1)
-            <ul class="mt-2 space-y-2">
-                @foreach($byDivision as $division)
-                    <li class="bar-row">
-                        <span class="bar-label">{{ $division->displayName() }}</span>
-                        <span class="bar-track"><span class="bar-fill block" style="width: {{ round($division->madrasahs_count / $maxDivision * 100) }}%"></span></span>
-                        <span class="bar-value">{{ \App\Support\Numbers::count($division->madrasahs_count) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-            <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.by_district') }}</h3>
-            @php($maxDistrict = $byDistrict->max('madrasahs_count') ?: 1)
-            <ul class="mt-2 space-y-2">
-                @foreach($byDistrict as $district)
-                    <li class="bar-row">
-                        <span class="bar-label">{{ $district->displayName() }}</span>
-                        <span class="bar-track"><span class="bar-fill block" style="width: {{ round($district->madrasahs_count / $maxDistrict * 100) }}%"></span></span>
-                        <span class="bar-value">{{ \App\Support\Numbers::count($district->madrasahs_count) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-            <h3 class="mt-5 font-semibold text-emerald-950">{{ __('ui.admin.monthly_trend') }}</h3>
-            @php($maxMonth = $monthlyTrend->max('total') ?: 1)
-            <ul class="mt-2 space-y-2">
-                @foreach($monthlyTrend as $month)
-                    <li class="bar-row">
-                        <span class="bar-label">{{ $month['label'] }}</span>
-                        <span class="bar-track"><span class="bar-fill block" style="width: {{ round($month['total'] / $maxMonth * 100) }}%"></span></span>
-                        <span class="bar-value">{{ \App\Support\Numbers::count($month['total']) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <section class="card p-5">
-            <h2 class="section-title">{{ __('ui.admin.recent_activity') }}</h2>
-            @if($recentActivity->isEmpty())
-                @include('admin.partials.empty-state', ['text' => __('ui.admin.no_activity')])
-            @else
-                <ul class="timeline mt-4">
-                    @foreach($recentActivity as $log)
-                        <li class="timeline-item">
-                            <p class="text-sm font-semibold text-emerald-950">{{ $log->description ?? (\Illuminate\Support\Facades\Lang::has('ui.activity.'.$log->action) ? __('ui.activity.'.$log->action) : $log->action) }}</p>
-                            <p class="text-xs text-stone-400">{{ $log->user?->name ?? __('ui.common.system') }} · {{ $log->created_at->format('d/m/Y H:i') }}</p>
-                        </li>
-                    @endforeach
-                </ul>
-                <p class="mt-4"><a href="{{ route('admin.activity.index') }}" class="link text-sm">{{ __('ui.common.view_all_logs') }}</a></p>
-            @endif
-        </section>
-
         <section class="card p-5">
             <h2 class="section-title">{{ __('ui.admin.flagged') }} ({{ \App\Support\Numbers::count($flaggedMadrasahs->count()) }})</h2>
             @if($flaggedMadrasahs->isEmpty())

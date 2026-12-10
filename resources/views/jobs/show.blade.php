@@ -12,7 +12,7 @@
         '@context' => 'https://schema.org',
         '@type' => 'JobPosting',
         'title' => $job->title,
-        'description' => $job->description,
+        'description' => \App\Support\HtmlSanitizer::plainText($job->description),
         'datePosted' => $job->created_at?->toDateString(),
         'validThrough' => $job->deadline?->toDateString(),
         'hiringOrganization' => [
@@ -79,7 +79,10 @@
     </dl>
 
     @if($job->description)
-        <p class="mt-6 leading-relaxed">{{ $job->description }}</p>
+        {{-- Sanitized HTML from the description editor (b / i / u /
+             lists / links); old plain-text descriptions render escaped
+             with line breaks kept — see HtmlSanitizer. --}}
+        <div class="rich-text mt-6 leading-relaxed">{!! \App\Support\HtmlSanitizer::renderDescription($job->description) !!}</div>
     @endif
 
     <section class="mt-8 border-t border-line pt-6">

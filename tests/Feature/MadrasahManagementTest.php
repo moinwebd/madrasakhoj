@@ -134,6 +134,49 @@ class MadrasahManagementTest extends TestCase
             ->assertSee('ঠিকানা মেলেনি');
     }
 
+    public function test_rejected_page_has_delete_button_for_each_rejected_submission(): void
+    {
+        $rejected = $this->makeSubmission(['status' => 'rejected', 'admin_notes' => 'ঠিকানা মেলেনি']);
+
+        $html = $this->actingAs($this->admin())->get(route('admin.madrasahs.rejected'))
+            ->assertOk()->getContent();
+
+        $this->assertStringContainsString(route('admin.submissions.destroy', $rejected), $html);
+        $this->assertStringContainsString('M3 6h18', $html, 'Trash (delete) icon must be present');
+        $this->assertStringContainsString('এই বাতিল জমাটি মুছে ফেলবেন?', $html);
+    }
+
+    public function test_admin_can_delete_a_rejected_submission(): void
+    {
+        $rejected = $this->makeSubmission(['status' => 'rejected', 'admin_notes' => 'ঠিকানা মেলেনি']);
+
+        $this->asAdmin()->delete(route('admin.submissions.destroy', $rejected))
+            ->assertRedirect()
+            ->assertSessionHas('success', __('ui.flash.submission_deleted'));
+
+        $this->assertDatabaseMissing('submissions', ['id' => $rejected->id]);
+    }
+
+    public function test_admin_cannot_delete_a_pending_submission(): void
+    {
+        $pending = $this->makeSubmission();
+
+        $this->asAdmin()->delete(route('admin.submissions.destroy', $pending))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('submissions', ['id' => $pending->id]);
+    }
+
+    public function test_guest_cannot_delete_a_rejected_submission(): void
+    {
+        $rejected = $this->makeSubmission(['status' => 'rejected']);
+
+        $this->delete(route('admin.submissions.destroy', $rejected))
+            ->assertRedirect(route('admin.login'));
+
+        $this->assertDatabaseHas('submissions', ['id' => $rejected->id]);
+    }
+
     public function test_bulk_approve_and_bulk_reject(): void
     {
         $a = $this->makeSubmission();

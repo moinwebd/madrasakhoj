@@ -8,10 +8,13 @@ use Illuminate\Database\Seeder;
 /**
  * Starter premium plans. PRICES ARE PLACEHOLDERS — Moin must review
  * and set the real prices from the admin dashboard
- * (/admin/premium-plans) before going live. The map gold pin is a
- * FREE add-on: any madrasah with an active premium placement gets
- * the gold pin automatically; the map plan row exists so its price
- * can be set later if Moin ever wants to charge for it separately.
+ * (/admin/premium-plans) before going live. The map gold pin is
+ * FREE (price ৳0): a representative can request it on its own
+ * without any bKash/Nagad payment, and admin approval grants the
+ * gold pin for 30 days. Any madrasah with an active premium
+ * placement also gets the gold pin automatically; the map plan row
+ * exists so its price can be set later if Moin ever wants to
+ * charge for it separately.
  */
 class PremiumPlanSeeder extends Seeder
 {

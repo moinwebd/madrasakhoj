@@ -49,7 +49,7 @@
                     </td>
                     <td>
                         <span class="flex flex-wrap items-center gap-2">
-                            <a href="{{ route('admin.madrasahs.show', $m) }}" class="link text-sm">{{ __('ui.admin.view') }}</a>
+                            <a href="{{ route('admin.madrasahs.show', $m) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.admin.view') }}" title="{{ __('ui.admin.view') }}">@include('partials.icon', ['name' => 'eye'])</a>
                             <a href="{{ route('admin.madrasahs.edit', $m) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.common.edit') }}" title="{{ __('ui.common.edit') }}">@include('partials.icon', ['name' => 'edit'])</a>
                             @if($showVerify ?? false)
                                 @if($m->verified)

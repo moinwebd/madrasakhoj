@@ -7,6 +7,7 @@ use App\Http\Controllers\Representative\Concerns\ResolvesRepresentativeMadrasah;
 use App\Models\Job;
 use App\Models\Madrasah;
 use App\Support\AdminLog;
+use App\Support\HtmlSanitizer;
 use App\Support\Notify;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -150,14 +151,19 @@ class RepJobController extends Controller
     /** Same rules for creating and editing a job. */
     protected function validateJob(Request $request, Madrasah $madrasah): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'type' => ['nullable', 'string', 'max:100'],
             // The category must be one of the titles offered for THIS
             // madrasah's type (Qawmi titles for Qawmi, Alia titles for
             // Alia, common ones for all) — or left empty.
             'category' => ['nullable', 'string', Rule::in(Job::categoriesForType($madrasah->type))],
-            'description' => ['nullable', 'string', 'max:5000'],
+            // The description comes from the rich-text editor as HTML:
+            // the 10000 limit leaves room for formatting markup around
+            // the same ~5000 characters of text, and the sanitizer
+            // below strips everything outside the allowlist before
+            // the value is saved (store + update share this method).
+            'description' => ['nullable', 'string', 'max:10000'],
             'qualification' => ['nullable', 'string', 'max:500'],
             'gender_requirement' => ['nullable', 'string', Rule::in(Job::GENDER_REQUIREMENTS)],
             'vacancies' => ['nullable', 'integer', 'min:1', 'max:10000'],
@@ -166,5 +172,9 @@ class RepJobController extends Controller
             'deadline' => ['nullable', 'date', 'after_or_equal:today'],
             'contact' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $validated['description'] = HtmlSanitizer::sanitize($validated['description'] ?? null) ?: null;
+
+        return $validated;
     }
 }

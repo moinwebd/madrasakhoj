@@ -153,6 +153,7 @@ Route::get('/madrasahs/{slug}/jogajog/{channel}', [ContactClickController::class
 Route::middleware(['auth'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
 });
 
@@ -281,6 +282,7 @@ Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(f
     Route::get('/protinihi', [\App\Http\Controllers\Admin\RepresentativeController::class, 'index'])->name('admin.representatives.index');
     Route::post('/submissions/{submission}/approve', [AdminController::class, 'approveSubmission'])->name('admin.submissions.approve');
     Route::post('/submissions/{submission}/reject', [AdminController::class, 'rejectSubmission'])->name('admin.submissions.reject');
+    Route::delete('/submissions/{submission}', [AdminController::class, 'destroySubmission'])->name('admin.submissions.destroy');
     Route::post('/madrasahs/{madrasah}/verify', [AdminController::class, 'verifyMadrasah'])->name('admin.madrasahs.verify');
     Route::post('/jobs/{job}/approve', [AdminController::class, 'approveJob'])->name('admin.jobs.approve');
     Route::post('/jobs/{job}/reject', [AdminController::class, 'rejectJob'])->name('admin.jobs.reject');

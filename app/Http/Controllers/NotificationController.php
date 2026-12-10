@@ -14,6 +14,7 @@ use Illuminate\Notifications\DatabaseNotification;
  * Clicking a notification marks it read and sends the user to
  * the related item (admin/rep page stored in the notification
  * data); an unknown or foreign URL falls back to the list.
+ * Deleting is the same scope: destroy() 403s on anyone else's row.
  */
 class NotificationController extends Controller
 {
@@ -31,6 +32,19 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
         return back()->with('success', __('ui.notifications.all_read'));
+    }
+
+    public function destroy(Request $request, DatabaseNotification $notification)
+    {
+        if ($notification->notifiable_id !== $request->user()->id
+            || $notification->notifiable_type !== User::class) {
+            abort(403);
+        }
+
+        $notification->delete();
+
+        return redirect()->route('notifications.index')
+            ->with('success', __('ui.notifications.deleted'));
     }
 
     public function show(Request $request, DatabaseNotification $notification)

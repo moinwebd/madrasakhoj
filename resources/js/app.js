@@ -131,6 +131,154 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// Job description editor (Moin, 10 Dec 2026): hand-rolled
+// contenteditable toolbar — bold / italic / underline / bullet list /
+// numbered list / link only. No image button, no image upload, no
+// image paste: pasted HTML is stripped to the same allowlist the
+// server enforces (HtmlSanitizer), images are dropped on paste and on
+// submit, and file drops are blocked. The textarea stays the submitted
+// field and stays visible when JS is off; with JS the editor takes
+// over and copies its HTML into the textarea on submit.
+document.addEventListener('DOMContentLoaded', () => {
+    const editorWrap = document.querySelector('[data-job-editor]');
+    const textarea = document.querySelector('[data-editor-textarea]');
+    if (!editorWrap || !textarea) {
+        return;
+    }
+    const editor = editorWrap.querySelector('[data-editor-body]');
+    const form = textarea.closest('form');
+    if (!editor || !form) {
+        return;
+    }
+
+    const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'P', 'BR', 'A']);
+    const REMOVE_ENTIRELY = new Set([
+        'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT',
+        'BUTTON', 'IMG', 'VIDEO', 'AUDIO', 'SVG', 'MATH', 'LINK', 'META',
+        'TITLE', 'NOSCRIPT', 'TEMPLATE', 'SELECT', 'TEXTAREA', 'CANVAS',
+        'FRAME', 'FRAMESET',
+    ]);
+
+    // Strip a fragment to the allowlist (same rules as the server):
+    // dangerous tags go entirely, unknown tags are unwrapped so their
+    // text survives, divs become paragraphs, and only a safe href
+    // survives on links.
+    const cleanFragment = (root) => {
+        root.querySelectorAll('*').forEach((el) => {
+            if (REMOVE_ENTIRELY.has(el.tagName)) {
+                el.remove();
+                return;
+            }
+            let node = el;
+            if (node.tagName === 'DIV') {
+                const p = document.createElement('p');
+                p.replaceChildren(...node.childNodes);
+                node.replaceWith(p);
+                node = p;
+            }
+            if (!ALLOWED_TAGS.has(node.tagName)) {
+                node.replaceWith(...node.childNodes);
+                return;
+            }
+            [...node.attributes].forEach((attr) => {
+                if (node.tagName === 'A' && attr.name === 'href') {
+                    if (/^\s*(javascript|data|vbscript):/i.test(attr.value)) {
+                        node.removeAttribute('href');
+                    }
+                } else {
+                    node.removeAttribute(attr.name);
+                }
+            });
+        });
+        return root.innerHTML;
+    };
+
+    // Seed the editor from the textarea: stored HTML (edit, or a
+    // validation error round-trip) as-is; plain text escaped with
+    // <br> for its line breaks.
+    const raw = textarea.value;
+    if (/<(b|strong|i|em|u|ul|ol|li|p|br|a)(\s|\/?>)/i.test(raw)) {
+        editor.innerHTML = raw;
+    } else {
+        const tmp = document.createElement('div');
+        tmp.textContent = raw;
+        editor.innerHTML = tmp.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    editorWrap.hidden = false;
+    textarea.classList.add('hidden');
+
+    // Toolbar: execCommand for the six commands; the link button asks
+    // for a URL and refuses javascript:/data: schemes.
+    editorWrap.querySelectorAll('[data-editor-command]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const command = button.dataset.editorCommand;
+            editor.focus();
+            if (command === 'createLink') {
+                const url = window.prompt(button.dataset.editorLinkPrompt || '', 'https://');
+                if (!url) {
+                    return;
+                }
+                if (/^\s*(javascript|data|vbscript):/i.test(url)) {
+                    return;
+                }
+                document.execCommand('createLink', false, url.trim());
+            } else {
+                document.execCommand(command, false, null);
+            }
+            updatePressedStates();
+        });
+    });
+
+    const updatePressedStates = () => {
+        editorWrap.querySelectorAll('[data-editor-command]').forEach((button) => {
+            if (button.dataset.editorCommand === 'createLink') {
+                return;
+            }
+            try {
+                button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.editorCommand)));
+            } catch {
+                // Command state unsupported — the button still works.
+            }
+        });
+    };
+    editor.addEventListener('keyup', updatePressedStates);
+    editor.addEventListener('click', updatePressedStates);
+
+    // Paste: keep plain text, or HTML stripped to the allowlist —
+    // images (and scripts, iframes, on* attributes) never make it in.
+    editor.addEventListener('paste', (event) => {
+        event.preventDefault();
+        const clipboard = event.clipboardData;
+        if (!clipboard) {
+            return;
+        }
+        const html = clipboard.getData('text/html');
+        if (html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            document.execCommand('insertHTML', false, cleanFragment(tmp));
+        } else {
+            document.execCommand('insertText', false, clipboard.getData('text/plain'));
+        }
+    });
+
+    // Block file drops (e.g. dragging an image into the editor).
+    editor.addEventListener('drop', (event) => {
+        if (event.dataTransfer?.files?.length) {
+            event.preventDefault();
+        }
+    });
+
+    // On submit the editor HTML (cleaned once more) becomes the
+    // textarea value — the server sanitizes again before saving.
+    form.addEventListener('submit', () => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = editor.innerHTML;
+        textarea.value = cleanFragment(tmp);
+    });
+});
+
 // Scroll reveal: elements with [data-reveal] fade/slide in once when
 // they enter the viewport, staggered by their inline transition-delay.
 // .reveal-ready is added to <html> first, so nothing is ever hidden

@@ -32,7 +32,26 @@
     </div>
     <div>
         <label for="j-description" class="field-label">{{ __('ui.rep.job_description') }}</label>
-        <textarea id="j-description" name="description" rows="5" maxlength="5000" class="field">{{ old('description', $job?->description) }}</textarea>
+        {{-- Rich-text editor (Moin, 10 Dec 2026): bold / italic /
+             underline / lists / link only — no image button, no image
+             upload, no image paste. The toolbar + editable area are
+             hidden until the bundled JS enhances them; without JS the
+             plain textarea below stays usable. The textarea is the
+             field that is actually submitted — the JS copies the
+             editor HTML into it on submit. --}}
+        <div data-job-editor hidden>
+            <div class="editor-toolbar" role="toolbar" aria-label="{{ __('ui.jobs.editor_toolbar') }}">
+                <button type="button" class="editor-button" data-editor-command="bold" aria-label="{{ __('ui.jobs.editor_bold') }}" title="{{ __('ui.jobs.editor_bold') }}"><b>B</b></button>
+                <button type="button" class="editor-button" data-editor-command="italic" aria-label="{{ __('ui.jobs.editor_italic') }}" title="{{ __('ui.jobs.editor_italic') }}"><i>I</i></button>
+                <button type="button" class="editor-button" data-editor-command="underline" aria-label="{{ __('ui.jobs.editor_underline') }}" title="{{ __('ui.jobs.editor_underline') }}"><u>U</u></button>
+                <button type="button" class="editor-button" data-editor-command="insertUnorderedList" aria-label="{{ __('ui.jobs.editor_bullet_list') }}" title="{{ __('ui.jobs.editor_bullet_list') }}">•</button>
+                <button type="button" class="editor-button" data-editor-command="insertOrderedList" aria-label="{{ __('ui.jobs.editor_numbered_list') }}" title="{{ __('ui.jobs.editor_numbered_list') }}">1.</button>
+                <button type="button" class="editor-button" data-editor-command="createLink" data-editor-link-prompt="{{ __('ui.jobs.editor_link_prompt') }}" aria-label="{{ __('ui.jobs.editor_link') }}" title="{{ __('ui.jobs.editor_link') }}">{{ __('ui.jobs.editor_link') }}</button>
+            </div>
+            <div class="editor-body field" contenteditable="true" data-editor-body aria-label="{{ __('ui.rep.job_description') }}"></div>
+        </div>
+        <textarea id="j-description" name="description" rows="5" maxlength="10000" class="field" data-editor-textarea>{{ old('description', $job?->description) }}</textarea>
+        <p class="field-hint">{{ __('ui.jobs.editor_hint') }}</p>
         @error('description')<p class="field-error">{{ $message }}</p>@enderror
     </div>
     <div class="grid gap-4 sm:grid-cols-2">

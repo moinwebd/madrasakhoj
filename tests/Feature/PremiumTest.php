@@ -8,6 +8,7 @@ use App\Models\MadrasahRepresentative;
 use App\Models\PremiumPlan;
 use App\Models\PremiumRequest;
 use App\Models\User;
+use App\Support\Premium;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -78,6 +79,11 @@ class PremiumTest extends TestCase
     protected function homepagePlan(): PremiumPlan
     {
         return PremiumPlan::where('placement', 'homepage')->firstOrFail();
+    }
+
+    protected function mapPlan(): PremiumPlan
+    {
+        return PremiumPlan::where('placement', 'map')->firstOrFail();
     }
 
     protected function approveRequest(PremiumRequest $request): void
@@ -330,6 +336,93 @@ class PremiumTest extends TestCase
         $this->get(route('madrasahs.index'))->assertOk()
             ->assertSee($madrasah->displayName())
             ->assertSee('প্রিমিয়াম');
+    }
+
+    public function test_rep_premium_form_offers_free_map_pin_option(): void
+    {
+        $madrasah = $this->makeMadrasah();
+        $rep = $this->makeRep($madrasah);
+
+        $this->actingAs($rep)->get(route('rep.premium-requests.create', $madrasah))
+            ->assertOk()
+            ->assertSee('ম্যাপে সোনালি পিন (অ্যাড-অন)')
+            ->assertSee('ফ্রি')
+            ->assertSee('ম্যাপে সোনালি পিন ফ্রি');
+    }
+
+    public function test_map_pin_request_needs_no_payment_and_approval_gives_gold_pin(): void
+    {
+        $madrasah = $this->makeMadrasah(['latitude' => 24.7539, 'longitude' => 90.4071]);
+        $rep = $this->makeRep($madrasah);
+        $plan = $this->mapPlan();
+
+        // No pin yet: no active premium at all.
+        $this->assertFalse($madrasah->fresh()->mapMarker()['premium']);
+        $this->assertSame(0, Premium::activeRequests('map')->count());
+
+        // Rep requests the map pin with NO payment fields at all.
+        $this->actingAs($rep)->post(route('rep.premium-requests.store', $madrasah), [
+            'premium_plan_id' => $plan->id,
+        ])->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+
+        $request = PremiumRequest::firstOrFail();
+        $this->assertSame('pending', $request->status);
+        $this->assertNull($request->payment_method);
+        $this->assertNull($request->trx_id);
+
+        // A second map request while one is pending is blocked.
+        $this->actingAs($rep)->post(route('rep.premium-requests.store', $madrasah), [
+            'premium_plan_id' => $plan->id,
+        ])->assertRedirect()->assertSessionHas('error');
+        $this->assertSame(1, PremiumRequest::count());
+
+        // Pending: still no gold pin.
+        $this->assertFalse($madrasah->fresh()->mapMarker()['premium']);
+
+        // Admin approves without any payment to verify.
+        $this->approveRequest($request);
+        $this->assertSame(0, $request->fresh()->price_bdt);
+        $this->assertNotNull($request->fresh()->expires_at);
+
+        // Approved: the madrasah is in the active map requests and
+        // its map pin is gold. It takes no homepage/listing slot.
+        $this->assertTrue(Premium::activeRequests('map')->contains('madrasah_id', $madrasah->id));
+        $this->assertTrue($madrasah->fresh()->mapMarker()['premium']);
+        $this->assertSame(0, Premium::activeRequests('homepage')->count());
+    }
+
+    public function test_fourth_map_pin_approval_is_blocked(): void
+    {
+        $plan = $this->mapPlan();
+
+        for ($i = 1; $i <= 3; $i++) {
+            $madrasah = $this->makeMadrasah([
+                'name' => 'Pinned Madrasah '.$i,
+                'name_bn' => 'পিন করা মাদ্রাসা '.$i,
+                'slug' => 'pinned-madrasah-'.$i.'-'.uniqid(),
+            ]);
+            $this->activePremium($madrasah, $plan);
+        }
+        $this->assertSame(3, Premium::activeRequests('map')->count());
+
+        $fourth = $this->makeMadrasah([
+            'name' => 'Fourth Pinned Madrasah',
+            'name_bn' => 'চতুর্থ পিন করা মাদ্রাসা',
+            'slug' => 'fourth-pinned-madrasah-'.uniqid(),
+        ]);
+        $request = PremiumRequest::create([
+            'madrasah_id' => $fourth->id,
+            'premium_plan_id' => $plan->id,
+            'user_id' => $this->admin()->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.premium-requests.approve', $request))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+        $this->assertSame('pending', $request->fresh()->status);
+        $this->assertSame(3, Premium::activeRequests('map')->count());
     }
 
     public function test_district_top_premium_shows_on_district_page(): void

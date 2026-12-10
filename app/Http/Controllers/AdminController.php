@@ -32,6 +32,9 @@ class AdminController extends Controller
             'unverifiedMadrasahs' => Madrasah::where('verified', false)->get(),
             'pendingJobs' => Job::where('status', 'pending')->with('madrasah')->get(),
             'approvedJobs' => Job::where('status', 'approved')->count(),
+            // Dashboard redesign: the "total job postings" stat card
+            // needs every posting (pending + approved + rejected).
+            'totalJobs' => Job::count(),
             'flaggedMadrasahs' => Madrasah::whereNotNull('data_notes')->get(),
             'pendingSubmissions' => Submission::pending()->with(['district', 'madrasah'])
                 ->orderByDesc('created_at')->get(),
@@ -161,6 +164,20 @@ class AdminController extends Controller
         SubmissionReview::reject($submission, $request->user(), $request->input('admin_notes'));
 
         return back()->with('success', __('ui.flash.submission_rejected'));
+    }
+
+    /** Delete a rejected submission — only rejected ones can be removed (the record of a pending or approved submission must stay). */
+    public function destroySubmission(Submission $submission)
+    {
+        if ($submission->status !== 'rejected') {
+            abort(403);
+        }
+
+        $name = $submission->name_bn ?? $submission->name;
+        $submission->delete();
+        AdminLog::record('submission.delete', null, 'বাতিল জমা মুছে ফেলা হয়েছে: '.$name);
+
+        return back()->with('success', __('ui.flash.submission_deleted'));
     }
 
     /** Mark a madrasah verified (after the admin has checked the facts). */

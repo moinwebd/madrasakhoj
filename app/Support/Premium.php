@@ -85,7 +85,7 @@ class Premium
         return self::activeFor($madrasah) !== null;
     }
 
-    /** Plans a representative may request (active + not the map add-on). */
+    /** Plans a representative may request (active plans, including the free map pin). */
     public static function requestablePlans(): Collection
     {
         return PremiumPlan::active()

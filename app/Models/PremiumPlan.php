@@ -19,8 +19,10 @@ class PremiumPlan extends Model
         'map' => 'ম্যাপে সোনালি পিন (অ্যাড-অন)',
     ];
 
-    /** Placements a representative may request (map pin is a free add-on). */
-    public const REQUESTABLE_PLACEMENTS = ['homepage', 'listing', 'district'];
+    /** Placements a representative may request. The map pin is a
+     *  free add-on (price ৳0): it needs no bKash/Nagad payment —
+     *  admin approval alone grants the gold pin for its duration. */
+    public const REQUESTABLE_PLACEMENTS = ['homepage', 'listing', 'district', 'map'];
 
     protected $fillable = [
         'placement', 'name', 'price_bdt', 'duration_days', 'max_slots', 'is_active',

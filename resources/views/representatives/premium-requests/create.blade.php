@@ -39,6 +39,7 @@
                     <option value="{{ $plan->id }}" @selected(old('premium_plan_id') == $plan->id)>{{ $plan->name }} — {{ $plan->priceLabel() }} · {{ \App\Support\Numbers::format($plan->duration_days) }} {{ __('ui.premium.days') }}</option>
                 @endforeach
             </select>
+            <p class="field-hint">{{ __('ui.premium.map_free_note') }}</p>
             @error('premium_plan_id')<p class="field-error">{{ $message }}</p>@enderror
         </div>
 

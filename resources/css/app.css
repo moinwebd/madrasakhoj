@@ -174,6 +174,54 @@
         @apply mt-1 text-sm text-red-600;
     }
 
+    /* ---------- Job description editor (Moin, 10 Dec 2026) ----------
+       Hand-rolled contenteditable toolbar: bold / italic / underline /
+       lists / link only — no image button. Sage + warm stone tokens,
+       same as the rest of the form. */
+    .editor-toolbar {
+        @apply mb-2 flex flex-wrap gap-1;
+    }
+
+    .editor-button {
+        @apply min-h-9 min-w-9 cursor-pointer rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-sm font-semibold text-stone-700 transition-colors hover:border-emerald-700 hover:text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/20;
+    }
+
+    .editor-button[aria-pressed="true"] {
+        @apply border-emerald-700 bg-emerald-100 text-emerald-800;
+    }
+
+    .editor-body {
+        @apply min-h-32;
+    }
+
+    /* ---------- Sanitized rich text (job descriptions) ----------
+       The sanitizer only ever emits b / strong / i / em / u / ul /
+       ol / li / p / br / a, but Tailwind's preflight strips list
+       markers and paragraph spacing, so they are restored here. */
+    .rich-text ul {
+        @apply my-2 list-disc pl-5;
+    }
+
+    .rich-text ol {
+        @apply my-2 list-decimal pl-5;
+    }
+
+    .rich-text li {
+        @apply my-0.5;
+    }
+
+    .rich-text p {
+        @apply my-2;
+    }
+
+    .rich-text p:first-child {
+        @apply mt-0;
+    }
+
+    .rich-text a {
+        @apply font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-2 hover:text-emerald-900;
+    }
+
     /* ---------- Badges & chips ----------
        No solid saturated pills: every badge is a soft tint with muted
        text and a hairline ring, clearly readable but never shouting.

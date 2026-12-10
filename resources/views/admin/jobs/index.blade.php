@@ -71,7 +71,7 @@
                                     </form>
                                 </span>
                             @else
-                                <a href="{{ route('jobs.show', $job) }}" class="link text-sm">{{ __('ui.admin.view') }}</a>
+                                <a href="{{ route('jobs.show', $job) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.admin.view') }}" title="{{ __('ui.admin.view') }}">@include('partials.icon', ['name' => 'eye'])</a>
                             @endif
                         </td>
                     </tr>

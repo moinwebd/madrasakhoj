@@ -36,6 +36,7 @@
                     <th class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
                     <th>{{ __('ui.admin.col_reason') }}</th>
                     <th class="hidden lg:table-cell">{{ __('ui.admin.col_decided') }}</th>
+                    <th>{{ __('ui.admin.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,6 +57,13 @@
                             @endif
                         </td>
                         <td class="hidden text-stone-500 lg:table-cell">{{ $s->reviewed_at?->format('d/m/Y') ?? '—' }}</td>
+                        <td>
+                            <form action="{{ route('admin.submissions.destroy', $s) }}" method="POST" class="inline" data-confirm="{{ __('ui.admin.submission_delete_confirm') }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex items-center justify-center rounded-lg p-1.5 text-red-700 hover:bg-red-50" aria-label="{{ __('ui.common.delete') }}" title="{{ __('ui.common.delete') }}">@include('partials.icon', ['name' => 'delete'])</button>
+                            </form>
+                        </td>
                     </tr>
                 @endforeach
             </tbody>
