@@ -179,12 +179,18 @@
                 </div>
                 <div>
                     <label for="rep-password" class="field-label">{{ __('ui.admin.rep_password') }} *</label>
-                    <input id="rep-password" type="password" name="password" required minlength="8" class="field">
+                    <div class="relative">
+                        <input id="rep-password" type="password" name="password" required minlength="8" class="field pr-11">
+                        @include('partials.password-toggle')
+                    </div>
                     @error('password')<p class="field-error">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="rep-password-confirm" class="field-label">{{ __('ui.admin.rep_password_again') }} *</label>
-                    <input id="rep-password-confirm" type="password" name="password_confirmation" required minlength="8" class="field">
+                    <div class="relative">
+                        <input id="rep-password-confirm" type="password" name="password_confirmation" required minlength="8" class="field pr-11">
+                        @include('partials.password-toggle')
+                    </div>
                 </div>
                 <div>
                     <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.add_rep') }}</button>

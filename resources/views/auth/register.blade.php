@@ -37,14 +37,20 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="password" class="field-label">{{ __('ui.auth.password') }} *</label>
-                <input id="password" type="password" name="password" required minlength="8"
-                       class="field" autocomplete="new-password">
+                <div class="relative">
+                    <input id="password" type="password" name="password" required minlength="8"
+                           class="field pr-11" autocomplete="new-password">
+                    @include('partials.password-toggle')
+                </div>
                 <p class="mt-1 text-xs text-stone-500">{{ __('ui.auth.password_hint') }}</p>
             </div>
             <div>
                 <label for="password_confirmation" class="field-label">{{ __('ui.auth.password_again') }} *</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8"
-                       class="field" autocomplete="new-password">
+                <div class="relative">
+                    <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8"
+                           class="field pr-11" autocomplete="new-password">
+                    @include('partials.password-toggle')
+                </div>
             </div>
         </div>
 

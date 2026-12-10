@@ -285,21 +285,23 @@ class Phase2RepPortalTest extends TestCase
             ->assertNotFound();
     }
 
-    // --- Cover requests ---
+    // --- Cover uploads (direct since 10 Dec 2026: no approval) ---
 
-    public function test_cover_request_stays_pending_and_live_cover_unchanged(): void
+    public function test_rep_cover_upload_applies_live_without_approval(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
         $this->actingAs($rep)->post(route('rep.cover-requests.store', $madrasah), [
             'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ])->assertRedirect();
+        ])->assertRedirect()->assertSessionHas('success', __('ui.flash.cover_queued'));
 
-        $this->assertNull($madrasah->fresh()->cover_image_path);
-        $pending = CoverRequest::pending()->firstOrFail();
-        $this->assertSame('covers/pending/', substr($pending->path, 0, 15));
-        Storage::disk('public')->assertExists($pending->path);
+        // No pending request and no admin step — the live cover is set.
+        $this->assertSame(0, CoverRequest::pending()->count());
+        $fresh = $madrasah->fresh();
+        $this->assertNotNull($fresh->cover_image_path);
+        $this->assertSame('covers/', substr($fresh->cover_image_path, 0, 7));
+        Storage::disk('public')->assertExists($fresh->cover_image_path);
     }
 
     public function test_admin_approving_cover_request_swaps_live_cover(): void
@@ -307,11 +309,9 @@ class Phase2RepPortalTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->post(route('rep.cover-requests.store', $madrasah), [
-            'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ]);
-
-        $pending = CoverRequest::pending()->firstOrFail();
+        // Old pending request (filed before direct uploads): the
+        // admin review flow still handles it.
+        $pending = $this->makePendingRequest($madrasah, $rep, 'cover');
         $pendingPath = $pending->path;
 
         $this->actingAs($this->admin())
@@ -330,11 +330,7 @@ class Phase2RepPortalTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->post(route('rep.cover-requests.store', $madrasah), [
-            'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ]);
-
-        $pending = CoverRequest::pending()->firstOrFail();
+        $pending = $this->makePendingRequest($madrasah, $rep, 'cover');
 
         $this->actingAs($this->admin())
             ->post(route('admin.cover-requests.reject', $pending))
@@ -343,6 +339,24 @@ class Phase2RepPortalTest extends TestCase
         $this->assertSame('rejected', $pending->fresh()->status);
         $this->assertNull($madrasah->fresh()->cover_image_path);
         Storage::disk('public')->assertMissing($pending->path);
+    }
+
+    /** Fabricate a pre-change pending cover/logo request + its file. */
+    protected function makePendingRequest(Madrasah $madrasah, User $user, string $kind = 'cover'): CoverRequest
+    {
+        $base = $kind === 'logo' ? 'logos' : 'covers';
+        $path = $base.'/pending/test-'.uniqid().'.webp';
+        Storage::disk('public')->put($path, UploadedFile::fake()->image('x.jpg', 800, 600)->get());
+
+        return CoverRequest::create([
+            'madrasah_id' => $madrasah->id,
+            'user_id' => $user->id,
+            'path' => $path,
+            'width' => 800,
+            'height' => 600,
+            'status' => 'pending',
+            'kind' => $kind,
+        ]);
     }
 
     public function test_guest_cannot_upload_cover_request(): void

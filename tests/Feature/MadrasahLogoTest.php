@@ -18,13 +18,13 @@ use Tests\TestCase;
 /**
  * Madrasah logo: ONE logo per madrasah (not a gallery), shown in
  * the profile header overlapping the cover. Mirrors the cover
- * flow exactly: admin upload/remove, rep requests pending until
- * the admin approves, same table (kind 'logo'), same queued
- * compression — max 512px wide, WebP of 200 KB or less, and a
- * transparent PNG keeps its transparency. No logo in the seed
- * data — a profile without one shows the default icon, never a
- * fake logo; no cover shows a branded emerald band, never a
- * generic photo.
+ * flow: admin upload/remove, rep direct uploads (no approval since
+ * 10 Dec 2026, 200 KB cap), same queued compression — max 512px
+ * wide, WebP of 200 KB or less, and a transparent PNG keeps its
+ * transparency. No logo in the seed data — a profile without one
+ * shows the default icon, never a fake logo; no cover shows a
+ * branded emerald band, never a generic photo. Old pending logo
+ * requests can still be approved/rejected by the admin.
  */
 class MadrasahLogoTest extends TestCase
 {
@@ -329,21 +329,22 @@ class MadrasahLogoTest extends TestCase
             ->assertSee('property="og:image" content="http://localhost/storage/'.$path.'"', false);
     }
 
-    // --- Rep request flow (pending until admin approval) ---
+    // --- Rep direct uploads (no approval since 10 Dec 2026) ---
 
-    public function test_rep_logo_request_stays_pending_and_live_logo_unchanged(): void
+    public function test_rep_logo_upload_applies_live_without_approval(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
         $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ])->assertRedirect();
+        ])->assertRedirect()->assertSessionHas('success', __('ui.flash.logo_queued'));
 
-        $this->assertNull($madrasah->fresh()->logo_image_path);
-        $pending = CoverRequest::pending()->ofKind('logo')->firstOrFail();
-        $this->assertSame('logos/pending/', substr($pending->path, 0, 14));
-        Storage::disk('public')->assertExists($pending->path);
+        $this->assertSame(0, CoverRequest::pending()->ofKind('logo')->count());
+        $fresh = $madrasah->fresh();
+        $this->assertNotNull($fresh->logo_image_path);
+        $this->assertSame('logos/', substr($fresh->logo_image_path, 0, 6));
+        Storage::disk('public')->assertExists($fresh->logo_image_path);
     }
 
     public function test_admin_approving_logo_request_swaps_live_logo(): void
@@ -351,11 +352,9 @@ class MadrasahLogoTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
-            'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ]);
-
-        $pending = CoverRequest::pending()->ofKind('logo')->firstOrFail();
+        // Old pending request (filed before direct uploads): the
+        // admin review flow still handles it.
+        $pending = $this->makePendingRequest($madrasah, $rep, 'logo');
         $pendingPath = $pending->path;
 
         $this->actingAs($this->admin())
@@ -375,11 +374,7 @@ class MadrasahLogoTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
-            'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ]);
-
-        $pending = CoverRequest::pending()->ofKind('logo')->firstOrFail();
+        $pending = $this->makePendingRequest($madrasah, $rep, 'logo');
 
         $this->actingAs($this->admin())
             ->post(route('admin.cover-requests.reject', $pending))
@@ -390,7 +385,7 @@ class MadrasahLogoTest extends TestCase
         Storage::disk('public')->assertMissing($pending->path);
     }
 
-    public function test_rep_cannot_request_logo_for_other_madrasah(): void
+    public function test_rep_cannot_upload_logo_for_other_madrasah(): void
     {
         $mine = $this->makeMadrasah();
         $other = $this->makeMadrasah(['slug' => 'other-'.uniqid()]);
@@ -401,27 +396,54 @@ class MadrasahLogoTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_cover_and_logo_pending_requests_do_not_cancel_each_other(): void
+    public function test_cover_and_logo_uploads_do_not_clear_each_other(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        // A pending logo request survives a new cover upload, and a
-        // pending cover request survives a new logo upload.
+        // Uploading a logo then a cover leaves both live, and
+        // re-uploading the logo replaces only the logo.
         $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
         ]);
         $this->actingAs($rep)->post(route('rep.cover-requests.store', $madrasah), [
             'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
         ]);
-        $this->assertSame(1, CoverRequest::pending()->ofKind('logo')->count());
-        $this->assertSame(1, CoverRequest::pending()->ofKind('cover')->count());
+
+        $this->assertSame(0, CoverRequest::pending()->count());
+        $fresh = $madrasah->fresh();
+        $this->assertNotNull($fresh->logo_image_path);
+        $this->assertNotNull($fresh->cover_image_path);
+        $coverPath = $fresh->cover_image_path;
+        $logoPath = $fresh->logo_image_path;
 
         $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo2.png', 400, 400),
         ]);
-        $this->assertSame(1, CoverRequest::pending()->ofKind('logo')->count());
-        $this->assertSame(1, CoverRequest::pending()->ofKind('cover')->count());
+
+        $fresh = $madrasah->fresh();
+        $this->assertSame($coverPath, $fresh->cover_image_path, 'Cover untouched by a logo re-upload');
+        $this->assertNotSame($logoPath, $fresh->logo_image_path, 'Logo replaced');
+        Storage::disk('public')->assertMissing($logoPath, 'Old logo file deleted');
+        Storage::disk('public')->assertExists($fresh->logo_image_path);
+    }
+
+    /** Fabricate a pre-change pending cover/logo request + its file. */
+    protected function makePendingRequest(Madrasah $madrasah, User $user, string $kind = 'cover'): CoverRequest
+    {
+        $base = $kind === 'logo' ? 'logos' : 'covers';
+        $path = $base.'/pending/test-'.uniqid().'.webp';
+        Storage::disk('public')->put($path, UploadedFile::fake()->image('x.jpg', 800, 600)->get());
+
+        return CoverRequest::create([
+            'madrasah_id' => $madrasah->id,
+            'user_id' => $user->id,
+            'path' => $path,
+            'width' => 800,
+            'height' => 600,
+            'status' => 'pending',
+            'kind' => $kind,
+        ]);
     }
 
     // --- Logging ---

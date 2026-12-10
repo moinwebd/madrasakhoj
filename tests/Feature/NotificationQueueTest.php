@@ -295,7 +295,7 @@ class NotificationQueueTest extends TestCase
         });
     }
 
-    public function test_cover_request_notifies_admin_after_job_runs(): void
+    public function test_rep_cover_upload_applies_live_and_does_not_notify_admin(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
@@ -305,10 +305,11 @@ class NotificationQueueTest extends TestCase
                 'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
             ])->assertRedirect();
 
-        // Sync queue in tests: the job already ran, the pending
-        // cover exists, and the admin was notified.
-        $this->assertSame(1, $madrasah->coverRequests()->pending()->count());
-        $this->assertTrue($this->hasNotification($this->admin(), 'cover_request.new'));
+        // Direct uploads (10 Dec 2026): no pending request, no admin
+        // notification — the live cover is set by the job.
+        $this->assertSame(0, $madrasah->coverRequests()->pending()->count());
+        $this->assertFalse($this->hasNotification($this->admin(), 'cover_request.new'));
+        $this->assertNotNull($madrasah->fresh()->cover_image_path);
     }
 
     public function test_verification_request_notifies_admin(): void

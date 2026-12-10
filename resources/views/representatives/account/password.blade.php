@@ -15,17 +15,26 @@
     @method('PUT')
     <div>
         <label for="p-current" class="field-label">{{ __('ui.rep.current_password') }} *</label>
-        <input id="p-current" type="password" name="current_password" required autocomplete="current-password" class="field">
+        <div class="relative">
+            <input id="p-current" type="password" name="current_password" required autocomplete="current-password" class="field pr-11">
+            @include('partials.password-toggle')
+        </div>
         @error('current_password')<p class="field-error">{{ $message }}</p>@enderror
     </div>
     <div>
         <label for="p-new" class="field-label">{{ __('ui.rep.new_password') }} *</label>
-        <input id="p-new" type="password" name="password" required autocomplete="new-password" class="field">
+        <div class="relative">
+            <input id="p-new" type="password" name="password" required autocomplete="new-password" class="field pr-11">
+            @include('partials.password-toggle')
+        </div>
         @error('password')<p class="field-error">{{ $message }}</p>@enderror
     </div>
     <div>
         <label for="p-confirm" class="field-label">{{ __('ui.rep.new_password_confirmation') }} *</label>
-        <input id="p-confirm" type="password" name="password_confirmation" required autocomplete="new-password" class="field">
+        <div class="relative">
+            <input id="p-confirm" type="password" name="password_confirmation" required autocomplete="new-password" class="field pr-11">
+            @include('partials.password-toggle')
+        </div>
     </div>
     <button type="submit" class="btn-primary">{{ __('ui.rep.change_password_btn') }}</button>
 </form>

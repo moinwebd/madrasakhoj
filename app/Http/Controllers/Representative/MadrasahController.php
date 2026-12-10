@@ -41,10 +41,6 @@ class MadrasahController extends Controller
         return view('representatives.madrasah.branding', [
             'madrasahs' => $this->myMadrasahs($request),
             'madrasah' => $madrasah,
-            'pendingCoverRequests' => $madrasah->coverRequests()
-                ->pending()->ofKind('cover')->with('user')->orderByDesc('created_at')->get(),
-            'pendingLogoRequests' => $madrasah->coverRequests()
-                ->pending()->ofKind('logo')->with('user')->orderByDesc('created_at')->get(),
         ]);
     }
 }

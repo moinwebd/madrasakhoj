@@ -50,8 +50,11 @@
             </div>
             <div>
                 <label for="password" class="field-label">{{ __('ui.auth.password') }}</label>
-                <input id="password" type="password" name="password" required
-                       class="field" autocomplete="current-password">
+                <div class="relative">
+                    <input id="password" type="password" name="password" required
+                           class="field pr-11" autocomplete="current-password">
+                    @include('partials.password-toggle')
+                </div>
             </div>
             <label class="flex items-center gap-2 text-sm text-stone-600">
                 <input type="checkbox" name="remember"> {{ __('ui.auth.remember') }}

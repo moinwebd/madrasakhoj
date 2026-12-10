@@ -83,6 +83,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (repSidebarClose) repSidebarClose.addEventListener('click', () => setRepSidebar(false));
     if (repOverlay) repOverlay.addEventListener('click', () => setRepSidebar(false));
 
+    // Password show/hide toggles (eye icon, Moin 10 Dec 2026 — every
+    // password field). Each toggle button sits inside a `relative`
+    // wrapper next to its input (see partials/password-toggle). The
+    // button swaps the input type password <-> text and swaps the
+    // eye / eye-off icon, updating aria-pressed and the aria-label
+    // from its data-show-label / data-hide-label strings.
+    document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const input = toggle.closest('.relative')?.querySelector('input');
+            if (!input) {
+                return;
+            }
+            const isVisible = input.type === 'text';
+            input.type = isVisible ? 'password' : 'text';
+            toggle.setAttribute('aria-pressed', String(!isVisible));
+            const label = isVisible ? toggle.dataset.showLabel : toggle.dataset.hideLabel;
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+            toggle.querySelector('[data-password-icon-show]')?.classList.toggle('hidden', !isVisible);
+            toggle.querySelector('[data-password-icon-hide]')?.classList.toggle('hidden', isVisible);
+        });
+    });
+
     // Admin profile menu in the top header.
     const adminMenuToggle = document.querySelector('[data-admin-menu-toggle]');
     const adminMenu = document.querySelector('[data-admin-menu]');
