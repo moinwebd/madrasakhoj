@@ -111,12 +111,19 @@ class Madrasah extends Model
         return $this->hasMany(PremiumRequest::class)->orderByDesc('created_at');
     }
 
-    /** Currently active (approved + unexpired) premium requests. */
+    /**
+     * Currently active (approved + unexpired + on an ACTIVE plan)
+     * premium requests. The plan check is part of the definition:
+     * deactivating a plan ends the premium badge / gold pin at once
+     * (see isPremium()). This is the single "currently premium"
+     * definition — Premium::activeFor() applies the same rule.
+     */
     public function activePremiumRequests(): HasMany
     {
         return $this->hasMany(PremiumRequest::class)
             ->where('status', 'approved')
-            ->where('expires_at', '>', now());
+            ->where('expires_at', '>', now())
+            ->whereHas('plan', fn ($q) => $q->where('is_active', true));
     }
 
     /** True when the madrasah has any active premium placement. */
@@ -127,14 +134,6 @@ class Madrasah extends Model
         }
 
         return $this->activePremiumRequests()->exists();
-    }
-
-    /** The active premium request for one placement, if any. */
-    public function activePremiumFor(string $placement): ?PremiumRequest
-    {
-        return $this->activePremiumRequests()
-            ->whereHas('plan', fn ($q) => $q->where('placement', $placement))
-            ->with('plan')->first();
     }
 
     public function district(): BelongsTo
@@ -241,10 +240,20 @@ class Madrasah extends Model
     /**
      * Average rating (1-5) over APPROVED reviews only. Returns null when
      * there is no approved review — the profile then shows no rating at
-     * all, never a made-up number.
+     * all, never a made-up number. When the approvedReviews relation
+     * is already loaded (profile page), the collection is reused
+     * instead of running a second AVG query.
      */
     public function averageRating(): ?float
     {
+        if ($this->relationLoaded('approvedReviews')) {
+            if ($this->approvedReviews->isEmpty()) {
+                return null;
+            }
+
+            return round((float) $this->approvedReviews->avg('rating'), 1);
+        }
+
         $avg = $this->approvedReviews()->avg('rating');
 
         return $avg === null ? null : round((float) $avg, 1);
@@ -252,6 +261,10 @@ class Madrasah extends Model
 
     public function approvedReviewsCount(): int
     {
+        if ($this->relationLoaded('approvedReviews')) {
+            return $this->approvedReviews->count();
+        }
+
         return $this->approvedReviews()->count();
     }
 

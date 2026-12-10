@@ -123,6 +123,16 @@ class JobController extends Controller
             'message' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        // One application per phone per job within 30 days — a
+        // double-submit (or a repeat tap) must not spam the madrasah.
+        $recentDuplicate = JobApplication::where('job_id', $job->id)
+            ->where('phone', $validated['phone'])
+            ->where('created_at', '>=', now()->subDays(30))
+            ->exists();
+        if ($recentDuplicate) {
+            return back()->withInput()->with('error', 'এই ফোন নম্বর দিয়ে এই চাকরিতে গত ৩০ দিনের মধ্যে ইতিমধ্যে আবেদন করা হয়েছে।');
+        }
+
         $application = JobApplication::create(array_merge($validated, ['job_id' => $job->id]));
 
         // Admins + this madrasah's reps get an in-app notification;

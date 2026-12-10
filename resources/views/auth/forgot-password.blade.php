@@ -2,6 +2,7 @@
 
 @section('title', __('ui.auth.forgot_title'))
 @section('meta_description', __('ui.auth.forgot_meta'))
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <section class="card mx-auto max-w-md p-6 sm:p-8">

@@ -52,8 +52,8 @@
     --color-stone-200: #e2ddd0;
     --color-stone-300: #d3cdbb;
     --color-stone-400: #9d9684;
-    --color-stone-500: #7d7767;
-    --color-stone-600: #6a6355;
+    --color-stone-500: #6a6355;
+    --color-stone-600: #5d5646;
     --color-stone-700: #57503f;
     --color-stone-900: #2e2a22;
 
@@ -155,7 +155,7 @@
 
     /* ---------- Forms ---------- */
     .field {
-        @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] placeholder:text-stone-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 focus:outline-none;
+        @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] placeholder:text-stone-600 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 focus:outline-none;
     }
 
     select.field {
@@ -228,10 +228,6 @@
        Type/verified share the sage family (verified adds the check
        icon); level/admission share the pale-gold family; premium keeps
        a muted gold fill so it stays distinguishable. */
-    .badge {
-        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap;
-    }
-
     /* Badge base is repeated per variant: Tailwind v4 @apply cannot
        reference another custom component class. */
     .badge-type {
@@ -268,7 +264,7 @@
 
     /* ---------- Headings ---------- */
     .eyebrow {
-        @apply text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase;
+        @apply text-xs font-bold tracking-[0.14em] text-emerald-800 uppercase;
     }
 
     .section-title {
@@ -391,7 +387,7 @@
     }
 
     .admin-group {
-        @apply mt-5 px-3 text-[11px] font-bold tracking-[0.14em] text-emerald-300/70 uppercase;
+        @apply mt-5 px-3 text-[11px] font-bold tracking-[0.14em] text-emerald-300 uppercase;
     }
 
     .admin-link {

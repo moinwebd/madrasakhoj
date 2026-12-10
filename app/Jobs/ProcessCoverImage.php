@@ -28,6 +28,9 @@ use Illuminate\Support\Facades\Storage;
  * - a missing temp file means "already processed" — return;
  * - pending mode uses firstOrCreate on the output path, and the
  *   admin notification fires only when the row is new.
+ * - live mode applies only while the live image is still the one
+ *   the job was dispatched against (oldPath) — a newer upload that
+ *   already replaced it is never clobbered by an older job.
  *
  * Modes: 'live' (admin upload — replaces the live cover) and
  * 'pending' (rep upload — creates a pending CoverRequest; the
@@ -107,22 +110,41 @@ class ProcessCoverImage implements ShouldQueue
                 Notify::newCoverRequest($madrasah, $this->kind);
             }
         } else {
-            if ($this->kind === 'logo') {
-                $madrasah->update([
-                    'logo_image_path' => $cover['path'],
-                    'logo_image_width' => $cover['width'],
-                    'logo_image_height' => $cover['height'],
-                ]);
-            } else {
-                $madrasah->update([
-                    'cover_image_path' => $cover['path'],
-                    'cover_image_width' => $cover['width'],
-                    'cover_image_height' => $cover['height'],
-                ]);
-            }
+            // Live mode: apply ONLY if the live image is still the
+            // one this job was dispatched against. Two rapid uploads
+            // can finish out of order — if a newer upload already
+            // replaced the live image, this older job must not clobber
+            // it. Skip applying and clean up the output + temp files.
+            $livePath = $this->kind === 'logo'
+                ? $madrasah->logo_image_path
+                : $madrasah->cover_image_path;
 
-            // Deleting a missing file is a no-op, so a retry is safe.
-            CoverImage::delete($this->oldPath);
+            if ($livePath !== $this->oldPath) {
+                // ...unless this output IS the live image already: a
+                // retry after a successful apply re-creates the same
+                // output path, and deleting it would remove the live
+                // image. Leave it alone in that case.
+                if ($cover['path'] !== $livePath) {
+                    $disk->delete($cover['path']);
+                }
+            } else {
+                if ($this->kind === 'logo') {
+                    $madrasah->update([
+                        'logo_image_path' => $cover['path'],
+                        'logo_image_width' => $cover['width'],
+                        'logo_image_height' => $cover['height'],
+                    ]);
+                } else {
+                    $madrasah->update([
+                        'cover_image_path' => $cover['path'],
+                        'cover_image_width' => $cover['width'],
+                        'cover_image_height' => $cover['height'],
+                    ]);
+                }
+
+                // Deleting a missing file is a no-op, so a retry is safe.
+                CoverImage::delete($this->oldPath);
+            }
         }
 
         $disk->delete($this->tempPath);

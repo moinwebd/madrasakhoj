@@ -82,19 +82,34 @@ class AdminAuthController extends Controller
         $request->session()->regenerate();
 
         $intended = $request->session()->pull('url.intended');
-        if (is_string($intended) && $this->isAdminUrl($intended)) {
+        if (is_string($intended) && $this->isAdminUrl($intended, $request->getHost())) {
             return redirect()->to($intended);
         }
 
         return redirect()->route('admin.dashboard');
     }
 
-    /** True when the URL's path is the admin panel or below it. */
-    private function isAdminUrl(string $url): bool
+    /**
+     * True when the URL's path is the admin panel or below it AND
+     * the URL is on this host (relative, or an absolute URL to the
+     * same host). url.intended is set server-side, but a host check
+     * is cheap defense-in-depth: an absolute URL to another host
+     * must never redirect an admin away after login.
+     */
+    private function isAdminUrl(string $url, ?string $host = null): bool
     {
         $path = parse_url($url, PHP_URL_PATH) ?? '';
         $prefix = '/'.config('admin.path');
 
-        return $path === $prefix || str_starts_with($path, $prefix.'/');
+        if ($path !== $prefix && ! str_starts_with($path, $prefix.'/')) {
+            return false;
+        }
+
+        $urlHost = parse_url($url, PHP_URL_HOST);
+        if ($urlHost === null || $urlHost === '') {
+            return true;
+        }
+
+        return strtolower($urlHost) === strtolower($host ?? request()->getHost());
     }
 }

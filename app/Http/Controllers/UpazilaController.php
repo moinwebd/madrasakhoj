@@ -16,12 +16,12 @@ class UpazilaController extends Controller
         // Premium top slots for THIS upazila (district placement, max
         // 3) — above the list, excluded from the paginated list.
         $orderedPremiumIds = Premium::activeRequests('district', null, $upazila->id)->pluck('madrasah_id')->all();
-        $premiumMadrasahs = Madrasah::with(['district', 'division'])
+        $premiumMadrasahs = Madrasah::with(['district', 'division', 'upazila'])
             ->where('verified', true)->where('upazila_id', $upazila->id)
             ->whereIn('id', $orderedPremiumIds)->get()
             ->sortBy(fn (Madrasah $m) => array_search($m->id, $orderedPremiumIds))->values();
 
-        $madrasahs = Madrasah::with(['district', 'division'])
+        $madrasahs = Madrasah::with(['district', 'division', 'upazila'])
             ->where('verified', true)->where('upazila_id', $upazila->id)
             ->when($premiumMadrasahs->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $premiumMadrasahs->pluck('id')->all()))
             ->orderBy('name_bn')->paginate(12);

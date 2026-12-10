@@ -36,7 +36,7 @@
     <form action="{{ route('madrasahs.index') }}" method="GET" class="mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(18,42,30,0.22)] focus-within:ring-2 focus-within:ring-amber-300/80 sm:flex-row sm:items-center" role="search">
         <label class="flex min-w-0 flex-1 items-center gap-2.5 px-2">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" name="q" placeholder="{{ __('ui.home.search_placeholder') }}" class="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-stone-900 placeholder:text-stone-400 focus:outline-none" aria-label="{{ __('ui.home.search_aria') }}">
+            <input type="text" name="q" placeholder="{{ __('ui.home.search_placeholder') }}" class="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-stone-900 placeholder:text-stone-600 focus:outline-none" aria-label="{{ __('ui.home.search_aria') }}">
         </label>
         <span class="hidden h-8 w-px bg-stone-200 sm:block" aria-hidden="true"></span>
         <select name="district" class="rounded-xl bg-emerald-50/70 px-3 py-3 text-[15px] text-stone-900 focus:outline-none sm:max-w-56" aria-label="{{ __('ui.home.district_aria') }}">
@@ -172,7 +172,7 @@
                 <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach($divisionDistricts as $district)
                     <li>
-                        <a href="{{ route('districts.show', $district->slug) }}" class="text-[15px] font-semibold text-emerald-900 underline-offset-4 hover:text-emerald-700 hover:underline">{{ $district->displayName() }} <span class="font-normal text-stone-400">({{ \App\Support\Numbers::format($district->madrasahs_count) }})</span></a>
+                        <a href="{{ route('districts.show', $district->slug) }}" class="text-[15px] font-semibold text-emerald-900 underline-offset-4 hover:text-emerald-700 hover:underline">{{ $district->displayName() }} <span class="font-normal text-stone-600">({{ \App\Support\Numbers::format($district->madrasahs_count) }})</span></a>
                     </li>
                     @endforeach
                 </ul>

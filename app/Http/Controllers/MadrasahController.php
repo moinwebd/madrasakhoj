@@ -43,7 +43,8 @@ class MadrasahController extends Controller
             // only — the 3 without coordinates get no pin at all.
             'mapMarkers' => Madrasah::where('verified', true)
                 ->whereNotNull('latitude')->whereNotNull('longitude')
-                ->with('activePremiumRequests')
+                ->with(['district:id,name_en,name_bn,slug', 'activePremiumRequests'])
+                ->select(['id', 'slug', 'name', 'name_bn', 'type', 'district_id', 'latitude', 'longitude'])
                 ->orderBy('name_bn')->get()
                 ->map(fn (Madrasah $m) => $m->mapMarker())->values()->all(),
             // Premium listings (homepage placement, max 3).
@@ -54,7 +55,7 @@ class MadrasahController extends Controller
     /** Listing page with all filters. Only verified madrasahs are public. */
     public function index(Request $request)
     {
-        $query = Madrasah::with(['district', 'division', 'activePremiumRequests'])->where('verified', true);
+        $query = Madrasah::with(['district', 'division', 'upazila', 'activePremiumRequests'])->where('verified', true);
 
         if ($request->filled('q')) {
             // Banglish search (token-based, spelling variants,
@@ -193,12 +194,12 @@ class MadrasahController extends Controller
         // Premium top slots for THIS district (district placement, max
         // 3) — shown above the list, excluded from the paginated list.
         $orderedPremiumIds = Premium::activeRequests('district', $district->id)->pluck('madrasah_id')->all();
-        $premiumMadrasahs = Madrasah::with(['district', 'division'])
+        $premiumMadrasahs = Madrasah::with(['district', 'division', 'upazila'])
             ->where('verified', true)->where('district_id', $district->id)
             ->whereIn('id', $orderedPremiumIds)->get()
             ->sortBy(fn (Madrasah $m) => array_search($m->id, $orderedPremiumIds))->values();
 
-        $madrasahs = Madrasah::with(['district', 'division'])
+        $madrasahs = Madrasah::with(['district', 'division', 'upazila'])
             ->where('verified', true)->where('district_id', $district->id)
             ->when($premiumMadrasahs->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $premiumMadrasahs->pluck('id')->all()))
             ->orderBy('name_bn')->paginate(12);

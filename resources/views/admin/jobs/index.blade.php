@@ -39,12 +39,12 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>{{ __('ui.admin.col_title') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.col_madrasah') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.col_category') }}</th>
-                    <th class="hidden lg:table-cell">{{ __('ui.admin.col_deadline') }}</th>
-                    <th>{{ __('ui.admin.col_status') }}</th>
-                    <th>{{ __('ui.admin.col_actions') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_title') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_madrasah') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_category') }}</th>
+                    <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_deadline') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_status') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>

@@ -15,7 +15,7 @@
                 <li class="timeline-item">
                     <p class="text-sm font-semibold text-emerald-950">{{ \Illuminate\Support\Facades\Lang::has('ui.activity.'.$log->action) ? __('ui.activity.'.$log->action) : $log->action }}</p>
                     @if($log->description)<p class="text-sm text-stone-600">{{ $log->description }}</p>@endif
-                    <p class="mt-0.5 text-xs text-stone-400">{{ $log->user?->name ?? __('ui.common.system') }} · {{ $log->created_at->format('d/m/Y H:i') }}{{ $log->ip ? ' · '.$log->ip : '' }}</p>
+                    <p class="mt-0.5 text-xs text-stone-600">{{ $log->user?->name ?? __('ui.common.system') }} · {{ $log->created_at->format('d/m/Y H:i') }}{{ $log->ip ? ' · '.$log->ip : '' }}</p>
                 </li>
             @endforeach
         </ul>

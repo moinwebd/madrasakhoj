@@ -2,6 +2,7 @@
 
 @section('title', __('ui.claim.title', ['name' => $madrasah->displayName()]))
 @section('meta_description', __('ui.claim.meta'))
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <section class="card mx-auto max-w-2xl p-6 sm:p-8">

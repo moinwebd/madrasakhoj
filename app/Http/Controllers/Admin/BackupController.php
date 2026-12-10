@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Artisan;
 
 /**
  * Backup & restore (Phase 3). Backups live in
- * storage/app/private/backups/ — never public. Download and restore
- * are admin-only; restore replaces the whole database and needs the
+ * storage/app/private/backups/ — never public. Download, create and
+ * restore are super_admin-only (a full database dump is as sensitive
+ * as a restore); restore replaces the whole database and needs the
  * confirmation checkbox.
  */
 class BackupController extends Controller
@@ -23,8 +24,15 @@ class BackupController extends Controller
         ]);
     }
 
-    public function download(string $name)
+    public function download(Request $request, string $name)
     {
+        // A full database backup is as sensitive as a restore —
+        // super_admin only. Other admins get a 404 (same as an
+        // unknown URL).
+        if (! $request->user()?->isSuperAdmin()) {
+            abort(404);
+        }
+
         $path = Backup::resolvePath($name);
         if ($path === null) {
             abort(404);
@@ -72,8 +80,14 @@ class BackupController extends Controller
     }
 
     /** Create a backup now (runs the artisan command). */
-    public function create()
+    public function create(Request $request)
     {
+        // Creating a backup produces a full database dump —
+        // super_admin only, like download and restore.
+        if (! $request->user()?->isSuperAdmin()) {
+            abort(404);
+        }
+
         // A failed backup must show a clear message, never a raw
         // 500 / SQLSTATE page (that is the "MySQL error" admins
         // used to see when mysqldump or the database was unhappy).

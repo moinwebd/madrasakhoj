@@ -88,9 +88,9 @@
 <article class="card mt-3 overflow-hidden">
     <div class="relative">
         @if($madrasah->coverImageUrl())
-            @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'aspect-[16/7] w-full object-cover sm:aspect-[16/5]'])
+            @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'aspect-[16/7] w-full object-cover sm:aspect-[16/5]', 'lazy' => false, 'fetchpriority' => 'high'])
         @else
-            <div data-cover-fallback class="flex aspect-[16/7] w-full items-center justify-center bg-emerald-900 sm:aspect-[16/5]" role="img" aria-label="{{ __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]) }}">
+            <div class="flex aspect-[16/7] w-full items-center justify-center bg-emerald-900 sm:aspect-[16/5]" role="img" aria-label="{{ __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]) }}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" class="h-20 w-20 text-white/10 sm:h-28 sm:w-28" aria-hidden="true"><path d="M32 4c.8 2.6 3.4 4.4 3.4 7H28.6C28.6 8.4 31.2 6.6 32 4zM32 13c-8.2 4.2-14 9.4-14 16.4h28C46 22.4 40.2 17.2 32 13zM13 31h38v21a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V31zM6 19h4v33H6V19zm48 0h4v33h-4V19zM28 40a4 4 0 0 1 8 0v12h-8V40z"/></svg>
             </div>
         @endif
@@ -241,7 +241,7 @@
 
             @if($averageRating !== null)
                 <p class="mt-3 text-lg">
-                    <span class="font-bold text-amber-600">{{ str_repeat('★', (int) round($averageRating)) }}{{ str_repeat('☆', 5 - (int) round($averageRating)) }}</span>
+                    <span class="font-bold text-amber-900">{{ str_repeat('★', (int) round($averageRating)) }}{{ str_repeat('☆', 5 - (int) round($averageRating)) }}</span>
                     <span class="font-bold">{{ \App\Support\Numbers::format(number_format($averageRating, 1)) }}</span>
                     <span class="text-sm text-stone-500">({{ trans_choice('ui.counts.reviews', $reviewsCount, ['count' => \App\Support\Numbers::format($reviewsCount)]) }})</span>
                 </p>
@@ -255,8 +255,8 @@
                         <li class="rounded-xl bg-stone-50 p-4 ring-1 ring-line">
                             <p class="text-sm">
                                 <span class="font-bold text-emerald-900">{{ $review->name }}</span>
-                                <span class="ml-2 font-bold text-amber-600">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
-                                <span class="ml-2 text-stone-400">{{ $review->created_at->format('d/m/Y') }}</span>
+                                <span class="ml-2 font-bold text-amber-900">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                                <span class="ml-2 text-stone-600">{{ $review->created_at->format('d/m/Y') }}</span>
                             </p>
                             <p class="mt-2">{{ $review->comment }}</p>
                         </li>

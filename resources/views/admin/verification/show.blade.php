@@ -43,7 +43,7 @@
                 @if($madrasah->verified)
                     <form action="{{ route('admin.madrasahs.unverify', $madrasah) }}" method="POST" class="inline-flex flex-wrap items-center gap-2">
                         @csrf
-                        <input type="text" name="notes" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field w-auto py-1.5 text-sm">
+                        <input type="text" name="notes" aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field w-auto py-1.5 text-sm">
                         <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.unverify') }}</button>
                     </form>
                 @else
@@ -108,7 +108,8 @@
             @endif
             <form action="{{ route('admin.madrasahs.cover.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
                 @csrf
-                <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+                <label for="cover-upload" class="sr-only">{{ __('ui.admin.cover_title') }}</label>
+                <input type="file" id="cover-upload" name="cover" accept="image/jpeg,image/png,image/webp" required class="text-sm">
                 <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.upload_cover') }}</button>
             </form>
             @error('cover')<p class="field-error">{{ $message }}</p>@enderror
@@ -136,7 +137,8 @@
             @endif
             <form action="{{ route('admin.madrasahs.logo.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
                 @csrf
-                <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+                <label for="logo-upload" class="sr-only">{{ __('ui.admin.logo_title') }}</label>
+                <input type="file" id="logo-upload" name="logo" accept="image/jpeg,image/png,image/webp" required class="text-sm">
                 <button type="submit" class="btn-primary btn-sm">{{ __('ui.admin.upload_logo') }}</button>
             </form>
             @error('logo')<p class="field-error">{{ $message }}</p>@enderror
@@ -208,7 +210,7 @@
                     @foreach($madrasah->verificationHistories as $h)
                         <li class="timeline-item">
                             <p class="text-sm font-semibold text-emerald-950">{{ $h->actionLabel() }}</p>
-                            <p class="text-xs text-stone-400">{{ $h->user?->name ?? __('ui.common.system') }} · {{ $h->created_at->format('d/m/Y H:i') }}</p>
+                            <p class="text-xs text-stone-600">{{ $h->user?->name ?? __('ui.common.system') }} · {{ $h->created_at->format('d/m/Y H:i') }}</p>
                             @if($h->notes)<p class="mt-1 text-sm text-stone-600">{{ $h->notes }}</p>@endif
                         </li>
                     @endforeach

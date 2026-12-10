@@ -39,7 +39,7 @@
                         </form>
                         <form action="{{ route('admin.premium-requests.reject', $premiumRequest) }}" method="POST" class="inline-flex items-center gap-2">
                             @csrf
-                            <input name="admin_notes" type="text" maxlength="1000" placeholder="{{ __('ui.premium.reject_note_placeholder') }}" class="field py-1.5 text-sm">
+                            <input name="admin_notes" type="text" maxlength="1000" aria-label="{{ __('ui.premium.reject_note_placeholder') }}" placeholder="{{ __('ui.premium.reject_note_placeholder') }}" class="field py-1.5 text-sm">
                             <button type="submit" class="btn-outline-danger btn-sm">{{ __('ui.premium.reject') }}</button>
                         </form>
                     </div>
@@ -66,7 +66,7 @@
                     @if($premiumRequest->price_bdt !== null)
                         · {{ __('ui.premium.price') }}: ৳{{ \App\Support\Numbers::format($premiumRequest->price_bdt) }}
                     @endif
-                    <span class="text-xs text-stone-400">· {{ $premiumRequest->reviewedBy?->name ?? '' }} {{ $premiumRequest->reviewed_at?->format('d/m/Y') }}</span>
+                    <span class="text-xs text-stone-600">· {{ $premiumRequest->reviewedBy?->name ?? '' }} {{ $premiumRequest->reviewed_at?->format('d/m/Y') }}</span>
                 </li>
             @endforeach
         </ul>

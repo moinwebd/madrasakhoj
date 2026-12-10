@@ -7,7 +7,6 @@ use App\Models\MadrasahRepresentative;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Approve / reject a submission — the ONE code path used by the
@@ -101,15 +100,10 @@ class SubmissionReview
      */
     protected static function createMadrasahFromSubmission(Submission $submission): Madrasah
     {
-        $slug = Str::slug($submission->name ?: $submission->name_bn ?: 'madrasah');
-        if ($slug === '') {
-            $slug = 'madrasah-' . $submission->id;
-        }
-        $base = $slug;
-        $i = 2;
-        while (Madrasah::where('slug', $slug)->exists()) {
-            $slug = $base . '-' . $i++;
-        }
+        $slug = UniqueSlug::make(
+            $submission->name ?: $submission->name_bn,
+            'madrasah-'.$submission->id
+        );
 
         $district = $submission->district;
 

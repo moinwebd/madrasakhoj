@@ -17,14 +17,18 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
+     * is_admin and role are deliberately NOT here (audit hardening
+     * W2-L6c): no request input or factory state may ever flip a
+     * user into an admin by mass assignment. Set them by direct
+     * attribute assignment (see RepRegistrationController,
+     * Admin\RepresentativeController, AdminUserSeeder).
+     *
      * @var list<string>
      */
     protected $fillable = [
         'name',
         'email',
         'password',
-        'is_admin',
-        'role',
     ];
 
     /**

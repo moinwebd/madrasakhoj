@@ -10,6 +10,7 @@ use App\Support\AdminLog;
 use App\Support\Notify;
 use App\Support\Premium;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Premium request review (admin only). The admin verifies the
@@ -78,36 +79,52 @@ class PremiumRequestController extends Controller
         }
 
         $madrasah = $premiumRequest->madrasah;
+
+        // The slot check + approval are one transaction, with the plan
+        // row locked — two admins approving at once must not both see
+        // the last free slot and oversell it.
+        $error = DB::transaction(function () use ($premiumRequest, $madrasah, $request) {
+            $plan = PremiumPlan::whereKey($premiumRequest->premium_plan_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check everything at approval time — a madrasah may have
+            // been unverified, or the slots filled, since the request.
+            if (! $madrasah->verified) {
+                return __('ui.premium.not_verified');
+            }
+
+            if (! $plan->is_active) {
+                return __('ui.premium.plan_inactive');
+            }
+
+            if (Premium::activeFor($madrasah, $plan->placement) !== null) {
+                return __('ui.premium.already_active');
+            }
+
+            if (! Premium::slotsAvailableFor($plan, $madrasah)) {
+                return __('ui.premium.slots_full');
+            }
+
+            $premiumRequest->update([
+                'status' => 'approved',
+                // Price is snapshotted from the plan NOW — never from input.
+                'price_bdt' => $plan->price_bdt,
+                'starts_at' => now(),
+                'expires_at' => now()->addDays($plan->duration_days),
+                'admin_notes' => $request->input('admin_notes', $premiumRequest->admin_notes),
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+
+            return null;
+        });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
+
         $plan = $premiumRequest->plan;
-
-        // Re-check everything at approval time — a madrasah may have
-        // been unverified, or the slots filled, since the request.
-        if (! $madrasah->verified) {
-            return back()->with('error', __('ui.premium.not_verified'));
-        }
-
-        if (! $plan->is_active) {
-            return back()->with('error', __('ui.premium.plan_inactive'));
-        }
-
-        if (Premium::activeFor($madrasah, $plan->placement) !== null) {
-            return back()->with('error', __('ui.premium.already_active'));
-        }
-
-        if (! Premium::slotsAvailableFor($plan, $madrasah)) {
-            return back()->with('error', __('ui.premium.slots_full'));
-        }
-
-        $premiumRequest->update([
-            'status' => 'approved',
-            // Price is snapshotted from the plan NOW — never from input.
-            'price_bdt' => $plan->price_bdt,
-            'starts_at' => now(),
-            'expires_at' => now()->addDays($plan->duration_days),
-            'admin_notes' => $request->input('admin_notes', $premiumRequest->admin_notes),
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
 
         AdminLog::record(
             'premium-request.approve',

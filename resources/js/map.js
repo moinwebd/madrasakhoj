@@ -82,9 +82,9 @@ function initLeafletMaps() {
                 m.premium === true
                     ? L.circleMarker([lat, lng], {
                           radius: 11,
-                          color: '#92400e',
+                          color: '#c08a2d',
                           weight: 2,
-                          fillColor: '#f59e0b',
+                          fillColor: '#d9a94e',
                           fillOpacity: 0.95,
                       }).addTo(map)
                     : L.marker([lat, lng], { icon: brandPin }).addTo(map);

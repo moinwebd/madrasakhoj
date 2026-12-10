@@ -254,7 +254,10 @@ class CoverImageTest extends TestCase
         $this->get(route('madrasahs.show', $madrasah->slug))
             ->assertOk()
             ->assertSee($path)
-            ->assertSee('loading="lazy"', false)
+            // The profile cover is the above-the-fold LCP image: eager
+            // with fetchpriority="high", never lazy-loaded.
+            ->assertDontSee('loading="lazy"', false)
+            ->assertSee('fetchpriority="high"', false)
             ->assertSee('property="og:image" content="http://localhost/storage/' . $path . '"', false);
 
         $this->get(route('madrasahs.index'))

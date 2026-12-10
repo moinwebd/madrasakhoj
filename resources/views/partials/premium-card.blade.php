@@ -7,7 +7,7 @@
     <span class="absolute inset-x-0 top-0 h-1 bg-amber-400" aria-hidden="true"></span>
     @if($madrasah->coverImageUrl())
         <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="block" tabindex="-1" aria-hidden="true">
-            @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full object-cover'])
+            @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => '', 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full object-cover'])
         </a>
     @endif
     <div class="flex flex-1 flex-col p-5">

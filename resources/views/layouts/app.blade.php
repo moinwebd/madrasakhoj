@@ -24,14 +24,19 @@
          invent one). A page may override via @section('og_image', ...). --}}
     <meta property="og:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
     <meta property="og:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image:width" content="1493">
+    <meta property="og:image:height" content="640">
+    <meta property="og:site_name" content="MadrasaKhoj">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('og_title', trim($__env->yieldContent('title', __('ui.seo.site_title'))))">
+    <meta name="twitter:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', __('ui.seo.site_desc'))))">
     <meta name="twitter:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
     <meta name="twitter:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icon-192.png') }}">
     {{-- PWA: installable on the home screen (manifest + theme color). --}}
-    <meta name="theme-color" content="#065f46">
+    <meta name="theme-color" content="#2f6b52">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     {{-- Bengali type: Hind Siliguri (Bengali + Latin) with Noto Sans
          Bengali as fallback; Manrope for the Latin brand line
@@ -52,6 +57,9 @@
             ['route' => 'notices.index', 'label' => __('ui.nav.notices'), 'active' => request()->routeIs('notices.index')],
             ['route' => 'submissions.create', 'label' => __('ui.nav.submit_madrasah'), 'active' => request()->routeIs('submissions.create', 'submissions.store')],
         ];
+        // Unread notification count, computed once per page and reused
+        // by both the desktop bell and the mobile menu below.
+        $unreadCount = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
     @endphp
     <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -72,8 +80,7 @@
 
             <div class="hidden items-center gap-2 lg:flex">
                 @auth
-                    @php($unreadCount = auth()->user()->unreadNotifications()->count())
-                    <a href="{{ route('notifications.index') }}" data-unread-count="{{ $unreadCount }}" aria-label="{{ __('ui.nav.notifications') }}" class="nav-link relative inline-flex items-center gap-1.5 @if(request()->routeIs('notifications.*')) nav-link-active @endif">
+                    <a href="{{ route('notifications.index') }}" aria-label="{{ __('ui.nav.notifications') }}" class="nav-link relative inline-flex items-center gap-1.5 @if(request()->routeIs('notifications.*')) nav-link-active @endif">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                         <span class="sr-only">{{ __('ui.nav.notifications') }}</span>
                         @if($unreadCount > 0)
@@ -121,8 +128,8 @@
                 @auth
                     <a href="{{ route('notifications.index') }}" class="nav-link flex items-center justify-between @if(request()->routeIs('notifications.*')) nav-link-active @endif">
                         <span>{{ __('ui.nav.notifications') }}</span>
-                        @if(auth()->user()->unreadNotifications()->count() > 0)
-                            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-semibold text-emerald-950">{{ auth()->user()->unreadNotifications()->count() }}</span>
+                        @if($unreadCount > 0)
+                            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-xs font-semibold text-emerald-950">{{ $unreadCount }}</span>
                         @endif
                     </a>
                     @if(auth()->user()->is_admin)
@@ -188,7 +195,7 @@
             </div>
         </div>
         <div class="border-t border-line">
-            <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm leading-relaxed text-stone-400"><span>{{ __('ui.site_name') }} — madrasakhoj.com</span><a href="{{ route('madrasahs.index') }}" class="font-semibold text-emerald-800 hover:text-emerald-900">{{ __('ui.common.all_madrasahs') }} →</a></p>
+            <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm leading-relaxed text-stone-600"><span>{{ __('ui.site_name') }} — madrasakhoj.com</span><a href="{{ route('madrasahs.index') }}" class="font-semibold text-emerald-800 hover:text-emerald-900">{{ __('ui.common.all_madrasahs') }} →</a></p>
         </div>
     </footer>
 </body>

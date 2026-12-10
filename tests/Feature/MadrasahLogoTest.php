@@ -313,7 +313,7 @@ class MadrasahLogoTest extends TestCase
         $this->get(route('madrasahs.show', $madrasah->slug))
             ->assertOk()
             ->assertSee('data-logo-fallback', false)
-            ->assertSee('data-cover-fallback', false)
+            ->assertDontSee('data-cover-fallback', false)
             ->assertDontSee('storage/logos')
             ->assertDontSee('storage/covers');
     }

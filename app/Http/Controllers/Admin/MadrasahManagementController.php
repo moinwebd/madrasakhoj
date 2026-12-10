@@ -9,10 +9,12 @@ use App\Models\Report;
 use App\Models\Submission;
 use App\Support\AdminLog;
 use App\Support\SubmissionReview;
+use App\Support\UpdateRequestFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * Madrasah Management — separate table pages (not one giant page):
@@ -227,31 +229,20 @@ class MadrasahManagementController extends Controller
 
     public function update(Request $request, Madrasah $madrasah)
     {
-        $validated = $request->validate([
+        // Admin-only fields live here; every field a rep can also
+        // propose shares ONE rule set with the rep path
+        // (UpdateRequestFields::rules()) — a single limit per field,
+        // so an approved rep value can never brick a later admin edit.
+        $validated = $request->validate(array_merge([
             'name' => ['required', 'string', 'max:255'],
             'name_bn' => ['nullable', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:madrasahs,slug,'.$madrasah->id],
+            'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:madrasahs,slug,'.$madrasah->id],
             'type' => ['required', 'in:' . implode(',', array_keys(Madrasah::TYPES))],
             'district_id' => ['required', 'exists:districts,id'],
-            'upazila_id' => ['nullable', 'exists:upazilas,id'],
-            'address' => ['nullable', 'string', 'max:500'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'website' => ['nullable', 'url', 'max:255'],
-            'founded_year' => ['nullable', 'integer', 'min:1700', 'max:' . date('Y')],
+            'upazila_id' => ['nullable', Rule::exists('upazilas', 'id')->where('district_id', $request->input('district_id'))],
             'eiin' => ['nullable', 'string', 'max:20'],
-            'level' => ['nullable', 'in:' . implode(',', array_keys(Madrasah::LEVELS))],
-            'gender' => ['nullable', 'in:' . implode(',', array_keys(Madrasah::GENDERS))],
-            'muhtamim' => ['nullable', 'string', 'max:255'],
-            'teachers_count' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'students_count' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'departments' => ['nullable', 'string', 'max:2000'],
-            'facilities' => ['nullable', 'string', 'max:2000'],
-            'boards' => ['nullable', 'string', 'max:1000'],
-            'admission_info' => ['nullable', 'string', 'max:2000'],
             'verified' => ['nullable', 'boolean'],
-        ]);
+        ], UpdateRequestFields::rules()));
 
         $validated['division_id'] = $validated['district_id']
             ? \App\Models\District::find($validated['district_id'])?->division_id
@@ -260,6 +251,17 @@ class MadrasahManagementController extends Controller
         $validated['admission_open'] = $request->boolean('admission_open');
 
         $madrasah->update($validated);
+
+        // Toggling verification here must leave the same history
+        // trail as the dedicated verify/unverify paths.
+        if ($madrasah->wasChanged('verified')) {
+            AdminLog::verifyHistory(
+                $madrasah,
+                $madrasah->verified ? 'verified' : 'unverified',
+                $madrasah->verified ? 'অ্যাডমিন সম্পাদনায় যাচাই করা হয়েছে' : 'অ্যাডমিন সম্পাদনায় যাচাই বাতিল করা হয়েছে'
+            );
+        }
+
         AdminLog::record('madrasah.edit', $madrasah, 'মাদ্রাসা সম্পাদনা করা হয়েছে: '.($madrasah->name_bn ?? $madrasah->name));
 
         return redirect()->route('admin.madrasahs.show', $madrasah)

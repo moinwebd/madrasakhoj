@@ -56,7 +56,7 @@ class NoticeController extends Controller
 
         Notice::create($validated);
 
-        return redirect()->route('admin.dashboard')->with('success', __('ui.flash.notice_saved'));
+        return redirect()->route('admin.notices.index')->with('success', __('ui.flash.notice_saved'));
     }
 
     /**

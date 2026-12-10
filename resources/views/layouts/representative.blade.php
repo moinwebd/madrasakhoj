@@ -18,9 +18,9 @@
     <div data-rep-overlay class="fixed inset-0 z-40 hidden bg-emerald-950/50 lg:hidden" aria-hidden="true"></div>
 
     {{-- Sidebar: off-canvas on mobile, sticky card on desktop. --}}
-    <aside data-rep-sidebar class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col overflow-y-auto border-r border-line bg-white transition-transform duration-200 lg:sticky lg:top-24 lg:z-auto lg:h-fit lg:max-h-[calc(100vh-7rem)] lg:w-64 lg:shrink-0 lg:translate-x-0 lg:rounded-2xl lg:border lg:shadow-sm" aria-label="{{ __('ui.rep.dashboard') }}">
+    <aside data-rep-sidebar id="rep-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col overflow-y-auto border-r border-line bg-white transition-transform duration-200 lg:sticky lg:top-24 lg:z-auto lg:h-fit lg:max-h-[calc(100vh-7rem)] lg:w-64 lg:shrink-0 lg:translate-x-0 lg:rounded-2xl lg:border lg:shadow-sm" aria-label="{{ __('ui.rep.dashboard') }}">
         <div class="flex items-center gap-3 border-b border-line px-4 py-3.5">
-            <img src="{{ asset('images/favicon.png') }}" alt="" width="36" height="36" decoding="async" class="h-9 w-9 rounded-lg bg-emerald-50 p-0.5 ring-1 ring-line">
+            <img src="{{ asset('images/icon-192.png') }}" alt="" width="36" height="36" decoding="async" class="h-9 w-9 rounded-lg bg-emerald-50 p-0.5 ring-1 ring-line">
             <span class="min-w-0">
                 <span class="block truncate text-[15px] font-semibold text-emerald-950">{{ auth()->user()->name }}</span>
                 <span class="block truncate text-xs text-stone-500">{{ auth()->user()->email }}</span>

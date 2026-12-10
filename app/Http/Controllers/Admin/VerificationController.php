@@ -81,10 +81,17 @@ class VerificationController extends Controller
                 ->withErrors(['latitude' => __('ui.admin.coordinates_both_required')]);
         }
 
+        $clearing = $validated['latitude'] === null && $validated['longitude'] === null;
+
         $madrasah->update([
             'latitude' => $validated['latitude'] === null ? null : (float) $validated['latitude'],
             'longitude' => $validated['longitude'] === null ? null : (float) $validated['longitude'],
-            'coordinates_source' => $validated['coordinates_source'] ?? $madrasah->coordinates_source,
+            // Clearing both coordinates also clears the source — a
+            // stale source would otherwise claim the (now empty)
+            // coordinates came from somewhere.
+            'coordinates_source' => $clearing
+                ? null
+                : ($validated['coordinates_source'] ?? $madrasah->coordinates_source),
         ]);
 
         $note = $madrasah->latitude !== null

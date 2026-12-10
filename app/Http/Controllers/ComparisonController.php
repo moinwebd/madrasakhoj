@@ -36,7 +36,7 @@ class ComparisonController extends Controller
             );
         }
 
-        $madrasahs = Madrasah::with(['district', 'division', 'upazila'])
+        $madrasahs = Madrasah::with(['district', 'division', 'upazila', 'approvedReviews'])
             ->where('verified', true)
             ->whereIn('id', $ids)
             ->get()

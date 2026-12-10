@@ -363,9 +363,13 @@ class Phase3AdminTest extends TestCase
 
     // --- Flagged list is scrollable (shows ~4 at a time) ---
 
-    public function test_flagged_list_is_scrollable_and_shows_all_items(): void
+    public function test_flagged_list_is_scrollable_and_shows_newest_ten(): void
     {
-        $flagged = Madrasah::whereNotNull('data_notes')->get();
+        // Audit fix (Fix Worker A2): the dashboard previews only the
+        // 10 newest flagged madrasahs instead of loading every flagged
+        // row — the old "shows all items" assertion is the pre-fix
+        // behaviour. The full list lives on the paginated admin pages.
+        $flagged = Madrasah::whereNotNull('data_notes')->orderByDesc('created_at')->get();
         $this->assertNotEmpty($flagged, 'Seed data must contain flagged madrasahs for this test.');
 
         $html = $this->actingAs($this->admin())
@@ -375,9 +379,9 @@ class Phase3AdminTest extends TestCase
 
         // Fixed-height scroll area (~4 rows), not the full long list.
         $this->assertStringContainsString('max-h-96 overflow-y-auto', $html);
-        // Every flagged madrasah is still rendered (scroll to see).
+        // The 10 newest flagged madrasahs are still rendered (scroll to see).
         // Blade escapes names, so compare against the escaped form.
-        foreach ($flagged as $m) {
+        foreach ($flagged->take(10) as $m) {
             $this->assertStringContainsString(e($m->displayName()), $html);
         }
     }

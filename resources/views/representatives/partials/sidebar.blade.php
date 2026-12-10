@@ -11,7 +11,7 @@
     $all = $madrasahs ?? collect();
     $linkBase = 'flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] font-semibold text-stone-600 transition hover:bg-emerald-50 hover:text-emerald-900';
     $linkActive = 'bg-emerald-700 font-bold text-white hover:bg-emerald-700 hover:text-white';
-    $groupLabel = 'mt-5 px-3 text-[11px] font-bold tracking-[0.14em] text-stone-400 uppercase';
+    $groupLabel = 'mt-5 px-3 text-[11px] font-bold tracking-[0.14em] text-stone-600 uppercase';
     $madrasahOpen = request()->routeIs('rep.madrasah.*', 'rep.update-requests.*');
     $contentOpen = request()->routeIs('rep.notices.*', 'rep.jobs.*');
     $accountOpen = request()->routeIs('rep.account.*');

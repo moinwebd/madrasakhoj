@@ -46,14 +46,26 @@ class RepresentativeController extends Controller
             'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
         ]);
 
-        $user = User::firstOrCreate(
-            ['email' => $validated['email']],
-            [
+        // An existing account is LINKED, never overwritten: the
+        // entered password is used only when a new account is
+        // created. The flash message says so — the admin must know
+        // the old password still applies.
+        $existingUser = User::where('email', $validated['email'])->first();
+
+        if ($existingUser !== null) {
+            $user = $existingUser;
+        } else {
+            // role is not mass-assignable (see User $fillable) —
+            // set it by direct assignment after creating.
+            $user = User::create([
                 'name' => $validated['name'],
                 'password' => Hash::make($validated['password']),
-                'role' => 'representative',
-            ]
-        );
+                'email' => $validated['email'],
+            ]);
+            $user->is_admin = false;
+            $user->role = 'representative';
+            $user->save();
+        }
 
         if ($user->is_admin) {
             return back()->with('error', __('ui.flash.rep_cannot_be_admin'));
@@ -78,7 +90,15 @@ class RepresentativeController extends Controller
             'প্রতিনিধি যুক্ত করা হয়েছে: '.$user->name.' ('.$user->email.') — '.($madrasah->name_bn ?? $madrasah->name)
         );
 
-        return back()->with('success', __('ui.flash.rep_added', ['name' => $user->name]));
+        $message = __('ui.flash.rep_added', ['name' => $user->name]);
+        if ($existingUser !== null) {
+            // The account already existed — the password just typed
+            // was NOT saved; the account's existing password still
+            // applies.
+            $message .= ' (এই ইমেইলের অ্যাকাউন্ট আগে থেকেই ছিল — আগের পাসওয়ার্ডই প্রযোজ্য, নতুন পাসওয়ার্ড সেট করা হয়নি।)';
+        }
+
+        return back()->with('success', $message);
     }
 
     /** Remove a representative link (the user account itself stays). */

@@ -16,3 +16,4 @@ Artisan::command('inspire', function () {
 // the scheduler never waits on HTTP calls.
 Schedule::command('madrasakhoj:premium-expiring')->dailyAt('08:00');
 Schedule::command('madrasakhoj:check-links')->sundays()->at('03:00');
+Schedule::command('madrasakhoj:cleanup-imports')->dailyAt('04:00');

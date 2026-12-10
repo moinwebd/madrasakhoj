@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Models\Madrasah;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Duplicate detection (Phase 3). Two signals, both conservative:
@@ -54,10 +54,25 @@ class Duplicates
         return ltrim($digits, '0');
     }
 
+    /** Latin digits → Bengali digits (the reverse of latinDigits). */
+    public static function bengaliDigits(string $value): string
+    {
+        return strtr($value, [
+            '0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+            '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯',
+        ]);
+    }
+
     /**
      * Find existing madrasahs that look like duplicates of a new row.
      * $row: ['name' => ?, 'name_bn' => ?, 'district_id' => ?, 'phone' => ?]
      * Returns [['madrasah' => Madrasah, 'reasons' => ['name'|'phone']], ...].
+     *
+     * Matching still happens in PHP (normalizeName / normalizePhone),
+     * but the candidate set comes from the DB: same-district rows
+     * whose space/punctuation-stripped lowercase name matches, plus
+     * rows whose digits-only phone matches — capped at 20 rows.
+     * Never a full-table get() again.
      */
     public static function findForRow(array $row): array
     {
@@ -73,18 +88,7 @@ class Duplicates
             return [];
         }
 
-        $madrasahs = Madrasah::query()
-            ->when($districtId, fn ($q) => $q->where('district_id', $districtId))
-            ->when(! $districtId && $phone !== '', fn ($q) => $q->whereNotNull('phone'))
-            ->get();
-
-        // Phone matches can be in any district, so fetch phone candidates
-        // separately when the district filter would hide them.
-        if ($districtId && $phone !== '') {
-            $madrasahs = $madrasahs->merge(
-                Madrasah::whereNotNull('phone')->where('district_id', '!=', $districtId)->get()
-            )->unique('id');
-        }
+        $madrasahs = self::candidateQuery($districtId, $names, $phone)->get();
 
         foreach ($madrasahs as $m) {
             $reasons = [];
@@ -111,51 +115,124 @@ class Duplicates
         return $candidates;
     }
 
-    /** Find duplicate candidates for an existing madrasah. */
-    public static function findForMadrasah(Madrasah $madrasah): array
+    /**
+     * Candidate rows for a duplicate check: name matches are scoped
+     * to the district (when known), phone matches are any-district.
+     * The SQL pre-filter is deliberately loose — it strips spaces
+     * and common punctuation and matches either digit script — so
+     * every true duplicate is in the set; the exact PHP comparison
+     * in findForRow() then drops the false positives.
+     */
+    protected static function candidateQuery(?int $districtId, array $names, string $phone): \Illuminate\Database\Eloquent\Builder
     {
-        $found = self::findForRow([
-            'name' => $madrasah->name,
-            'name_bn' => $madrasah->name_bn,
-            'district_id' => $madrasah->district_id,
-            'phone' => $madrasah->phone,
-        ]);
+        $nameKeys = self::nameKeys($names);
+        $phoneKeys = self::phoneKeys($phone);
 
-        return array_values(array_filter($found, fn ($c) => $c['madrasah']->id !== $madrasah->id));
+        return Madrasah::query()
+            ->where(function ($q) use ($districtId, $nameKeys, $phoneKeys) {
+                if ($nameKeys !== []) {
+                    $q->where(function ($n) use ($districtId, $nameKeys) {
+                        if ($districtId !== null) {
+                            $n->where('district_id', $districtId);
+                        }
+                        $n->where(function ($nn) use ($nameKeys) {
+                            $nn->whereIn(DB::raw(self::strippedNameSql('name')), $nameKeys)
+                                ->orWhereIn(DB::raw(self::strippedNameSql('name_bn')), $nameKeys);
+                        });
+                    });
+                }
+
+                if ($phoneKeys !== []) {
+                    $q->orWhere(function ($p) use ($phoneKeys) {
+                        $p->whereIn(DB::raw(self::strippedPhoneSql('phone')), $phoneKeys);
+                    });
+                }
+            })
+            ->limit(20);
+    }
+
+    /** Normalized names, plus their Bengali-digit spelling (either script may be stored). */
+    protected static function nameKeys(array $names): array
+    {
+        $keys = [];
+        foreach ($names as $name) {
+            $keys[] = $name;
+            $keys[] = self::bengaliDigits($name);
+        }
+
+        return array_values(array_unique(array_filter($keys)));
+    }
+
+    /** Phone variants the stored value may carry: bare, + leading 0, + 880 country code, either digit script. */
+    protected static function phoneKeys(string $phone): array
+    {
+        if ($phone === '') {
+            return [];
+        }
+
+        $keys = [];
+        foreach ([$phone, '0'.$phone, '880'.$phone] as $variant) {
+            $keys[] = $variant;
+            $keys[] = self::bengaliDigits($variant);
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    /** SQL: a name column lowercased with spaces and common punctuation stripped (MySQL + SQLite). */
+    protected static function strippedNameSql(string $column): string
+    {
+        return "LOWER(REPLACE(REPLACE(REPLACE(REPLACE({$column}, ' ', ''), '-', ''), '.', ''), ',', ''))";
+    }
+
+    /** SQL: a phone column with spaces, dashes, dots and '+' stripped (MySQL + SQLite). */
+    protected static function strippedPhoneSql(string $column): string
+    {
+        return "REPLACE(REPLACE(REPLACE(REPLACE({$column}, ' ', ''), '-', ''), '+', ''), '.', '')";
     }
 
     /**
      * All suspected duplicate pairs in the database.
      * Returns [['a' => Madrasah, 'b' => Madrasah, 'reasons' => [...]], ...].
-     * Small data set (tens of madrasahs) — O(n²) in PHP is fine.
+     * One bounded candidate query per madrasah instead of loading the
+     * whole table and comparing every pair in PHP (O(n²)).
      */
     public static function findAll(): array
     {
         $pairs = [];
-        /** @var Collection<int, Madrasah> $all */
-        $all = Madrasah::orderBy('id')->get();
+        $seen = [];
+        // Only the columns the check (and the report view) need.
+        $all = Madrasah::orderBy('id')->get(['id', 'name', 'name_bn', 'district_id', 'phone']);
 
-        foreach ($all as $i => $a) {
-            foreach ($all->slice($i + 1) as $b) {
-                $reasons = [];
+        foreach ($all as $a) {
+            $found = self::findForRow([
+                'name' => $a->name,
+                'name_bn' => $a->name_bn,
+                'district_id' => $a->district_id,
+                'phone' => $a->phone,
+            ]);
 
-                if ($a->district_id && $a->district_id === $b->district_id) {
-                    $aNames = array_filter([self::normalizeName($a->name), self::normalizeName($a->name_bn)]);
-                    $bNames = array_filter([self::normalizeName($b->name), self::normalizeName($b->name_bn)]);
-                    if ($aNames !== [] && array_intersect($aNames, $bNames) !== []) {
-                        $reasons[] = 'name';
-                    }
+            foreach ($found as $candidate) {
+                $b = $candidate['madrasah'];
+                if ($b->id <= $a->id) {
+                    continue;
                 }
-
-                $aPhone = self::normalizePhone($a->phone);
-                $bPhone = self::normalizePhone($b->phone);
-                if ($aPhone !== '' && $aPhone === $bPhone) {
-                    $reasons[] = 'phone';
+                // Name matches only count within the same district
+                // (same rule as the old nested loop); phone matches
+                // count across districts.
+                $reasons = $candidate['reasons'];
+                if ($a->district_id === null || $a->district_id !== $b->district_id) {
+                    $reasons = array_values(array_diff($reasons, ['name']));
                 }
-
-                if ($reasons !== []) {
-                    $pairs[] = ['a' => $a, 'b' => $b, 'reasons' => $reasons];
+                if ($reasons === []) {
+                    continue;
                 }
+                $key = $a->id.'-'.$b->id;
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $pairs[] = ['a' => $a, 'b' => $b, 'reasons' => $reasons];
             }
         }
 

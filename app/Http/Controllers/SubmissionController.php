@@ -8,6 +8,7 @@ use App\Models\Submission;
 use App\Models\Upazila;
 use App\Support\Notify;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Public "নতুন মাদ্রাসা জমা দিন" form (Phase 2).
@@ -36,7 +37,10 @@ class SubmissionController extends Controller
             'name_bn' => ['nullable', 'string', 'max:255'],
             'type' => ['required', 'in:' . implode(',', array_keys(Madrasah::TYPES))],
             'district_id' => ['required', 'exists:districts,id'],
-            'upazila_id' => ['nullable', 'exists:upazilas,id'],
+            // The upazila must belong to the submitted district — an
+            // upazila from another district is a mismatch, not a
+            // valid choice.
+            'upazila_id' => ['nullable', Rule::exists('upazilas', 'id')->where('district_id', $request->input('district_id'))],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],

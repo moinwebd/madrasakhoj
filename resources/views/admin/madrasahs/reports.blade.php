@@ -35,13 +35,13 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>{{ __('ui.admin.col_id') }}</th>
-                    <th>{{ __('ui.admin.col_madrasah') }}</th>
-                    <th>{{ __('ui.admin.col_reporter') }}</th>
-                    <th>{{ __('ui.admin.col_message') }}</th>
-                    <th class="hidden lg:table-cell">{{ __('ui.admin.col_submitted') }}</th>
-                    <th>{{ __('ui.admin.col_status') }}</th>
-                    <th>{{ __('ui.admin.col_actions') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_id') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_madrasah') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_reporter') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_message') }}</th>
+                    <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_submitted') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_status') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -71,7 +71,7 @@
                                     </form>
                                 </span>
                             @else
-                                <span class="text-sm text-stone-400">—</span>
+                                <span class="text-sm text-stone-600">—</span>
                             @endif
                         </td>
                     </tr>

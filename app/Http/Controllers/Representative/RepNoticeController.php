@@ -14,10 +14,11 @@ use Illuminate\Http\Request;
  * notices for THEIR OWN madrasah, and the notice is saved as a
  * DRAFT — it never goes public until the admin publishes it.
  *
- * Editing/deleting is for DRAFT notices only. A published notice
- * cannot be edited or deleted directly — the rep must write a new
- * draft and the admin publishes it (the old one stays until the
- * admin removes it).
+ * Editing/deleting is for DRAFT and REJECTED notices only. A
+ * rejected notice can be fixed and resubmitted as a draft; a
+ * published notice cannot be edited or deleted directly — the rep
+ * must write a new draft and the admin publishes it (the old one
+ * stays until the admin removes it).
  */
 class RepNoticeController extends Controller
 {
@@ -135,8 +136,9 @@ class RepNoticeController extends Controller
 
     /**
      * The notice must belong to the madrasah this rep manages AND
-     * still be a draft. Published/rejected notices are off-limits
-     * for direct editing (see the class docblock).
+     * still be a draft or rejected. A rejected notice can be fixed
+     * and resubmitted (the update resets it to draft); a published
+     * notice is off-limits for direct editing (see the class docblock).
      */
     protected function ownDraftNotice(Madrasah $madrasah, Notice $notice): void
     {
@@ -144,8 +146,8 @@ class RepNoticeController extends Controller
             abort(403, 'এই নোটিশটি আপনার মাদ্রাসার নয়।');
         }
 
-        if ($notice->status !== 'draft') {
-            abort(403, 'শুধু খসড়া নোটিশ সম্পাদনা করা যায় — প্রকাশিত নোটিশ বদলাতে নতুন খসড়া লিখুন।');
+        if (! in_array($notice->status, ['draft', 'rejected'], true)) {
+            abort(403, 'শুধু খসড়া বা বাতিল নোটিশ সম্পাদনা করা যায় — প্রকাশিত নোটিশ বদলাতে নতুন খসড়া লিখুন।');
         }
     }
 

@@ -258,11 +258,32 @@ class Backup
         }
         try {
             foreach ($statements as $statement) {
+                // Allowlist: our own dumps contain only DROP / CREATE /
+                // INSERT. Anything else (UPDATE, DELETE, GRANT, …) in a
+                // file that merely starts with the marker line is
+                // rejected BEFORE it is executed — a hand-crafted
+                // "backup" must never run arbitrary SQL.
+                if (! self::isAllowedRestoreStatement($statement)) {
+                    Log::warning('Database restore rejected disallowed statement', [
+                        'statement' => mb_substr($statement, 0, 500),
+                    ]);
+                    throw new \RuntimeException(
+                        'রিস্টোর ব্যর্থ হয়েছে। ব্যাকআপ ফাইলে অনুমোদিত নয় এমন বিবৃতি আছে — বিস্তারিত কারণ laravel.log-এ লেখা হয়েছে।'
+                    );
+                }
+
                 try {
                     DB::connection()->getPdo()->exec($statement);
                 } catch (\Throwable $e) {
+                    // Generic message to the user; the failing
+                    // statement and the database error are logged
+                    // server-side only — they must never reach the UI.
+                    Log::error('Database restore failed', [
+                        'error' => $e->getMessage(),
+                        'statement' => mb_substr($statement, 0, 500),
+                    ]);
                     throw new \RuntimeException(
-                        'রিস্টোর ব্যর্থ হয়েছে ('.mb_substr($statement, 0, 120).'...): '.$e->getMessage(),
+                        'রিস্টোর ব্যর্থ হয়েছে। বিস্তারিত কারণ laravel.log-এ লেখা হয়েছে।',
                         0,
                         $e
                     );
@@ -271,6 +292,12 @@ class Backup
         } finally {
             DB::connection()->getPdo()->exec($on);
         }
+    }
+
+    /** Only the statements our own dumper produces may be restored. */
+    private static function isAllowedRestoreStatement(string $statement): bool
+    {
+        return (bool) preg_match('/^\s*(DROP\s+TABLE|CREATE\s+TABLE|INSERT\s+INTO)\b/i', $statement);
     }
 
     /** Pure-PHP SQL dump of every table (CREATE + INSERTs). */
@@ -443,7 +470,8 @@ class Backup
         $process->run();
 
         if (! $process->isSuccessful()) {
-            throw new \RuntimeException('রিস্টোর ব্যর্থ হয়েছে: '.trim($process->getErrorOutput()));
+            Log::error('Database restore failed (mysql CLI)', ['error' => trim($process->getErrorOutput())]);
+            throw new \RuntimeException('রিস্টোর ব্যর্থ হয়েছে। বিস্তারিত কারণ laravel.log-এ লেখা হয়েছে।');
         }
     }
 
@@ -456,7 +484,8 @@ class Backup
         $process->run();
 
         if (! $process->isSuccessful()) {
-            throw new \RuntimeException('রিস্টোর ব্যর্থ হয়েছে: '.trim($process->getErrorOutput()));
+            Log::error('Database restore failed (sqlite3 CLI)', ['error' => trim($process->getErrorOutput())]);
+            throw new \RuntimeException('রিস্টোর ব্যর্থ হয়েছে। বিস্তারিত কারণ laravel.log-এ লেখা হয়েছে।');
         }
     }
 }

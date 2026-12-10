@@ -16,13 +16,13 @@
     <table class="tbl">
         <thead>
             <tr class="border-b border-stone-100 text-stone-500">
-                <th class="px-4 py-3">{{ __('ui.premium.placement') }}</th>
-                <th class="px-4 py-3">{{ __('ui.premium.plan_name') }}</th>
-                <th class="px-4 py-3">{{ __('ui.premium.price') }}</th>
-                <th class="px-4 py-3">{{ __('ui.premium.duration') }}</th>
-                <th class="px-4 py-3">{{ __('ui.premium.max_slots') }}</th>
-                <th class="px-4 py-3">{{ __('ui.common.status') }}</th>
-                <th class="px-4 py-3"></th>
+                <th scope="col" class="px-4 py-3">{{ __('ui.premium.placement') }}</th>
+                <th scope="col" class="px-4 py-3">{{ __('ui.premium.plan_name') }}</th>
+                <th scope="col" class="px-4 py-3">{{ __('ui.premium.price') }}</th>
+                <th scope="col" class="px-4 py-3">{{ __('ui.premium.duration') }}</th>
+                <th scope="col" class="px-4 py-3">{{ __('ui.premium.max_slots') }}</th>
+                <th scope="col" class="px-4 py-3">{{ __('ui.common.status') }}</th>
+                <th scope="col" class="px-4 py-3"></th>
             </tr>
         </thead>
         <tbody>

@@ -35,6 +35,16 @@ class ClaimController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
+        // One pending claim per madrasah — a second claim while the
+        // first is still awaiting review adds nothing but noise.
+        $pendingClaim = Submission::where('kind', 'claim')
+            ->where('madrasah_id', $madrasah->id)
+            ->where('status', 'pending')
+            ->exists();
+        if ($pendingClaim) {
+            return back()->withInput()->with('error', 'এই মাদ্রাসার একটি দাবি ইতিমধ্যে অপেক্ষমাণ আছে — অ্যাডমিনের সিদ্ধান্তের অপেক্ষায় থাকুন।');
+        }
+
         $claim = Submission::create(array_merge($validated, [
             'kind' => 'claim',
             'status' => 'pending',

@@ -20,10 +20,10 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>{{ __('ui.admin.security_time') }}</th>
-                    <th>{{ __('ui.admin.security_account') }}</th>
-                    <th>{{ __('ui.admin.security_result') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.security_ip') }}</th>
+                    <th scope="col">{{ __('ui.admin.security_time') }}</th>
+                    <th scope="col">{{ __('ui.admin.security_account') }}</th>
+                    <th scope="col">{{ __('ui.admin.security_result') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.security_ip') }}</th>
                 </tr>
             </thead>
             <tbody>

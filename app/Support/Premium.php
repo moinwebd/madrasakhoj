@@ -38,7 +38,8 @@ class Premium
             $query->whereHas('madrasah', fn ($q) => $q->where('district_id', $districtId));
         }
 
-        return $query->get()->take(self::maxSlots($placement));
+        // Limit in SQL: never fetch every active request and trim in PHP.
+        return $query->limit(self::maxSlots($placement))->get();
     }
 
     /** Madrasahs for the active requests, in slot order. */
@@ -50,10 +51,17 @@ class Premium
             ->values();
     }
 
-    /** How many slots a placement allows (from its active plans, else 3). */
+    /**
+     * How many slots a placement allows. One row per placement is the
+     * norm (see PremiumPlan), so this is that plan's cap — the same
+     * per-plan cap approval checks in slotsAvailable(). When several
+     * active plans ever share a placement, the strictest cap wins:
+     * the read side must never show more slots than the smallest
+     * plan's approval cap allows. (Never max() across plans.)
+     */
     public static function maxSlots(string $placement): int
     {
-        return (int) (PremiumPlan::active()->where('placement', $placement)->max('max_slots')
+        return (int) (PremiumPlan::active()->where('placement', $placement)->min('max_slots')
             ?? self::MAX_SLOTS_DEFAULT);
     }
 
@@ -68,21 +76,22 @@ class Premium
         return self::activeCount($plan->placement, $districtId, $upazilaId) < $plan->max_slots;
     }
 
-    /** The madrasah's currently active premium request, if any. */
+    /**
+     * The madrasah's currently active premium request, if any. Only
+     * requests on an ACTIVE plan count — deactivating a plan ends the
+     * premium state (same rule as Madrasah::isPremium() /
+     * activePremiumRequests()).
+     */
     public static function activeFor(Madrasah $madrasah, ?string $placement = null): ?PremiumRequest
     {
-        $query = $madrasah->premiumRequests()->active()->with('plan')->orderByDesc('starts_at');
+        $query = $madrasah->premiumRequests()->active()->with('plan')->orderByDesc('starts_at')
+            ->whereHas('plan', fn ($q) => $q->where('is_active', true));
 
         if ($placement !== null) {
             $query->whereHas('plan', fn ($q) => $q->where('placement', $placement));
         }
 
         return $query->first();
-    }
-
-    public static function isPremium(Madrasah $madrasah): bool
-    {
-        return self::activeFor($madrasah) !== null;
     }
 
     /** Plans a representative may request (active plans, including the free map pin). */

@@ -33,6 +33,7 @@
 @endphp
 @section('title', __('ui.compare.title'))
 @section('meta_description', __('ui.compare.meta'))
+@section('canonical', url('/madrasahs'))
 @section('content')
 <a href="{{ route('madrasahs.index') }}" class="link text-sm">{{ __('ui.profile.back') }}</a>
 
@@ -43,9 +44,9 @@
     <table class="tbl min-w-[520px]">
         <thead>
             <tr>
-                <th></th>
+                <th scope="col"><span class="sr-only">{{ __('ui.compare.feature') }}</span></th>
                 @foreach($madrasahs as $madrasah)
-                    <th>
+                    <th scope="col">
                         <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="font-semibold text-emerald-800 hover:underline">{{ $madrasah->displayName() }}</a>
                         @if($madrasah->secondaryName())
                             <span class="block text-xs font-normal text-stone-500">{{ $madrasah->secondaryName() }}</span>
@@ -57,7 +58,7 @@
         <tbody>
             @foreach($rows as $key => $value)
                 <tr>
-                    <th class="font-semibold text-stone-500">{{ __('ui.compare.row_'.$key) }}</th>
+                    <th scope="row" class="font-semibold text-stone-500">{{ __('ui.compare.row_'.$key) }}</th>
                     @foreach($madrasahs as $madrasah)
                         <td>
                             @if($key === 'website' && $madrasah->website)

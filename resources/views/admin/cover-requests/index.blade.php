@@ -35,7 +35,7 @@
                         </form>
                         <form action="{{ route('admin.cover-requests.reject', $r) }}" method="POST" class="inline">
                             @csrf
-                            <input type="text" name="admin_notes" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field py-1.5 text-sm">
+                            <input type="text" name="admin_notes" aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field py-1.5 text-sm">
                             <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
                         </form>
                     </div>

@@ -241,7 +241,9 @@ class Phase2Test extends TestCase
                 'body' => 'নতুন শিক্ষাবর্ষে ভর্তি চলছে।',
                 'status' => 'published',
             ])
-            ->assertRedirect(route('admin.dashboard'));
+            // Audit fix 6: creating a notice returns to the notices
+            // index, not the dashboard.
+            ->assertRedirect(route('admin.notices.index'));
 
         $this->assertSame(1, Notice::published()->count());
     }

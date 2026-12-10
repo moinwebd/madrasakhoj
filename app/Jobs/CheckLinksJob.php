@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\Log;
  * Broken-link checking, in the background (Phase 3 monitoring).
  *
  * HEAD-checks every madrasah website with short timeouts and
- * records the result in link_checks. Dispatched by the
+ * records the result in link_checks. A HEAD 4xx is retried once
+ * with a lightweight GET before the link is marked broken (some
+ * servers reject HEAD while serving GET fine). Dispatched by the
  * madrasakhoj:check-links command (and the weekly scheduler) —
  * the command returns immediately and the worker does the slow
  * HTTP calls. Idempotent: each run upserts one LinkCheck row per
@@ -40,9 +42,14 @@ class CheckLinksJob implements ShouldQueue
 
     public function handle(): void
     {
+        // Rotate: madrasahs never checked (or checked longest ago)
+        // go first, so the batch does not keep re-checking the same
+        // first 100 rows while the rest are never looked at.
         $madrasahs = Madrasah::whereNotNull('website')
             ->where('website', '!=', '')
-            ->orderBy('id')
+            ->leftJoin('link_checks', 'madrasahs.id', '=', 'link_checks.madrasah_id')
+            ->select('madrasahs.*')
+            ->orderByRaw('link_checks.checked_at ASC NULLS FIRST, madrasahs.id ASC')
             ->limit(max(1, $this->limit))
             ->get();
 
@@ -61,7 +68,16 @@ class CheckLinksJob implements ShouldQueue
             try {
                 $response = Http::timeout(5)->connectTimeout(5)->head($url);
                 $httpStatus = $response->status();
-                $status = $httpStatus < 400 ? 'ok' : 'broken';
+                if ($httpStatus < 400) {
+                    $status = 'ok';
+                } else {
+                    // Some servers reject HEAD (405) or block it
+                    // while serving GET fine — retry once with a
+                    // lightweight GET before calling the link broken.
+                    $get = Http::timeout(5)->connectTimeout(5)->get($url);
+                    $httpStatus = $get->status();
+                    $status = $httpStatus < 400 ? 'ok' : 'broken';
+                }
             } catch (ConnectionException $e) {
                 $error = 'সংযোগ করা যায়নি (সময় শেষ বা হোস্ট পাওয়া যায়নি)।';
             } catch (\Throwable $e) {

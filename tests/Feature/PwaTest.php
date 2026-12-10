@@ -36,8 +36,8 @@ class PwaTest extends TestCase
         $this->assertSame('MadrasaKhoj', $manifest['short_name']);
         $this->assertSame('/', $manifest['start_url']);
         $this->assertSame('standalone', $manifest['display']);
-        $this->assertSame('#065f46', $manifest['theme_color']);
-        $this->assertSame('#064e3b', $manifest['background_color']);
+        $this->assertSame('#2f6b52', $manifest['theme_color']);
+        $this->assertSame('#24503f', $manifest['background_color']);
         $this->assertNotEmpty($manifest['description']);
 
         $sizes = array_column($manifest['icons'], 'sizes');
@@ -112,7 +112,7 @@ class PwaTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('rel="manifest" href="http://localhost/manifest.json"', false);
-        $response->assertSee('name="theme-color" content="#065f46"', false);
+        $response->assertSee('name="theme-color" content="#2f6b52"', false);
     }
 
     public function test_app_js_registers_service_worker(): void

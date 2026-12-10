@@ -363,6 +363,7 @@ return [
         'title' => 'Compare Madrasahs | MadrasaKhoj',
         'meta' => 'Compare madrasahs in Bangladesh side by side — type, district, year founded, student and teacher numbers, and admission info.',
         'heading' => 'Compare Madrasahs',
+        'feature' => 'Feature',
         'note' => '"—" means the information is not verified — it was not made up.',
         'more' => 'To compare more madrasahs,',
         'more_link' => 'pick them from the directory',

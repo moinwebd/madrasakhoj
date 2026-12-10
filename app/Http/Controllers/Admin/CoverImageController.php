@@ -37,6 +37,11 @@ class CoverImageController extends Controller
         // (cheap check) — the job would otherwise fail silently.
         CoverImage::checkContents($contents);
 
+        // The admin's new live cover supersedes any pending cover
+        // request — drop those, or approving one later would
+        // overwrite this newer decision (see fix 11).
+        $this->clearPendingRequests($madrasah, 'cover');
+
         // Stash the raw bytes for the worker; the output filename is
         // derived from this token, so a job retry overwrites the
         // same file instead of orphaning a second one.
@@ -72,6 +77,11 @@ class CoverImageController extends Controller
 
         CoverImage::delete($oldPath);
 
+        // Removing the live cover also drops any pending cover
+        // request — approving it later would silently restore a
+        // cover the admin just decided to remove.
+        $this->clearPendingRequests($madrasah, 'cover');
+
         AdminLog::record(
             'madrasah.cover.remove',
             $madrasah,
@@ -79,5 +89,19 @@ class CoverImageController extends Controller
         );
 
         return back()->with('success', __('ui.flash.cover_removed'));
+    }
+
+    /**
+     * Drop pending requests of one kind (and their files) — mirrors
+     * the rep-side clearStalePending. A pending request is stale
+     * once the admin uploads or removes the live image of that kind.
+     */
+    protected function clearPendingRequests(Madrasah $madrasah, string $kind): void
+    {
+        $stale = $madrasah->coverRequests()->pending()->ofKind($kind)->get();
+        foreach ($stale as $request) {
+            CoverImage::delete($request->path);
+            $request->delete();
+        }
     }
 }

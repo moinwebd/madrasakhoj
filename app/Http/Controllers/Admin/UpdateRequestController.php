@@ -8,6 +8,8 @@ use App\Support\AdminLog;
 use App\Support\Notify;
 use App\Support\UpdateRequestFields;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Admin review of representative update requests (Phase 2). Approve
@@ -36,27 +38,43 @@ class UpdateRequestController extends Controller
         }
 
         $madrasah = $updateRequest->madrasah;
-        $changes = $updateRequest->changes ?? [];
 
-        $madrasah->update($changes);
-
-        $labels = collect(array_keys($changes))
-            ->map(fn ($f) => UpdateRequestFields::label($f))
-            ->implode(', ');
-
-        $updateRequest->update([
-            'status' => 'approved',
-            'admin_notes' => $request->input('admin_notes'),
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
-
-        AdminLog::verifyHistory($madrasah, 'updated', 'প্রতিনিধির অনুরোধে তথ্য হালনাগাদ: '.$labels);
-        AdminLog::record(
-            'update-request.approve',
-            $madrasah,
-            'হালনাগাদের অনুরোধ অনুমোদন: '.($madrasah->name_bn ?? $madrasah->name).' — '.$labels
+        // Never trust the stored JSON blindly: drop anything outside
+        // the editable set, then re-validate what is left against
+        // the ONE shared rule set — a value that no longer passes
+        // (e.g. stored before a limit tightened) must not be applied.
+        $changes = array_intersect_key(
+            $updateRequest->changes ?? [],
+            array_flip(UpdateRequestFields::EDITABLE)
         );
+
+        $validator = Validator::make($changes, UpdateRequestFields::rules());
+        if ($validator->fails()) {
+            return back()->withErrors($validator);
+        }
+        $changes = $validator->validated();
+
+        DB::transaction(function () use ($updateRequest, $madrasah, $changes, $request) {
+            $madrasah->update($changes);
+
+            $updateRequest->update([
+                'status' => 'approved',
+                'admin_notes' => $request->input('admin_notes'),
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+
+            $labels = collect(array_keys($changes))
+                ->map(fn ($f) => UpdateRequestFields::label($f))
+                ->implode(', ');
+
+            AdminLog::verifyHistory($madrasah, 'updated', 'প্রতিনিধির অনুরোধে তথ্য হালনাগাদ: '.$labels);
+            AdminLog::record(
+                'update-request.approve',
+                $madrasah,
+                'হালনাগাদের অনুরোধ অনুমোদন: '.($madrasah->name_bn ?? $madrasah->name).' — '.$labels
+            );
+        });
 
         // The rep who filed it gets an in-app notification + queued email.
         Notify::updateRequestDecided($updateRequest->fresh());

@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   the stylesheet from fonts.googleapis.com and font files from
  *   fonts.gstatic.com (style-src / font-src allow those two hosts).
  * - Permissions-Policy: camera/microphone/geolocation off (unused).
+ * - Strict-Transport-Security: one year incl. subdomains. Browsers
+ *   honour HSTS only over HTTPS, so local plain-HTTP development
+ *   is unaffected.
  */
 class SecurityHeaders
 {
@@ -32,6 +35,7 @@ class SecurityHeaders
 
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set(

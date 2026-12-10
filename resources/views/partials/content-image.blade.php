@@ -7,4 +7,5 @@
 <img src="{{ $src }}" alt="{{ $alt ?? '' }}" width="{{ $width }}" height="{{ $height }}"
     @if(!empty($class)) class="{{ $class }}" @endif
     @if($lazy ?? true) loading="lazy" @endif
+    @if(!empty($fetchpriority)) fetchpriority="{{ $fetchpriority }}" @endif
     decoding="async">

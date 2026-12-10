@@ -19,10 +19,10 @@
             <table class="tbl">
                 <thead>
                     <tr>
-                        <th>{{ __('ui.admin.col_name') }}</th>
-                        <th>{{ __('ui.common.status') }}</th>
-                        <th class="hidden md:table-cell">{{ __('ui.profile.website') }}</th>
-                        <th class="hidden lg:table-cell">{{ __('ui.admin.checked_at') }}</th>
+                        <th scope="col">{{ __('ui.admin.col_name') }}</th>
+                        <th scope="col">{{ __('ui.common.status') }}</th>
+                        <th scope="col" class="hidden md:table-cell">{{ __('ui.profile.website') }}</th>
+                        <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.checked_at') }}</th>
                     </tr>
                 </thead>
                 <tbody>

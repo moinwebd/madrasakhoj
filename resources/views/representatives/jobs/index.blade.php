@@ -21,11 +21,11 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>{{ __('ui.rep.jobs_col_title') }}</th>
-                    <th>{{ __('ui.rep.jobs_col_status') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.rep.jobs_col_deadline') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.rep.jobs_col_created') }}</th>
-                    <th>{{ __('ui.rep.jobs_col_actions') }}</th>
+                    <th scope="col">{{ __('ui.rep.jobs_col_title') }}</th>
+                    <th scope="col">{{ __('ui.rep.jobs_col_status') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.rep.jobs_col_deadline') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.rep.jobs_col_created') }}</th>
+                    <th scope="col">{{ __('ui.rep.jobs_col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>

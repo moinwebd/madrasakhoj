@@ -51,14 +51,14 @@
             <table class="tbl">
                 <thead>
                     <tr>
-                        <th><span class="sr-only">{{ __('ui.admin.col_select') }}</span></th>
-                        <th>{{ __('ui.admin.col_id') }}</th>
-                        <th>{{ __('ui.admin.col_name') }}</th>
-                        <th class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
-                        <th class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
-                        <th class="hidden lg:table-cell">{{ __('ui.admin.col_submitted') }}</th>
-                        <th>{{ __('ui.admin.col_status') }}</th>
-                        <th>{{ __('ui.admin.col_actions') }}</th>
+                        <th scope="col"><span class="sr-only">{{ __('ui.admin.col_select') }}</span></th>
+                        <th scope="col">{{ __('ui.admin.col_id') }}</th>
+                        <th scope="col">{{ __('ui.admin.col_name') }}</th>
+                        <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
+                        <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
+                        <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_submitted') }}</th>
+                        <th scope="col">{{ __('ui.admin.col_status') }}</th>
+                        <th scope="col">{{ __('ui.admin.col_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,7 +80,7 @@
                                 <span class="flex flex-wrap items-center gap-2">
                                     <button type="submit" form="approve-{{ $s->id }}" class="btn-primary btn-sm">{{ __('ui.common.approve') }}</button>
                                     <input type="text" form="reject-{{ $s->id }}" name="admin_notes" maxlength="1000"
-                                           placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field w-36 px-2 py-1.5 text-sm">
+                                           aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field w-36 px-2 py-1.5 text-sm">
                                     <button type="submit" form="reject-{{ $s->id }}" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
                                 </span>
                             </td>
@@ -90,12 +90,12 @@
             </table>
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-2">
-            <select name="action" class="field w-auto" required>
+            <select name="action" class="field w-auto" aria-label="{{ __('ui.admin.bulk_choose') }}" required>
                 <option value="">{{ __('ui.admin.bulk_choose') }}</option>
                 <option value="approve">{{ __('ui.admin.bulk_approve') }}</option>
                 <option value="reject">{{ __('ui.admin.bulk_reject') }}</option>
             </select>
-            <input type="text" name="admin_notes" maxlength="1000" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field w-56">
+            <input type="text" name="admin_notes" maxlength="1000" aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field w-56">
             <button type="submit" class="btn-outline btn-sm">{{ __('ui.admin.bulk_apply') }}</button>
         </div>
     </form>

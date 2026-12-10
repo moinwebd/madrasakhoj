@@ -7,15 +7,15 @@
     <table class="tbl">
         <thead>
             <tr>
-                <th>{{ __('ui.admin.col_logo') }}</th>
-                <th>{{ __('ui.admin.col_name') }}</th>
-                <th class="hidden md:table-cell">{{ __('ui.admin.col_division') }}</th>
-                <th class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
-                <th class="hidden lg:table-cell">{{ __('ui.admin.col_upazila') }}</th>
-                <th class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
-                <th class="hidden lg:table-cell">{{ __('ui.admin.col_submitted') }}</th>
-                <th>{{ __('ui.admin.col_status') }}</th>
-                <th>{{ __('ui.admin.col_actions') }}</th>
+                <th scope="col">{{ __('ui.admin.col_logo') }}</th>
+                <th scope="col">{{ __('ui.admin.col_name') }}</th>
+                <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_division') }}</th>
+                <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
+                <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_upazila') }}</th>
+                <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
+                <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_submitted') }}</th>
+                <th scope="col">{{ __('ui.admin.col_status') }}</th>
+                <th scope="col">{{ __('ui.admin.col_actions') }}</th>
             </tr>
         </thead>
         <tbody>

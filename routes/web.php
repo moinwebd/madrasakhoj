@@ -82,7 +82,7 @@ Route::view('/offline', 'offline')->name('offline');
 // Language switcher (বাংলা / English). Session + cookie based —
 // no locale URL prefix, so existing SEO URLs and canonicals stay
 // unchanged. Only bn/en are accepted (validated in the controller).
-Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
+Route::post('/locale', [LocaleController::class, 'switch'])->middleware('throttle:30,1')->name('locale.switch');
 Route::get('/madrasahs', [MadrasahController::class, 'index'])->name('madrasahs.index');
 Route::get('/madrasahs/{slug}', [MadrasahController::class, 'show'])->name('madrasahs.show');
 Route::get('/jela/{slug}', [MadrasahController::class, 'district'])->name('districts.show');

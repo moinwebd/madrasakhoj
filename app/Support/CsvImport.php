@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\District;
 use App\Models\Madrasah;
 use App\Models\Upazila;
-use Illuminate\Support\Str;
 
 /**
  * Bulk CSV import (Phase 3). Plain PHP CSV handling — no heavy package.
@@ -140,6 +139,12 @@ class CsvImport
         if ($name === null && $nameBn === null) {
             $errors[] = 'নাম দিতে হবে।';
         }
+        if ($name !== null && mb_strlen($name, 'UTF-8') > 255) {
+            $errors[] = 'নাম ২৫৫ অক্ষরের বেশি হতে পারবে না।';
+        }
+        if ($nameBn !== null && mb_strlen($nameBn, 'UTF-8') > 255) {
+            $errors[] = 'বাংলা নাম ২৫৫ অক্ষরের বেশি হতে পারবে না।';
+        }
         $data['name'] = $name ?? $nameBn;
         $data['name_bn'] = $nameBn;
 
@@ -170,15 +175,27 @@ class CsvImport
         }
 
         $data['address'] = self::blankToNull($row['address'] ?? null);
+        if ($data['address'] !== null && mb_strlen($data['address'], 'UTF-8') > 1000) {
+            $errors[] = 'ঠিকানা ১০০০ অক্ষরের বেশি হতে পারবে না।';
+        }
         $data['phone'] = self::blankToNull($row['phone'] ?? null);
+        if ($data['phone'] !== null && mb_strlen($data['phone'], 'UTF-8') > 50) {
+            $errors[] = 'ফোন নম্বর ৫০ অক্ষরের বেশি হতে পারবে না।';
+        }
 
         $email = self::blankToNull($row['email'] ?? null);
+        if ($email !== null && mb_strlen($email, 'UTF-8') > 255) {
+            $errors[] = 'ইমেইল ২৫৫ অক্ষরের বেশি হতে পারবে না।';
+        }
         if ($email !== null && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'ইমেইল ঠিকানা সঠিক নয়।';
         }
         $data['email'] = $email;
 
         $website = self::blankToNull($row['website'] ?? null);
+        if ($website !== null && mb_strlen($website, 'UTF-8') > 255) {
+            $errors[] = 'ওয়েবসাইটের ঠিকানা ২৫৫ অক্ষরের বেশি হতে পারবে না।';
+        }
         if ($website !== null) {
             if (! preg_match('#^https?://#i', $website)) {
                 $website = 'https://'.$website;
@@ -205,6 +222,9 @@ class CsvImport
                 $v = Duplicates::latinDigits($v);
                 if (! ctype_digit($v)) {
                     $errors[] = ($countField === 'teachers_count' ? 'শিক্ষক' : 'ছাত্র').' সংখ্যা সঠিক নয়।';
+                } elseif ((int) $v > 1000000) {
+                    // Shared upper bound with UpdateRequestFields.
+                    $errors[] = ($countField === 'teachers_count' ? 'শিক্ষক' : 'ছাত্র').' সংখ্যা ১০,০০,০০০-এর বেশি হতে পারবে না।';
                 } else {
                     $data[$countField] = (int) $v;
                 }
@@ -228,11 +248,23 @@ class CsvImport
         $data['admission_open'] = self::parseBool($row['admission_open'] ?? null) ?? false;
 
         $data['muhtamim'] = self::blankToNull($row['muhtamim'] ?? null);
+        if ($data['muhtamim'] !== null && mb_strlen($data['muhtamim'], 'UTF-8') > 255) {
+            $errors[] = 'মুহতামিমের নাম ২৫৫ অক্ষরের বেশি হতে পারবে না।';
+        }
         $data['eiin'] = self::blankToNull($row['eiin'] ?? null);
+        if ($data['eiin'] !== null && mb_strlen($data['eiin'], 'UTF-8') > 20) {
+            $errors[] = 'EIIN ২০ অক্ষরের বেশি হতে পারবে না।';
+        }
         $data['description'] = self::blankToNull($row['description'] ?? null);
         $data['departments'] = self::blankToNull($row['departments'] ?? null);
         $data['facilities'] = self::blankToNull($row['facilities'] ?? null);
         $data['boards'] = self::blankToNull($row['boards'] ?? null);
+        // Long-text fields share the 5000 limit with UpdateRequestFields.
+        foreach (['description' => 'বিবরণ', 'departments' => 'বিভাগসমূহ', 'facilities' => 'সুবিধা', 'boards' => 'শিক্ষা বোর্ড'] as $field => $label) {
+            if ($data[$field] !== null && mb_strlen($data[$field], 'UTF-8') > 5000) {
+                $errors[] = $label.' ৫০০০ অক্ষরের বেশি হতে পারবে না।';
+            }
+        }
 
         return ['data' => $data, 'errors' => $errors];
     }
@@ -240,15 +272,7 @@ class CsvImport
     /** Build the attributes for Madrasah::create from validated data. */
     public static function makeAttributes(array $data): array
     {
-        $slug = Str::slug($data['name'] ?? $data['name_bn'] ?? 'madrasah');
-        if ($slug === '') {
-            $slug = 'madrasah';
-        }
-        $base = $slug;
-        $i = 2;
-        while (Madrasah::where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$i++;
-        }
+        $slug = UniqueSlug::make($data['name'] ?? $data['name_bn'] ?? null);
 
         return array_merge($data, [
             'slug' => $slug,

@@ -40,9 +40,22 @@ class CoverRequestController extends Controller
             return back()->with('error', __('ui.flash.cover_request_file_missing'));
         }
 
+        // A stale pending request must not overwrite a newer live
+        // image: if the live file of this kind was written AFTER the
+        // request was filed, refuse and let the admin re-review. When
+        // the comparison cannot be made (no live file, or its mtime
+        // is unreadable), allow the approval.
+        $isLogo = $coverRequest->kind === 'logo';
+        $livePath = $isLogo ? $madrasah->logo_image_path : $madrasah->cover_image_path;
+        if ($livePath && $disk->exists($livePath)) {
+            $liveModified = $disk->lastModified($livePath);
+            if ($liveModified !== false && $liveModified > $coverRequest->created_at->timestamp) {
+                return back()->with('error', 'এই অনুরোধের পর লাইভ '.($isLogo ? 'লোগো' : 'কভার ছবি').' বদলানো হয়েছে — পুরোনো অনুরোধটি দিয়ে নতুন ছবিটি মুছে ফেলা যাবে না। অনুরোধটি বাতিল করুন বা নতুন করে যাচাই করুন।');
+            }
+        }
+
         // Move covers/pending/xxx.webp → covers/xxx.webp (or the
         // logos/ equivalent for a logo request).
-        $isLogo = $coverRequest->kind === 'logo';
         $base = $isLogo ? 'logos' : 'covers';
         $newPath = $base.'/'.basename($coverRequest->path);
         if (! $disk->move($coverRequest->path, $newPath)) {

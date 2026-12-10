@@ -25,7 +25,7 @@
                                 <span class="block text-emerald-950">{{ $notification->data['title'] ?? '' }}</span>
                                 <span class="mt-1 block text-sm font-normal text-stone-600">{{ $notification->data['body'] ?? '' }}</span>
                             </span>
-                            <span class="shrink-0 text-right text-xs font-normal text-stone-400">
+                            <span class="shrink-0 text-right text-xs font-normal text-stone-600">
                                 {{ $notification->created_at->diffForHumans() }}
                                 @if(! $notification->read_at)
                                     <span class="mt-1 block rounded-full bg-amber-400 px-2 py-0.5 font-semibold text-emerald-950">{{ __('ui.notifications.unread') }}</span>

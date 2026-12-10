@@ -28,7 +28,8 @@
         @endif
         <form action="{{ route('rep.logo-requests.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
             @csrf
-            <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+            <label for="rep-logo-upload" class="sr-only">{{ __('ui.rep.logo_heading') }}</label>
+            <input type="file" id="rep-logo-upload" name="logo" accept="image/jpeg,image/png,image/webp" required class="text-sm">
             <button type="submit" class="btn-primary btn-sm">{{ __('ui.rep.logo_upload_btn') }}</button>
         </form>
         <p class="field-hint">{{ __('ui.rep.logo_hint') }}</p>
@@ -50,7 +51,8 @@
         @endif
         <form action="{{ route('rep.cover-requests.store', $madrasah) }}" method="POST" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">
             @csrf
-            <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" required class="text-sm">
+            <label for="rep-cover-upload" class="sr-only">{{ __('ui.rep.cover_heading') }}</label>
+            <input type="file" id="rep-cover-upload" name="cover" accept="image/jpeg,image/png,image/webp" required class="text-sm">
             <button type="submit" class="btn-primary btn-sm">{{ __('ui.rep.cover_upload_btn') }}</button>
         </form>
         <p class="field-hint">{{ __('ui.rep.cover_hint') }}</p>

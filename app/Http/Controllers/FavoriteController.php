@@ -19,7 +19,7 @@ class FavoriteController extends Controller
 
         $madrasahs = $ids === []
             ? collect()
-            : Madrasah::with(['district', 'division'])
+            : Madrasah::with(['district', 'division', 'upazila'])
                 ->where('verified', true)
                 ->whereIn('id', $ids)
                 ->orderBy('name_bn')

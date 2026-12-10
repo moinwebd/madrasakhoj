@@ -24,6 +24,8 @@ class SitemapController extends Controller
             ['loc' => $base.'/', 'priority' => '1.0', 'changefreq' => 'daily'],
             ['loc' => $base.'/madrasahs', 'priority' => '0.9', 'changefreq' => 'daily'],
             ['loc' => $base.'/chakri', 'priority' => '0.7', 'changefreq' => 'daily'],
+            ['loc' => $base.'/notices', 'priority' => '0.6', 'changefreq' => 'daily',
+                'lastmod' => \App\Models\Notice::published()->latest('updated_at')->first(['updated_at'])?->updated_at?->toDateString()],
         ];
 
         foreach (Madrasah::where('verified', true)->orderBy('slug')->get(['slug', 'updated_at']) as $m) {
@@ -47,8 +49,13 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $base.'/shohor/'.$c->slug, 'priority' => '0.8', 'changefreq' => 'weekly'];
         }
 
-        foreach (\App\Models\Job::live()->orderBy('id')->get(['id']) as $job) {
-            $urls[] = ['loc' => $base.'/chakri/'.$job->id, 'priority' => '0.5', 'changefreq' => 'weekly'];
+        foreach (\App\Models\Job::live()->orderBy('id')->get(['id', 'updated_at']) as $job) {
+            $urls[] = [
+                'loc' => $base.'/chakri/'.$job->id,
+                'priority' => '0.5',
+                'changefreq' => 'weekly',
+                'lastmod' => $job->updated_at?->toDateString(),
+            ];
         }
 
         return response()

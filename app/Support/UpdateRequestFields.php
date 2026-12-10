@@ -53,6 +53,14 @@ class UpdateRequestFields
         return __('ui.fields.'.$field);
     }
 
+    /**
+     * THE shared rule set for every editable field — used by the rep
+     * update-request form AND by the admin madrasah edit (see
+     * MadrasahManagementController::update), and re-checked at
+     * update-request approval time. One limit per field: a value the
+     * rep path accepts must never brick a later admin edit (or an
+     * approval). Change a limit here, never in one controller only.
+     */
     public static function rules(): array
     {
         $year = (int) date('Y');

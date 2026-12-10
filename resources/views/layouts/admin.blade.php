@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', __('ui.admin.dashboard') . ' — ' . __('ui.nav.admin'))</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {{-- Same font stack as the public layout: Hind Siliguri for Bengali,
@@ -21,9 +21,9 @@
     <div data-admin-overlay class="admin-overlay hidden" aria-hidden="true"></div>
 
     {{-- Sidebar: fixed on desktop, off-canvas on mobile. --}}
-    <aside data-admin-sidebar class="admin-sidebar" aria-label="{{ __('ui.admin.panel') }}">
+    <aside data-admin-sidebar id="admin-sidebar" class="admin-sidebar" aria-label="{{ __('ui.admin.panel') }}">
         <div class="flex items-center gap-3 border-b border-emerald-900 px-4 py-3.5">
-            <img src="{{ asset('images/favicon.png') }}" alt="" width="36" height="36" decoding="async" class="h-9 w-9 rounded-lg bg-white p-0.5">
+            <img src="{{ asset('images/icon-192.png') }}" alt="" width="36" height="36" decoding="async" class="h-9 w-9 rounded-lg bg-white p-0.5">
             {{-- .logo-bengali sets the dark-green brand color; text-white
                  overrides it here because the sidebar is dark emerald
                  (Tailwind utilities beat @layer components). The
@@ -71,7 +71,7 @@
                     <ol class="flex min-w-0 items-center gap-1.5">
                         <li class="shrink-0"><a href="{{ route('admin.dashboard') }}" class="font-semibold text-emerald-800 hover:underline">{{ __('ui.nav.admin') }}</a></li>
                         @hasSection('admin_heading')
-                            <li aria-hidden="true" class="shrink-0 text-stone-400">/</li>
+                            <li aria-hidden="true" class="shrink-0 text-stone-600">/</li>
                             <li class="truncate font-semibold text-stone-600">@yield('admin_heading')</li>
                         @endif
                     </ol>

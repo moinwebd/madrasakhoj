@@ -97,6 +97,8 @@ class RepJobController extends Controller
 
         $validated = $this->validateJob($request, $madrasah);
         $wasApproved = $job->status === 'approved';
+        $wasRejected = $job->status === 'rejected';
+        $needsReapproval = $wasApproved || $wasRejected;
 
         $job->update([
             'title' => $validated['title'],
@@ -110,20 +112,22 @@ class RepJobController extends Controller
             'salary_max' => $validated['salary_max'] ?? null,
             'deadline' => $validated['deadline'] ?? null,
             'contact' => $validated['contact'] ?? null,
-            // A published job goes back to pending: the admin must
-            // re-approve the changed text before it shows again.
-            'status' => $wasApproved ? 'pending' : $job->status,
+            // A published OR rejected job goes back to pending: the
+            // admin must re-approve the changed text before it shows
+            // again. Otherwise a rejected job could never be fixed
+            // and resubmitted.
+            'status' => $needsReapproval ? 'pending' : $job->status,
         ]);
 
         AdminLog::record('rep.job.update', $job, 'প্রতিনিধি চাকরির বিজ্ঞপ্তি হালনাগাদ করেছেন: '.$job->title, $request->user());
 
-        if ($wasApproved) {
+        if ($needsReapproval) {
             // Re-approval needed — tell the admins, like a new job.
             Notify::newJob($job->fresh());
         }
 
         return redirect()->route('rep.jobs.index', $madrasah)
-            ->with('success', __($wasApproved ? 'ui.flash.job_updated_pending' : 'ui.flash.job_updated'));
+            ->with('success', __($needsReapproval ? 'ui.flash.job_updated_pending' : 'ui.flash.job_updated'));
     }
 
     public function destroy(Request $request, Madrasah $madrasah, Job $job)

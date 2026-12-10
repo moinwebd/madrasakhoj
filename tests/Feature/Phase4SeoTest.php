@@ -122,7 +122,7 @@ class Phase4SeoTest extends TestCase
             $response->assertOk();
             $response->assertSee('property="og:image" content="http://localhost/images/logo-lockup.webp"', false);
             $response->assertSee('property="og:image:alt" content="মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়"', false);
-            $response->assertSee('name="twitter:card" content="summary"', false);
+            $response->assertSee('name="twitter:card" content="summary_large_image"', false);
             $response->assertSee('name="twitter:image" content="http://localhost/images/logo-lockup.webp"', false);
             $response->assertSee('name="twitter:image:alt" content="মাদ্রাসাখোঁজ — বাংলাদেশের মাদ্রাসা এক জায়গায়"', false);
         }

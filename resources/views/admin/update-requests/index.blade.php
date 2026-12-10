@@ -37,24 +37,26 @@
                 <li class="card p-4">
                     <p class="font-semibold text-emerald-950">{{ $r->madrasah->displayName() }}</p>
                     <p class="text-sm text-stone-500">{{ $r->user?->name ?? '' }} · {{ $r->created_at->format('d/m/Y H:i') }}</p>
-                    <table class="mt-3 w-full text-sm">
+                    <div class="tbl-wrap mt-3">
+                    <table class="tbl">
                         <thead>
-                            <tr class="border-b text-left text-stone-500">
-                                <th class="py-1 pr-2">{{ __('ui.admin.field_col') }}</th>
-                                <th class="py-1 pr-2">{{ __('ui.admin.current_col') }}</th>
-                                <th class="py-1">{{ __('ui.admin.new_col') }}</th>
+                            <tr>
+                                <th scope="col">{{ __('ui.admin.field_col') }}</th>
+                                <th scope="col">{{ __('ui.admin.current_col') }}</th>
+                                <th scope="col">{{ __('ui.admin.new_col') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($r->changes ?? [] as $field => $new)
-                                <tr class="border-b border-stone-100 align-top">
-                                    <td class="py-1 pr-2 font-bold">{{ $labels[$field] ?? $field }}</td>
-                                    <td class="py-1 pr-2 whitespace-pre-line">{{ $showVal($field, $r->madrasah->{$field}) }}</td>
-                                    <td class="py-1 whitespace-pre-line">{{ $showVal($field, $new) }}</td>
+                                <tr>
+                                    <td class="font-bold">{{ $labels[$field] ?? $field }}</td>
+                                    <td class="whitespace-pre-line">{{ $showVal($field, $r->madrasah->{$field}) }}</td>
+                                    <td class="whitespace-pre-line">{{ $showVal($field, $new) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <form action="{{ route('admin.update-requests.approve', $r) }}" method="POST" class="inline">
                             @csrf
@@ -62,7 +64,7 @@
                         </form>
                         <form action="{{ route('admin.update-requests.reject', $r) }}" method="POST" class="inline">
                             @csrf
-                            <input type="text" name="admin_notes" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field py-1.5 text-sm">
+                            <input type="text" name="admin_notes" aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field py-1.5 text-sm">
                             <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
                         </form>
                     </div>

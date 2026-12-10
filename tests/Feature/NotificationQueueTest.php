@@ -364,7 +364,10 @@ class NotificationQueueTest extends TestCase
 
         $this->actingAs($admin)->get(route('home'))
             ->assertOk()
-            ->assertSee('data-unread-count="1"', false)
+            // The bell badge still shows the count; the (dead)
+            // data-unread-count attribute is gone.
+            ->assertDontSee('data-unread-count', false)
+            ->assertSee('rounded-full bg-amber-400', false)
             ->assertSee(route('notifications.index'), false);
     }
 

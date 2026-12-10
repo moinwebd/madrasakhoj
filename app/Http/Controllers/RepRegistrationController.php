@@ -10,7 +10,9 @@ use App\Models\User;
 use App\Support\Notify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -49,7 +51,7 @@ class RepRegistrationController extends Controller
             'madrasah_name_bn' => ['nullable', 'string', 'max:255'],
             'type' => ['required', 'in:' . implode(',', array_keys(Madrasah::TYPES))],
             'district_id' => ['required', 'exists:districts,id'],
-            'upazila_id' => ['nullable', 'exists:upazilas,id'],
+            'upazila_id' => ['nullable', Rule::exists('upazilas', 'id')->where('district_id', $request->input('district_id'))],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:50'],
             'madrasah_email' => ['nullable', 'email', 'max:255'],
@@ -61,39 +63,48 @@ class RepRegistrationController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'is_admin' => false,
-            'role' => 'representative',
-        ]);
+        // Account + submission are one unit: if the submission
+        // fails, the orphan account must not be left behind.
+        [$user, $submission] = DB::transaction(function () use ($validated, $request) {
+            // is_admin / role are not mass-assignable (see User
+            // $fillable) — set them by direct assignment.
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
+            $user->is_admin = false;
+            $user->role = 'representative';
+            $user->save();
 
-        // Nullable fields are only present in $validated when the
-        // form actually sent them — default them to null, or a form
-        // without the optional fields would 500 here.
-        $submission = Submission::create([
-            'kind' => 'new_madrasah',
-            'status' => 'pending',
-            'user_id' => $user->id,
-            'name' => $validated['madrasah_name'],
-            'name_bn' => $validated['madrasah_name_bn'] ?? null,
-            'type' => $validated['type'],
-            'district_id' => $validated['district_id'],
-            'upazila_id' => $validated['upazila_id'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'phone' => $validated['phone'] ?? null,
-            'email' => $validated['madrasah_email'] ?? null,
-            'website' => $validated['website'] ?? null,
-            'founded_year' => $validated['founded_year'] ?? null,
-            'level' => $validated['level'] ?? null,
-            'gender' => $validated['gender'] ?? null,
-            'muhtamim' => $validated['muhtamim'] ?? null,
-            'description' => $validated['description'] ?? null,
-            'residential' => $request->boolean('residential'),
-        ]);
+            // Nullable fields are only present in $validated when the
+            // form actually sent them — default them to null, or a form
+            // without the optional fields would 500 here.
+            $submission = Submission::create([
+                'kind' => 'new_madrasah',
+                'status' => 'pending',
+                'user_id' => $user->id,
+                'name' => $validated['madrasah_name'],
+                'name_bn' => $validated['madrasah_name_bn'] ?? null,
+                'type' => $validated['type'],
+                'district_id' => $validated['district_id'],
+                'upazila_id' => $validated['upazila_id'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['madrasah_email'] ?? null,
+                'website' => $validated['website'] ?? null,
+                'founded_year' => $validated['founded_year'] ?? null,
+                'level' => $validated['level'] ?? null,
+                'gender' => $validated['gender'] ?? null,
+                'muhtamim' => $validated['muhtamim'] ?? null,
+                'description' => $validated['description'] ?? null,
+                'residential' => $request->boolean('residential'),
+            ]);
 
-        Notify::newSubmission($submission);
+            Notify::newSubmission($submission);
+
+            return [$user, $submission];
+        });
 
         Auth::login($user);
 

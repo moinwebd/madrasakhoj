@@ -23,7 +23,6 @@ const PRECACHE_URLS = [
   '/images/icon-512.png',
   '/images/icon-512-maskable.png',
   '/images/logo.png',
-  '/images/favicon.png',
   '/favicon.ico',
 ];
 
@@ -67,7 +66,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request, { ignoreSearch: true });
+          const cached = await caches.match(request);
           return cached || caches.match('/offline');
         }),
     );

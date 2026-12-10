@@ -8,6 +8,7 @@ use App\Support\AdminLog;
 use App\Support\CsvImport;
 use App\Support\Duplicates;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -91,33 +92,59 @@ class ImportController extends Controller
         $selected = collect($request->input('rows', []))->map(fn ($v) => (int) $v)->all();
         $imported = 0;
         $skipped = 0;
+        $rowErrors = [];
 
-        foreach ($parsed['rows'] as $i => $row) {
-            if (! in_array($i, $selected, true)) {
-                continue;
-            }
-            $validated = CsvImport::validateRow($row);
-            if ($validated['errors'] !== []) {
-                $skipped++;
-                continue;
-            }
-            // Never silently create a duplicate: skip rows that now match
-            // an existing madrasah (e.g. imported twice in a row).
-            if (Duplicates::findForRow($validated['data']) !== []) {
-                $skipped++;
-                continue;
-            }
+        // The whole confirm is one transaction: either every ticked
+        // row lands, or none does — a crash mid-loop must not leave
+        // a half-imported file behind.
+        try {
+            DB::transaction(function () use ($parsed, $selected, &$imported, &$skipped, &$rowErrors) {
+                foreach ($parsed['rows'] as $i => $row) {
+                    if (! in_array($i, $selected, true)) {
+                        continue;
+                    }
+                    $validated = CsvImport::validateRow($row);
+                    if ($validated['errors'] !== []) {
+                        $skipped++;
+                        $rowErrors[] = 'সারি '.($i + 1).': '.implode(' ', $validated['errors']);
+                        continue;
+                    }
+                    // Never silently create a duplicate: skip rows that now match
+                    // an existing madrasah (e.g. imported twice in a row).
+                    if (Duplicates::findForRow($validated['data']) !== []) {
+                        $skipped++;
+                        $rowErrors[] = 'সারি '.($i + 1).': সম্ভাব্য ডুপ্লিকেট আছে।';
+                        continue;
+                    }
 
-            $madrasah = Madrasah::create(CsvImport::makeAttributes($validated['data']));
-            AdminLog::verifyHistory($madrasah, 'imported', 'CSV আমদানি');
-            $imported++;
+                    try {
+                        $madrasah = Madrasah::create(CsvImport::makeAttributes($validated['data']));
+                    } catch (\Throwable $e) {
+                        $skipped++;
+                        $rowErrors[] = 'সারি '.($i + 1).': সংরক্ষণ করা যায়নি।';
+                        continue;
+                    }
+                    AdminLog::verifyHistory($madrasah, 'imported', 'CSV আমদানি');
+                    $imported++;
+                }
+            });
+        } catch (\Throwable $e) {
+            // Transaction rolled back — keep the file so the admin
+            // can retry the confirm instead of re-uploading.
+            return back()->with('error', 'আমদানি করা যায়নি — কোনো সারি সংরক্ষণ করা হয়নি, আবার চেষ্টা করুন।');
         }
 
+        // The file is deleted only after a successful confirm.
         unlink($fullPath);
         AdminLog::record('madrasah.import', null, "CSV আমদানি: {$imported}টি মাদ্রাসা তৈরি হয়েছে, {$skipped}টি বাদ দেওয়া হয়েছে।");
 
+        $message = __('ui.flash.import_done', ['imported' => $imported, 'skipped' => $skipped]);
+        if ($rowErrors !== []) {
+            $message .= ' '.implode(' ', array_slice($rowErrors, 0, 5));
+        }
+
         return redirect()->route('admin.dashboard')
-            ->with('success', __('ui.flash.import_done', ['imported' => $imported, 'skipped' => $skipped]));
+            ->with('success', $message);
     }
 
     /** Download all madrasahs as CSV. */
@@ -139,25 +166,48 @@ class ImportController extends Controller
             fputcsv($out, $columns);
             Madrasah::with(['district', 'upazila'])->orderBy('id')->chunk(200, function ($madrasahs) use ($out) {
                 foreach ($madrasahs as $m) {
-                    fputcsv($out, [
-                        $m->name, $m->name_bn, $m->type,
-                        $m->district?->slug, $m->upazila?->slug,
-                        $m->address, $m->phone, $m->email, $m->website,
-                        $m->founded_year, $m->muhtamim,
-                        $m->teachers_count, $m->students_count,
-                        $m->gender, $m->level,
-                        $m->residential === null ? '' : ($m->residential ? 'হ্যাঁ' : 'না'),
-                        $m->admission_open === null ? '' : ($m->admission_open ? 'হ্যাঁ' : 'না'),
-                        $m->eiin, $m->description,
-                        $m->departments, $m->facilities, $m->boards,
-                        $m->verified ? 'হ্যাঁ' : 'না', $m->source,
-                        $m->last_verified_at?->format('Y-m-d'),
-                    ]);
+                    fputcsv($out, array_map(
+                        fn ($value) => self::escapeCell($value),
+                        [
+                            $m->name, $m->name_bn, $m->type,
+                            $m->district?->slug, $m->upazila?->slug,
+                            $m->address, $m->phone, $m->email, $m->website,
+                            $m->founded_year, $m->muhtamim,
+                            $m->teachers_count, $m->students_count,
+                            $m->gender, $m->level,
+                            $m->residential === null ? '' : ($m->residential ? 'হ্যাঁ' : 'না'),
+                            $m->admission_open === null ? '' : ($m->admission_open ? 'হ্যাঁ' : 'না'),
+                            $m->eiin, $m->description,
+                            $m->departments, $m->facilities, $m->boards,
+                            $m->verified ? 'হ্যাঁ' : 'না', $m->source,
+                            $m->last_verified_at?->format('Y-m-d'),
+                        ]
+                    ));
                 }
             });
             fclose($out);
         }, 'madrasakhoj-madrasahs-'.now()->format('Y-m-d').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * CSV formula injection: a cell starting with =, +, -, @ or |
+     * (after leading whitespace/control characters) would run as a
+     * formula when the CSV is opened in a spreadsheet. Prefixing it
+     * with a single quote makes it plain text.
+     */
+    protected static function escapeCell(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        $trimmed = ltrim($value, " \t\n\r\0\x0B\x00..\x1F");
+        if ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@', '|'], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

@@ -29,42 +29,56 @@ class AdminController extends Controller
         return view('admin.dashboard', [
             'totalMadrasahs' => Madrasah::count(),
             'verifiedMadrasahs' => Madrasah::where('verified', true)->count(),
-            'unverifiedMadrasahs' => Madrasah::where('verified', false)->get(),
-            'pendingJobs' => Job::where('status', 'pending')->with('madrasah')->get(),
+            'unverifiedMadrasahs' => Madrasah::where('verified', false)->orderByDesc('created_at')->limit(10)->get(),
+            'pendingJobs' => Job::where('status', 'pending')->with('madrasah')->orderByDesc('created_at')->limit(10)->get(),
             'approvedJobs' => Job::where('status', 'approved')->count(),
             // Dashboard redesign: the "total job postings" stat card
             // needs every posting (pending + approved + rejected).
             'totalJobs' => Job::count(),
-            'flaggedMadrasahs' => Madrasah::whereNotNull('data_notes')->get(),
+            'flaggedMadrasahs' => Madrasah::whereNotNull('data_notes')->orderByDesc('created_at')->limit(10)->get(),
             'pendingSubmissions' => Submission::pending()->with(['district', 'madrasah'])
-                ->orderByDesc('created_at')->get(),
+                ->orderByDesc('created_at')->limit(10)->get(),
             'pendingApplications' => JobApplication::with('job.madrasah')
-                ->where('status', 'pending')->orderByDesc('created_at')->get(),
+                ->where('status', 'pending')->orderByDesc('created_at')->limit(10)->get(),
             'pendingReviews' => Review::pending()->with('madrasah')
-                ->orderByDesc('created_at')->get(),
-            'notices' => Notice::with('madrasah')->orderByDesc('created_at')->get(),
+                ->orderByDesc('created_at')->limit(10)->get(),
+            'notices' => Notice::with('madrasah')->orderByDesc('created_at')->limit(10)->get(),
             // Phase 3 analytics — simple counts, no JS chart library.
             'byType' => Madrasah::selectRaw('type, count(*) as total')
                 ->groupBy('type')->orderByDesc('total')->pluck('total', 'type'),
             'byDivision' => Division::withCount('madrasahs')->orderByDesc('madrasahs_count')->get(),
             // Admin dashboard redesign: district distribution (top 8)
-            // and monthly registrations for the last 6 months. The
-            // monthly grouping is done in PHP (not DATE_FORMAT) so it
-            // works on MySQL and SQLite alike.
+            // and monthly registrations for the last 6 months. ONE
+            // query fetches the recent created_at values; the monthly
+            // grouping is done in PHP (not DATE_FORMAT) so it works
+            // on MySQL and SQLite alike.
             'byDistrict' => \App\Models\District::withCount('madrasahs')
                 ->orderByDesc('madrasahs_count')->limit(8)->get(),
-            'monthlyTrend' => collect(range(5, 0))->map(function ($monthsAgo) {
-                $month = now()->subMonths($monthsAgo);
+            'monthlyTrend' => (function () {
+                $counts = Madrasah::where('created_at', '>=', now()->subMonths(5)->startOfMonth())
+                    ->select('created_at')->get()
+                    ->groupBy(fn (Madrasah $m) => $m->created_at->format('Y-m'))
+                    ->map(fn ($group) => $group->count());
 
-                return [
-                    'label' => $month->locale(app()->getLocale())->translatedFormat('M Y'),
-                    'total' => Madrasah::whereYear('created_at', $month->year)
-                        ->whereMonth('created_at', $month->month)->count(),
-                ];
-            }),
+                return collect(range(5, 0))->map(function ($monthsAgo) use ($counts) {
+                    $month = now()->subMonths($monthsAgo);
+
+                    return [
+                        'label' => $month->locale(app()->getLocale())->translatedFormat('M Y'),
+                        'total' => $counts[$month->format('Y-m')] ?? 0,
+                    ];
+                });
+            })(),
             'pendingNewCount' => Submission::pending()->where('kind', 'new_madrasah')->count(),
             'pendingClaimsCount' => Submission::pending()->where('kind', 'claim')->count(),
             'pendingJobsCount' => Job::where('status', 'pending')->count(),
+            // Headings must show TRUE totals: the preview collections
+            // above are capped at 10, so their ->count() would lie.
+            'pendingApplicationsCount' => JobApplication::where('status', 'pending')->count(),
+            'pendingSubmissionsCount' => Submission::pending()->count(),
+            'pendingReviewsCount' => Review::pending()->count(),
+            'unverifiedMadrasahsCount' => Madrasah::where('verified', false)->count(),
+            'flaggedMadrasahsCount' => Madrasah::whereNotNull('data_notes')->count(),
             'brokenLinksCount' => LinkCheck::whereIn('status', ['broken', 'unreachable'])->count(),
             'recentActivity' => ActivityLog::with('user')->orderByDesc('created_at')->limit(10)->get(),
             // Premium listings (advertising) — pending payment reviews.
@@ -183,6 +197,10 @@ class AdminController extends Controller
     /** Mark a madrasah verified (after the admin has checked the facts). */
     public function verifyMadrasah(Madrasah $madrasah)
     {
+        if ($madrasah->verified) {
+            return back()->with('error', __('ui.flash.already_reviewed'));
+        }
+
         $madrasah->update([
             'verified' => true,
             'last_verified_at' => now(),
@@ -203,6 +221,10 @@ class AdminController extends Controller
 
     public function approveJob(Job $job)
     {
+        if ($job->status !== 'pending') {
+            return back()->with('error', __('ui.flash.already_reviewed'));
+        }
+
         $job->update(['status' => 'approved']);
         AdminLog::record('job.approve', $job, 'চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে: '.$job->title);
         Notify::jobDecided($job->fresh());
@@ -212,6 +234,10 @@ class AdminController extends Controller
 
     public function rejectJob(Job $job)
     {
+        if ($job->status !== 'pending') {
+            return back()->with('error', __('ui.flash.already_reviewed'));
+        }
+
         $job->update(['status' => 'rejected']);
         AdminLog::record('job.reject', $job, 'চাকরির বিজ্ঞপ্তি বাতিল করা হয়েছে: '.$job->title);
         Notify::jobDecided($job->fresh());
@@ -221,6 +247,10 @@ class AdminController extends Controller
 
     public function markApplicationReviewed(JobApplication $application)
     {
+        if ($application->status !== 'pending') {
+            return back()->with('error', __('ui.flash.already_reviewed'));
+        }
+
         $application->update(['status' => 'reviewed']);
         AdminLog::record('application.reviewed', $application, 'আবেদন পর্যালোচিত হিসেবে চিহ্নিত: '.$application->name);
 

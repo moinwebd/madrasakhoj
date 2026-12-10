@@ -24,6 +24,18 @@ class ReviewController extends Controller
             'comment' => ['required', 'string', 'max:2000'],
         ]);
 
+        // One pending review per madrasah + reviewer name — a repeat
+        // submit while the first is awaiting moderation is rejected.
+        // (Reviews carry no phone number, so the name is the
+        // identifier here.)
+        $pendingReview = Review::where('madrasah_id', $madrasah->id)
+            ->where('name', $validated['name'])
+            ->where('status', 'pending')
+            ->exists();
+        if ($pendingReview) {
+            return back()->withInput()->with('error', 'আপনার একটি রিভিউ ইতিমধ্যে অপেক্ষমাণ আছে — যাচাই শেষ হলে তবেই নতুন রিভিউ দিতে পারবেন।');
+        }
+
         $review = Review::create(array_merge($validated, [
             'madrasah_id' => $madrasah->id,
             'status' => 'pending',

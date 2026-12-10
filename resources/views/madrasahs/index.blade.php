@@ -87,7 +87,7 @@
                 @endforeach
             </select>
         @else
-            <select class="field bg-stone-50 text-stone-400" disabled aria-label="{{ __('ui.listing.upazila_pick_district') }}">
+            <select class="field bg-stone-50 text-stone-600" disabled aria-label="{{ __('ui.listing.upazila_pick_district') }}">
                 <option>{{ __('ui.listing.upazila_pick_district') }}</option>
             </select>
         @endif

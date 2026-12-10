@@ -138,6 +138,10 @@ class HtmlSanitizer
         }
 
         if ($tag === 'a' && $href !== '' && self::isSafeHref($href)) {
+            // Store the cleaned href (control characters stripped),
+            // never the raw value the browser would reinterpret.
+            $href = self::cleanHref($href);
+
             $node->setAttribute('href', $href);
 
             if (preg_match('#^https?://#i', $href)) {
@@ -148,12 +152,24 @@ class HtmlSanitizer
     }
 
     /**
+     * Strip every ASCII control character (incl. tab, newline, CR
+     * and space) from a href. Browsers strip these before parsing
+     * a URL, so `java<TAB>script:` still runs as javascript: —
+     * the scheme check below must see the same cleaned value the
+     * browser will.
+     */
+    protected static function cleanHref(string $href): string
+    {
+        return preg_replace('/[\x00-\x20]/', '', $href) ?? '';
+    }
+
+    /**
      * Safe href: http / https / mailto, or a relative URL. Any other
      * scheme (javascript:, data:, vbscript: …) is rejected.
      */
     protected static function isSafeHref(string $href): bool
     {
-        $href = trim($href);
+        $href = trim(self::cleanHref($href));
 
         if ($href === '' || str_starts_with($href, '#') || str_starts_with($href, '/')) {
             return true;

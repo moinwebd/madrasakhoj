@@ -30,13 +30,13 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>{{ __('ui.admin.col_id') }}</th>
-                    <th>{{ __('ui.admin.col_name') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
-                    <th class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
-                    <th>{{ __('ui.admin.col_reason') }}</th>
-                    <th class="hidden lg:table-cell">{{ __('ui.admin.col_decided') }}</th>
-                    <th>{{ __('ui.admin.col_actions') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_id') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_name') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_type') }}</th>
+                    <th scope="col" class="hidden md:table-cell">{{ __('ui.admin.col_district') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_reason') }}</th>
+                    <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_decided') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -53,7 +53,7 @@
                             @if($s->admin_notes)
                                 <span class="text-sm">{{ $s->admin_notes }}</span>
                             @else
-                                <span class="text-sm text-stone-400">—</span>
+                                <span class="text-sm text-stone-600">—</span>
                             @endif
                         </td>
                         <td class="hidden text-stone-500 lg:table-cell">{{ $s->reviewed_at?->format('d/m/Y') ?? '—' }}</td>

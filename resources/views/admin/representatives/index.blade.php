@@ -39,11 +39,11 @@
         <table class="tbl">
             <thead>
                 <tr>
-                    <th>{{ __('ui.admin.col_rep') }}</th>
-                    <th>{{ __('ui.admin.col_madrasah') }}</th>
-                    <th class="hidden lg:table-cell">{{ __('ui.admin.col_approved_by') }}</th>
-                    <th>{{ __('ui.admin.col_status') }}</th>
-                    <th>{{ __('ui.admin.col_actions') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_rep') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_madrasah') }}</th>
+                    <th scope="col" class="hidden lg:table-cell">{{ __('ui.admin.col_approved_by') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_status') }}</th>
+                    <th scope="col">{{ __('ui.admin.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -70,7 +70,7 @@
                                     <button type="submit" class="text-sm font-semibold text-red-700 underline">{{ __('ui.admin.unlink') }}</button>
                                 </form>
                             @else
-                                <span class="text-sm text-stone-400">—</span>
+                                <span class="text-sm text-stone-600">—</span>
                             @endif
                         </td>
                     </tr>
