@@ -8,6 +8,7 @@ use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\LinkCheck;
 use App\Models\Madrasah;
+use App\Models\MadrasahRepresentative;
 use App\Models\Notice;
 use App\Models\Review;
 use App\Models\Submission;
@@ -129,9 +130,22 @@ class AdminController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        $message = $submission->kind === 'new_madrasah'
-            ? __('ui.flash.submission_approved_new')
-            : __('ui.flash.claim_approved');
+        // Claim approvals only promise a representative link when an
+        // account actually exists to link: public claims are filed by
+        // guests (user_id null), so approving one links nobody — the
+        // admin must ask the claimant to register, then link them.
+        // SubmissionReview::approve already ran above, so this checks
+        // the post-approval state.
+        if ($submission->kind === 'claim') {
+            $linked = $submission->user_id && $submission->madrasah_id
+                && MadrasahRepresentative::where('user_id', $submission->user_id)
+                    ->where('madrasah_id', $submission->madrasah_id)->exists();
+            $message = $linked
+                ? __('ui.flash.claim_approved')
+                : __('ui.flash.claim_approved_no_account');
+        } else {
+            $message = __('ui.flash.submission_approved_new');
+        }
 
         return back()->with('success', $message);
     }

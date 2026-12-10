@@ -340,6 +340,12 @@ return [
         'details' => 'Write in detail',
         'details_ph' => 'Briefly write why you are the owner / person in charge of this profile.',
         'submit_btn' => 'Submit claim',
+        'next_steps_title' => 'What happens next?',
+        'next_steps_1' => 'Submit your claim — fill in this form.',
+        'next_steps_2' => 'The admin verifies your information and contacts you by phone or email.',
+        'next_steps_3a' => 'Open a representative account —',
+        'next_steps_3_link' => 'register here',
+        'next_steps_3b' => ' — after approval the admin will link you as this madrasah’s representative.',
     ],
 
     'compare' => [
@@ -502,7 +508,7 @@ return [
 
     'flash' => [
         'submission_received' => 'Thank you! Your submission has been received. The admin will verify and publish it.',
-        'claim_received' => 'Your claim has been submitted. The admin will verify and contact you.',
+        'claim_received' => 'Your claim has been submitted. The admin will verify and contact you. Next, register to open a representative account.',
         'review_received' => 'Your review has been submitted. It will appear on the profile after verification.',
         'job_applied' => 'Your application has been submitted. The madrasah authorities will contact you if needed.',
         'favorite_added' => 'Added to favorites.',
@@ -515,6 +521,7 @@ return [
         'duplicate_blocked' => 'Possible duplicates found — not approved: :names. See the duplicates page.',
         'submission_approved_new' => 'Approved — the madrasah has been created, but is not verified yet. Verify it separately.',
         'claim_approved' => 'Claim approved — the claimant has been linked as a representative of the madrasah. No changes were made to the profile.',
+        'claim_approved_no_account' => 'Claim approved. The claimant has no account — ask them to register, then link them as a representative. No changes were made to the profile.',
         'submission_rejected' => 'The submission has been rejected.',
         'madrasah_verified' => 'The madrasah has been verified and is now published.',
         'job_published' => 'The job post has been published.',

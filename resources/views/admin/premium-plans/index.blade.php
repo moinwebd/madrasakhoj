@@ -35,7 +35,7 @@
                     <td class="px-4 py-3">{{ \App\Support\Numbers::format($plan->max_slots) }}</td>
                     <td class="px-4 py-3">{{ $plan->is_active ? __('ui.common.active') : __('ui.common.inactive') }}</td>
                     <td class="px-4 py-3">
-                        <a href="{{ route('admin.premium-plans.edit', $plan) }}" class="link">{{ __('ui.common.edit') }}</a>
+                        <a href="{{ route('admin.premium-plans.edit', $plan) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.common.edit') }}" title="{{ __('ui.common.edit') }}">@include('partials.icon', ['name' => 'edit'])</a>
                         <form action="{{ route('admin.premium-plans.toggle', $plan) }}" method="POST" class="ml-2 inline">
                             @csrf
                             <button type="submit" class="font-semibold text-stone-600 underline">{{ $plan->is_active ? __('ui.common.deactivate') : __('ui.common.activate') }}</button>

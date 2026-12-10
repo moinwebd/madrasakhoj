@@ -12,6 +12,17 @@
     </p>
     <p class="mt-2 text-sm text-stone-500">{{ __('ui.claim.intro') }}</p>
 
+    {{-- What happens next: a claim alone creates no account — the
+         claimant must register at /nibondhon and the admin links them. --}}
+    <div class="mt-5 rounded-xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+        <p class="font-semibold text-emerald-950">{{ __('ui.claim.next_steps_title') }}</p>
+        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-stone-600">
+            <li>{{ __('ui.claim.next_steps_1') }}</li>
+            <li>{{ __('ui.claim.next_steps_2') }}</li>
+            <li>{{ __('ui.claim.next_steps_3a') }} <a href="{{ route('rep.register') }}" class="link">{{ __('ui.claim.next_steps_3_link') }}</a>{{ __('ui.claim.next_steps_3b') }}</li>
+        </ol>
+    </div>
+
     @if($errors->any())
         <div class="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-100">
             <ul class="list-disc pl-5">

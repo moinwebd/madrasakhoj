@@ -50,7 +50,7 @@
                     <td>
                         <span class="flex flex-wrap items-center gap-2">
                             <a href="{{ route('admin.madrasahs.show', $m) }}" class="link text-sm">{{ __('ui.admin.view') }}</a>
-                            <a href="{{ route('admin.madrasahs.edit', $m) }}" class="link text-sm">{{ __('ui.common.edit') }}</a>
+                            <a href="{{ route('admin.madrasahs.edit', $m) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.common.edit') }}" title="{{ __('ui.common.edit') }}">@include('partials.icon', ['name' => 'edit'])</a>
                             @if($showVerify ?? false)
                                 @if($m->verified)
                                     <form action="{{ route('admin.madrasahs.unverify', $m) }}" method="POST" class="inline">
@@ -67,7 +67,7 @@
                             <form action="{{ route('admin.madrasahs.destroy', $m) }}" method="POST" class="inline" data-confirm="{{ __('ui.admin.delete_confirm', ['name' => $m->displayName()]) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-sm font-semibold text-red-700 underline">{{ __('ui.common.delete') }}</button>
+                                <button type="submit" class="inline-flex items-center justify-center rounded-lg p-1.5 text-red-700 hover:bg-red-50" aria-label="{{ __('ui.common.delete') }}" title="{{ __('ui.common.delete') }}">@include('partials.icon', ['name' => 'delete'])</button>
                             </form>
                         </span>
                     </td>

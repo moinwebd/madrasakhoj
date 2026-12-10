@@ -33,11 +33,11 @@
                 <span class="block text-xs text-stone-500">{{ $notice->created_at->format('d/m/Y H:i') }}</span>
                 @if($notice->status === 'draft')
                     <span class="mt-1 inline-flex items-center gap-2">
-                        <a href="{{ route('rep.notices.edit', [$madrasah, $notice]) }}" class="link">{{ __('ui.common.edit') }}</a>
+                        <a href="{{ route('rep.notices.edit', [$madrasah, $notice]) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.common.edit') }}" title="{{ __('ui.common.edit') }}">@include('partials.icon', ['name' => 'edit'])</a>
                         <form action="{{ route('rep.notices.destroy', [$madrasah, $notice]) }}" method="POST" class="inline" data-confirm="{{ __('ui.rep.notice_delete_confirm') }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="link text-red-700">{{ __('ui.common.delete') }}</button>
+                            <button type="submit" class="inline-flex items-center justify-center rounded-lg p-1.5 text-red-700 hover:bg-red-50" aria-label="{{ __('ui.common.delete') }}" title="{{ __('ui.common.delete') }}">@include('partials.icon', ['name' => 'delete'])</button>
                         </form>
                     </span>
                 @endif
