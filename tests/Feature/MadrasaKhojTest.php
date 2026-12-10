@@ -81,10 +81,11 @@ class MadrasaKhojTest extends TestCase
         }
     }
 
-    public function test_admin_dashboard_returns_404_for_guests(): void
+    public function test_admin_dashboard_redirects_guests_to_login(): void
     {
-        // The admin panel hides its existence: guests get a 404, not
-        // a login redirect. Logged-in admin access is covered in Phase2Test.
-        $this->get($this->adminUrl())->assertNotFound();
+        // Guests are sent to /login from the admin URL (Moin, 10 Dec
+        // 2026) — the slug is the admin's entry point. Logged-in
+        // admin access is covered in Phase2Test.
+        $this->get($this->adminUrl())->assertRedirect(route('login'));
     }
 }

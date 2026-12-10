@@ -12,9 +12,10 @@ use Illuminate\Http\Request;
 
 /**
  * Jobs from a representative (Moin, 10 Dec 2026). A rep may only
- * create jobs for THEIR OWN madrasah, and the job is saved as
- * PENDING — it never goes public until the admin approves it with
- * the existing admin job approve/reject flow.
+ * touch jobs of THEIR OWN madrasah, and a job is saved as PENDING —
+ * it never goes public until the admin approves it with the existing
+ * admin job approve/reject flow. Editing an APPROVED (published)
+ * job sends it back to pending for re-approval.
  */
 class RepJobController extends Controller
 {
@@ -24,23 +25,14 @@ class RepJobController extends Controller
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        return view('representatives.jobs.create', ['madrasah' => $madrasah]);
+        return view('representatives.jobs.create', ['madrasah' => $madrasah, 'job' => null]);
     }
 
     public function store(Request $request, Madrasah $madrasah)
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'type' => ['nullable', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'vacancies' => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'salary_min' => ['nullable', 'string', 'max:100'],
-            'salary_max' => ['nullable', 'string', 'max:100'],
-            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
-            'contact' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $this->validateJob($request);
 
         $job = Job::create([
             'title' => $validated['title'],
@@ -63,5 +55,83 @@ class RepJobController extends Controller
 
         return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
             ->with('success', __('ui.flash.job_submitted'));
+    }
+
+    public function edit(Request $request, Madrasah $madrasah, Job $job)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+        $this->ownJob($madrasah, $job);
+
+        return view('representatives.jobs.create', ['madrasah' => $madrasah, 'job' => $job]);
+    }
+
+    public function update(Request $request, Madrasah $madrasah, Job $job)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+        $this->ownJob($madrasah, $job);
+
+        $validated = $this->validateJob($request);
+        $wasApproved = $job->status === 'approved';
+
+        $job->update([
+            'title' => $validated['title'],
+            'type' => $validated['type'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'vacancies' => $validated['vacancies'] ?? null,
+            'salary_min' => $validated['salary_min'] ?? null,
+            'salary_max' => $validated['salary_max'] ?? null,
+            'deadline' => $validated['deadline'] ?? null,
+            'contact' => $validated['contact'] ?? null,
+            // A published job goes back to pending: the admin must
+            // re-approve the changed text before it shows again.
+            'status' => $wasApproved ? 'pending' : $job->status,
+        ]);
+
+        AdminLog::record('rep.job.update', $job, 'প্রতিনিধি চাকরির বিজ্ঞপ্তি হালনাগাদ করেছেন: '.$job->title, $request->user());
+
+        if ($wasApproved) {
+            // Re-approval needed — tell the admins, like a new job.
+            Notify::newJob($job->fresh());
+        }
+
+        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+            ->with('success', __($wasApproved ? 'ui.flash.job_updated_pending' : 'ui.flash.job_updated'));
+    }
+
+    public function destroy(Request $request, Madrasah $madrasah, Job $job)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+        $this->ownJob($madrasah, $job);
+
+        $title = $job->title;
+        $job->delete();
+
+        AdminLog::record('rep.job.delete', $job, 'প্রতিনিধি চাকরির বিজ্ঞপ্তি মুছেছেন: '.$title, $request->user());
+
+        return redirect()->route('rep.dashboard', ['madrasah' => $madrasah->id])
+            ->with('success', __('ui.flash.job_deleted'));
+    }
+
+    /** The job must belong to the madrasah this rep manages. */
+    protected function ownJob(Madrasah $madrasah, Job $job): void
+    {
+        if ($job->madrasah_id !== $madrasah->id) {
+            abort(403, 'এই বিজ্ঞপ্তিটি আপনার মাদ্রাসার নয়।');
+        }
+    }
+
+    /** Same rules for creating and editing a job. */
+    protected function validateJob(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['nullable', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'vacancies' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'salary_min' => ['nullable', 'string', 'max:100'],
+            'salary_max' => ['nullable', 'string', 'max:100'],
+            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
+            'contact' => ['nullable', 'string', 'max:255'],
+        ]);
     }
 }

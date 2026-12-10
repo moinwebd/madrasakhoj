@@ -51,10 +51,18 @@ class AdminSecurityTest extends TestCase
         $this->actingAs($this->admin())->get('/admin')->assertNotFound();
     }
 
-    public function test_guests_and_non_admins_get_404_on_the_real_admin_url(): void
+    public function test_guests_are_redirected_to_login_from_the_admin_url(): void
     {
-        $this->get($this->adminUrl())->assertNotFound();
+        // The admin slug is the admin's entry point: a guest is sent
+        // to /login (intended URL saved), not shown a 404.
+        $this->get($this->adminUrl())->assertRedirect('/login');
+        $this->get($this->adminUrl('/madrasahs'))->assertRedirect('/login');
+    }
 
+    public function test_non_admins_get_404_on_the_real_admin_url(): void
+    {
+        // Logged-in users who are not admins still get a 404, so the
+        // panel stays hidden from representatives and plain users.
         $plain = User::factory()->create(['is_admin' => false]);
         $this->actingAs($plain)->get($this->adminUrl())->assertNotFound();
         $this->actingAs($plain)->get($this->adminUrl('/backup'))->assertNotFound();

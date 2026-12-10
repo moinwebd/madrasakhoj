@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Responses;
+
+use Illuminate\Http\Request;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+
+/**
+ * Role-aware post-login redirect (Moin, 10 Dec 2026).
+ *
+ * The public /login is the entry point for BOTH admins and madrasah
+ * representatives — after a successful login each role lands on
+ * their own dashboard:
+ *
+ * - admin → the admin dashboard, or the admin URL they originally
+ *   asked for (only if it is really under the ADMIN_PATH slug);
+ * - representative (approved rep link) → /protinihi — NEVER an
+ *   admin URL, even if that was the intended URL;
+ * - any other logged-in user (no role) → the homepage.
+ *
+ * This replaces Fortify's static 'home' for logins; the 'home'
+ * config value stays as a fallback for other Fortify flows.
+ */
+class LoginResponse implements LoginResponseContract
+{
+    public function toResponse($request)
+    {
+        $user = $request->user();
+
+        if ($user?->is_admin) {
+            $intended = $request->session()->pull('url.intended');
+
+            if (is_string($intended) && $this->isAdminUrl($intended)) {
+                return redirect()->to($intended);
+            }
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user?->isRepresentative()) {
+            return redirect()->route('rep.dashboard');
+        }
+
+        return redirect()->route('home');
+    }
+
+    /** True when the URL's path is the admin panel or below it. */
+    private function isAdminUrl(string $url): bool
+    {
+        $path = parse_url($url, PHP_URL_PATH) ?? '';
+        $prefix = '/'.config('admin.path');
+
+        return $path === $prefix || str_starts_with($path, $prefix.'/');
+    }
+}

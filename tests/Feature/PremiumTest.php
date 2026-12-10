@@ -118,8 +118,9 @@ class PremiumTest extends TestCase
     {
         $user = $this->makeUser('plain@example.com');
 
-        // Guests and logged-in non-admins get a 404 (panel hides itself).
-        $this->get(route('admin.premium-plans.index'))->assertNotFound();
+        // Guests are sent to /login; logged-in non-admins get a 404
+        // (panel hides itself from them).
+        $this->get(route('admin.premium-plans.index'))->assertRedirect(route('login'));
         $this->actingAs($user)->get(route('admin.premium-plans.index'))
             ->assertNotFound();
         $this->actingAs($user)->post(route('admin.premium-plans.store'), [

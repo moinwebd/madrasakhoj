@@ -127,13 +127,25 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
     Route::delete('/madrasahs/{madrasah}/logo', [RepCoverRequestController::class, 'destroyLogo'])
         ->middleware('throttle:10,1')->name('rep.logo-requests.destroy');
     // Jobs for their own madrasah — saved as pending, admin approves.
+    // Editing an approved job sends it back to pending for re-approval.
     Route::get('/madrasahs/{madrasah}/chakri/notun', [RepJobController::class, 'create'])->name('rep.jobs.create');
     Route::post('/madrasahs/{madrasah}/chakri', [RepJobController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.jobs.store');
+    Route::get('/madrasahs/{madrasah}/chakri/{job}/sampadana', [RepJobController::class, 'edit'])->name('rep.jobs.edit');
+    Route::put('/madrasahs/{madrasah}/chakri/{job}', [RepJobController::class, 'update'])
+        ->middleware('throttle:10,1')->name('rep.jobs.update');
+    Route::delete('/madrasahs/{madrasah}/chakri/{job}', [RepJobController::class, 'destroy'])
+        ->middleware('throttle:10,1')->name('rep.jobs.destroy');
     // Notices for their own madrasah — saved as draft, admin publishes.
+    // Only DRAFT notices can be edited or deleted by the rep.
     Route::get('/madrasahs/{madrasah}/notices/notun', [RepNoticeController::class, 'create'])->name('rep.notices.create');
     Route::post('/madrasahs/{madrasah}/notices', [RepNoticeController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.notices.store');
+    Route::get('/madrasahs/{madrasah}/notices/{notice}/sampadana', [RepNoticeController::class, 'edit'])->name('rep.notices.edit');
+    Route::put('/madrasahs/{madrasah}/notices/{notice}', [RepNoticeController::class, 'update'])
+        ->middleware('throttle:10,1')->name('rep.notices.update');
+    Route::delete('/madrasahs/{madrasah}/notices/{notice}', [RepNoticeController::class, 'destroy'])
+        ->middleware('throttle:10,1')->name('rep.notices.destroy');
     // Ask the admin to verify their madrasah.
     Route::post('/madrasahs/{madrasah}/jachai', [RepVerificationRequestController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.verification-requests.store');
@@ -146,11 +158,12 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
 
 // Admin — the panel lives at a random slug from config('admin.path')
 // (ADMIN_PATH in .env), NOT at /admin. Only the 'admin' middleware
-// guards these routes: it 404s for guests and non-admins alike (the
-// panel's existence is hidden) and passes logged-in admins. There is
-// deliberately NO 'auth' middleware here — Laravel's middleware
-// priority would run 'auth' first and redirect guests to /login,
-// which would reveal the panel exists.
+// guards these routes: guests are redirected to /login (with the
+// intended URL saved, so an admin lands back here after logging
+// in), logged-in non-admins get a 404 (the panel stays hidden from
+// representatives), and logged-in admins pass. There is deliberately
+// NO 'auth' middleware here — the 'admin' middleware itself handles
+// the guest redirect, so the login flow stays in one place.
 Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::post('/submissions/{submission}/approve', [AdminController::class, 'approveSubmission'])->name('admin.submissions.approve');

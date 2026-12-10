@@ -56,10 +56,12 @@ class Phase3AdminTest extends TestCase
 
     // --- Admin-only access ---
 
-    public function test_guest_gets_404_from_new_admin_pages(): void
+    public function test_guest_is_redirected_to_login_from_new_admin_pages(): void
     {
+        // Guests are sent to /login from admin routes (Moin, 10 Dec
+        // 2026); only logged-in non-admins get a 404.
         foreach ([$this->adminUrl('/jachai'), $this->adminUrl('/duplicates'), $this->adminUrl('/karjokolap'), $this->adminUrl('/amdani'), $this->adminUrl('/link'), $this->adminUrl('/backup')] as $url) {
-            $this->get($url)->assertNotFound();
+            $this->get($url)->assertRedirect(route('login'));
         }
     }
 
@@ -352,7 +354,7 @@ class Phase3AdminTest extends TestCase
         Artisan::call('madrasakhoj:backup');
         $name = basename(glob(Backup::directory().'/*.sql')[0]);
 
-        $this->get(route('admin.backups.download', $name))->assertNotFound();
+        $this->get(route('admin.backups.download', $name))->assertRedirect(route('login'));
 
         $this->actingAs($this->admin())
             ->get(route('admin.backups.download', $name))

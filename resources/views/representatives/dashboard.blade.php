@@ -171,6 +171,14 @@
                         @if($job->status === 'approved')
                             <a href="{{ route('jobs.show', $job->id) }}" class="link">· {{ __('ui.rep.view_job') }}</a>
                         @endif
+                        <span class="ml-2 inline-flex items-center gap-2">
+                            <a href="{{ route('rep.jobs.edit', [$madrasah, $job]) }}" class="link">{{ __('ui.common.edit') }}</a>
+                            <form action="{{ route('rep.jobs.destroy', [$madrasah, $job]) }}" method="POST" class="inline" data-confirm="{{ __('ui.rep.job_delete_confirm') }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="link text-red-700">{{ __('ui.common.delete') }}</button>
+                            </form>
+                        </span>
                     </li>
                 @endforeach
             </ul>
@@ -189,6 +197,17 @@
                     <li class="rounded-xl bg-stone-50 px-4 py-2 text-sm ring-1 ring-line">
                         <span class="font-semibold">{{ $notice->title }}</span>
                         <span class="text-stone-500">— {{ __('ui.status.'.$notice->status) }}</span>
+                        {{-- Only drafts can be edited/deleted by the rep. --}}
+                        @if($notice->status === 'draft')
+                            <span class="ml-2 inline-flex items-center gap-2">
+                                <a href="{{ route('rep.notices.edit', [$madrasah, $notice]) }}" class="link">{{ __('ui.common.edit') }}</a>
+                                <form action="{{ route('rep.notices.destroy', [$madrasah, $notice]) }}" method="POST" class="inline" data-confirm="{{ __('ui.rep.notice_delete_confirm') }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="link text-red-700">{{ __('ui.common.delete') }}</button>
+                                </form>
+                            </span>
+                        @endif
                     </li>
                 @endforeach
             </ul>

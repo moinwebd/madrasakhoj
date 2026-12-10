@@ -92,7 +92,7 @@ class LocaleTest extends TestCase
             '/madrasahs/'.$madrasah->slug.'/dabi' => 'This Profile Is Mine',
             '/tulona?ids[]='.$ids[0].'&ids[]='.$ids[1] => 'Compare Madrasahs',
             '/pochondo' => 'My Favorite Madrasahs',
-            '/login' => 'Admin Log In',
+            '/login' => 'Log In',
         ];
 
         foreach ($pages as $url => $englishText) {

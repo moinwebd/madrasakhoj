@@ -252,4 +252,100 @@ class RepJobTest extends TestCase
             ->assertSee('হিফজ শিক্ষক আবশ্যক')
             ->assertSee(route('rep.jobs.create', $madrasah));
     }
+
+    // --- D: rep job edit / delete (Moin, 10 Dec 2026) ---
+
+    public function test_rep_can_edit_a_pending_job_and_it_stays_pending(): void
+    {
+        $madrasah = $this->makeMadrasah();
+        $rep = $this->makeRep($madrasah);
+
+        $this->actingAs($rep)->post(route('rep.jobs.store', $madrasah), $this->jobPayload());
+        $job = Job::firstOrFail();
+
+        $this->actingAs($rep)->get(route('rep.jobs.edit', [$madrasah, $job]))
+            ->assertOk()->assertSee('হিফজ শিক্ষক আবশ্যক');
+
+        $this->actingAs($rep)
+            ->put(route('rep.jobs.update', [$madrasah, $job]), $this->jobPayload(['title' => 'নূরানী শিক্ষক আবশ্যক']))
+            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+
+        $this->assertSame('pending', $job->fresh()->status);
+        $this->assertSame('নূরানী শিক্ষক আবশ্যক', $job->fresh()->title);
+    }
+
+    public function test_rep_editing_an_approved_job_sends_it_back_to_pending(): void
+    {
+        Notification::fake();
+        $madrasah = $this->makeMadrasah();
+        $rep = $this->makeRep($madrasah);
+
+        $this->actingAs($rep)->post(route('rep.jobs.store', $madrasah), $this->jobPayload());
+        $job = Job::firstOrFail();
+        $this->actingAs($this->admin())->post(route('admin.jobs.approve', $job));
+        $this->assertSame('approved', $job->fresh()->status);
+
+        $this->actingAs($rep)
+            ->put(route('rep.jobs.update', [$madrasah, $job]), $this->jobPayload(['title' => 'নূরানী শিক্ষক আবশ্যক']))
+            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+
+        // Back to pending: the changed text must be re-approved.
+        $this->assertSame('pending', $job->fresh()->status);
+        $this->get('/chakri')->assertDontSee('নূরানী শিক্ষক আবশ্যক');
+
+        // Admins are told a re-approval is waiting.
+        Notification::assertSentTo($this->admin(), \App\Notifications\MadrasaKhojNotification::class);
+    }
+
+    public function test_rep_can_delete_their_own_job(): void
+    {
+        $madrasah = $this->makeMadrasah();
+        $rep = $this->makeRep($madrasah);
+
+        $this->actingAs($rep)->post(route('rep.jobs.store', $madrasah), $this->jobPayload());
+        $job = Job::firstOrFail();
+
+        $this->actingAs($rep)
+            ->delete(route('rep.jobs.destroy', [$madrasah, $job]))
+            ->assertRedirect(route('rep.dashboard', ['madrasah' => $madrasah->id]));
+
+        $this->assertDatabaseMissing('madrasah_jobs', ['id' => $job->id]);
+    }
+
+    public function test_rep_cannot_edit_or_delete_another_madrasahs_job(): void
+    {
+        $mine = $this->makeMadrasah();
+        $other = $this->makeMadrasah(['slug' => 'test-madrasah-other-'.uniqid(), 'name_bn' => 'টেস্ট মাদ্রাসা অন্য']);
+        $rep = $this->makeRep($mine);
+        $otherRep = $this->makeRep($other);
+
+        $this->actingAs($otherRep)->post(route('rep.jobs.store', $other), $this->jobPayload());
+        $job = Job::firstOrFail();
+
+        $this->actingAs($rep)->get(route('rep.jobs.edit', [$mine, $job]))->assertForbidden();
+        $this->actingAs($rep)
+            ->put(route('rep.jobs.update', [$mine, $job]), $this->jobPayload())
+            ->assertForbidden();
+        $this->actingAs($rep)
+            ->delete(route('rep.jobs.destroy', [$mine, $job]))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('madrasah_jobs', ['id' => $job->id]);
+    }
+
+    public function test_guest_cannot_edit_a_job(): void
+    {
+        // The job is made directly (actingAs persists inside a test,
+        // so creating it through the controller would leave the rep
+        // logged in for the guest check below).
+        $madrasah = $this->makeMadrasah();
+        $job = Job::create([
+            'title' => 'হিফজ শিক্ষক আবশ্যক',
+            'madrasah_id' => $madrasah->id,
+            'district_id' => $madrasah->district_id,
+            'status' => 'pending',
+        ]);
+
+        $this->get(route('rep.jobs.edit', [$madrasah, $job]))->assertRedirect(route('login'));
+    }
 }

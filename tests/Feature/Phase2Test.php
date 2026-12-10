@@ -43,10 +43,12 @@ class Phase2Test extends TestCase
 
     // --- Admin auth ---
 
-    public function test_guest_admin_returns_404(): void
+    public function test_guest_admin_redirects_to_login(): void
     {
-        // The panel hides its existence: guests get a 404, not a redirect.
-        $this->get($this->adminUrl())->assertNotFound();
+        // Guests are sent to /login from the admin URL (Moin, 10 Dec
+        // 2026) — the slug is the admin's entry point. Only logged-in
+        // non-admins get a 404, so the panel stays hidden from reps.
+        $this->get($this->adminUrl())->assertRedirect(route('login'));
     }
 
     public function test_non_admin_user_gets_404_on_admin(): void

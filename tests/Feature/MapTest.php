@@ -180,13 +180,15 @@ class MapTest extends TestCase
 
     // --- Admin coordinates endpoint ---
 
-    public function test_guest_gets_404_from_coordinates_update(): void
+    public function test_guest_is_redirected_to_login_from_coordinates_update(): void
     {
+        // Guests are sent to /login from admin routes (Moin, 10 Dec
+        // 2026); only logged-in non-admins get a 404.
         $m = Madrasah::where('slug', 'hathazari-madrasah')->firstOrFail();
 
         $this->post(route('admin.madrasahs.coordinates', $m), [
             'latitude' => 22.5, 'longitude' => 91.8,
-        ])->assertNotFound();
+        ])->assertRedirect(route('login'));
     }
 
     public function test_plain_user_gets_404_on_coordinates_update(): void

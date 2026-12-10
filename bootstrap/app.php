@@ -18,10 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
         ]);
         // 'admin' = is_admin flag; used ALONE on all admin routes (which
-        // live at the random ADMIN_PATH slug, not /admin). It 404s for
-        // guests and non-admins alike — there is no 'auth' middleware
-        // on those routes, because Laravel would run 'auth' first and
-        // redirect guests to /login, revealing the panel exists.
+        // live at the random ADMIN_PATH slug, not /admin). Guests are
+        // redirected to /login (intended URL saved); logged-in
+        // non-admins get a 404, so the panel stays hidden from reps.
+        // There is no 'auth' middleware on those routes — the 'admin'
+        // middleware handles the guest redirect itself.
         // 'rep' = logged in + at least one approved representative link;
         // used on all /protinihi (representative portal) routes.
         $middleware->alias([

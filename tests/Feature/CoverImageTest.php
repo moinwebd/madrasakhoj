@@ -81,13 +81,15 @@ class CoverImageTest extends TestCase
 
     // --- Access control ---
 
-    public function test_guest_gets_404_from_cover_upload(): void
+    public function test_guest_is_redirected_to_login_from_cover_upload(): void
     {
+        // Guests are sent to /login from admin routes (Moin, 10 Dec
+        // 2026); only logged-in non-admins get a 404.
         $madrasah = $this->makeMadrasah();
 
         $this->post(route('admin.madrasahs.cover.store', $madrasah), [
             'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ])->assertNotFound();
+        ])->assertRedirect(route('login'));
     }
 
     public function test_non_admin_user_gets_404_on_cover_upload_or_remove(): void

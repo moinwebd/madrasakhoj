@@ -48,6 +48,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (adminSidebarClose) adminSidebarClose.addEventListener('click', () => setAdminSidebar(false));
     if (adminOverlay) adminOverlay.addEventListener('click', () => setAdminSidebar(false));
 
+    // Delete confirmations: any form with data-confirm asks once
+    // before submitting. Bundled here (not inline) because the CSP
+    // blocks inline event handlers.
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!window.confirm(form.getAttribute('data-confirm'))) {
+                event.preventDefault();
+            }
+        });
+    });
+
     // Admin profile menu in the top header.
     const adminMenuToggle = document.querySelector('[data-admin-menu-toggle]');
     const adminMenu = document.querySelector('[data-admin-menu]');
