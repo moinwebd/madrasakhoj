@@ -134,13 +134,14 @@ class AdminSecurityTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'auth.login']);
     }
 
-    public function test_two_factor_groundwork_columns_exist_but_feature_is_off(): void
+    public function test_two_factor_is_removed(): void
     {
-        $this->assertTrue(Schema::hasColumns('users', [
-            'role', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at',
-        ]));
-        // Honest state: 2FA is NOT enabled — the columns are groundwork
-        // for a future enrolment UI (see README "Security").
+        // Moin's decision (10 Dec 2026): no 2FA. The columns must not
+        // exist and the Fortify feature must stay off; roles stay.
+        $this->assertTrue(Schema::hasColumn('users', 'role'));
+        $this->assertFalse(Schema::hasColumn('users', 'two_factor_secret'));
+        $this->assertFalse(Schema::hasColumn('users', 'two_factor_recovery_codes'));
+        $this->assertFalse(Schema::hasColumn('users', 'two_factor_confirmed_at'));
         $this->assertFalse(Features::enabled(Features::twoFactorAuthentication()));
     }
 

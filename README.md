@@ -116,13 +116,11 @@ php artisan serve   # http://localhost:8000
 - **সেশন:** কুকি HttpOnly ও SameSite=Lax (ডিফল্ট); প্রোডাকশনে
   (HTTPS) `SESSION_SECURE_COOKIE=true` বসাতে হয় যাতে কুকি শুধু
   HTTPS-এ যায় — লোকাল HTTP-তে false রাখতে হয়, নইলে লগইন ভাঙে।
-- **2FA — সত্য অবস্থা: চালু নয়।** `users` টেবিলে `two_factor_secret`,
-  `two_factor_recovery_codes`, `two_factor_confirmed_at` কলাম আছে
-  (প্রস্তুতি মাত্র) এবং `User` মডেলে Fortify-র `TwoFactorAuthenticatable`
-  ট্রেট আছে — কিন্তু Fortify-র ফিচার তালিকা খালি, google2fa প্যাকেজ
-  ইনস্টল নেই, নথিভুক্তির UI নেই। চালু করতে লাগবে: `pragmarx/google2fa`
-  + `bacon/bacon-qr-code` প্যাকেজ, Fortify-তে 2FA ফিচার চালু করা,
-  QR-সহ নথিভুক্তির পাতা ও রিকভারি কোডের UI।
+- **2FA — নেই (মইনের সিদ্ধান্ত, ১০ ডিসেম্বর ২০২৬)।** Two-factor
+  authentication সরিয়ে দেওয়া হয়েছে — `users` টেবিলের
+  `two_factor_*` কলাম, `User` মডেলের ট্রেট আর সংশ্লিষ্ট টেস্ট সব
+  মুছে ফেলা হয়েছে। লগইন নিরাপত্তা এখন পাসওয়ার্ড + রেট লিমিটিং
+  (৫ বার ভুলে লক) + লগইন চেষ্টার রেকর্ডের ওপর নির্ভরশীল।
 - **প্রোডাকশন:** `APP_DEBUG=false` (`.env.example`-এ ডিফল্ট; স্থানীয়
   `.env`-এ true রাখা যায়), কাস্টম ৪০৪/৫০০ পেজ (স্ট্যাক ট্রেস বা `.env`-এর
   মান কখনো দেখায় না), `.env` গিটে যায় না (`.gitignore`), `APP_KEY`
