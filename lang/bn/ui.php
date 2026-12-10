@@ -104,7 +104,7 @@ return [
         'eyebrow' => 'বাংলাদেশের মাদ্রাসা ডিরেক্টরি',
         'heading' => 'আপনার এলাকার মাদ্রাসা খুঁজুন',
         'subheading' => 'যাচাই করা তথ্য — নাম, ঠিকানা, ফোন, ধরন ও ভর্তির তথ্য এক জায়গায়।',
-        'search_placeholder' => 'মাদ্রাসার নাম লিখুন…',
+        'search_placeholder' => 'মাদ্রাসার নাম, এলাকা বা ধরন লিখুন — বাংলিশেও চলবে…',
         'search_aria' => 'মাদ্রাসার নাম',
         'district_aria' => 'জেলা',
         'all_districts' => 'সব জেলা',
@@ -121,7 +121,7 @@ return [
 
     'listing' => [
         'heading' => 'মাদ্রাসার তালিকা',
-        'search_placeholder' => 'নাম বা এলাকা দিয়ে খুঁজুন…',
+        'search_placeholder' => 'নাম, এলাকা বা ধরন দিয়ে খুঁজুন — বাংলিশেও চলবে…',
         'all_divisions' => 'সব বিভাগ',
         'all_districts' => 'সব জেলা',
         'all_upazilas' => 'সব উপজেলা (:district)',
@@ -249,7 +249,7 @@ return [
         'phone' => 'ফোন',
         'message' => 'বার্তা',
         'submit_application' => 'আবেদন জমা দিন',
-        'search_placeholder' => 'পদ বা মাদ্রাসার নাম দিয়ে খুঁজুন',
+        'search_placeholder' => 'পদ বা মাদ্রাসার নাম দিয়ে খুঁজুন — বাংলিশেও চলবে',
         'all_categories' => 'সব পদ',
         'category' => 'পদের শ্রেণি',
         'has_salary' => 'শুধু বেতন উল্লেখ আছে',

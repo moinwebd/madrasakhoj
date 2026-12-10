@@ -7,6 +7,7 @@ use App\Models\District;
 use App\Models\Division;
 use App\Models\Madrasah;
 use App\Models\Upazila;
+use App\Support\BanglishSearch;
 use App\Support\BotCheck;
 use App\Support\Favorites;
 use App\Support\Premium;
@@ -56,14 +57,9 @@ class MadrasahController extends Controller
         $query = Madrasah::with(['district', 'division', 'activePremiumRequests'])->where('verified', true);
 
         if ($request->filled('q')) {
-            $q = $request->string('q');
-            // Partial-name search, plus area search against the address
-            // (e.g. "Kahalgaon" finds the madrasah located there).
-            $query->where(function ($w) use ($q) {
-                $w->where('name', 'like', "%{$q}%")
-                    ->orWhere('name_bn', 'like', "%{$q}%")
-                    ->orWhere('address', 'like', "%{$q}%");
-            });
+            // Banglish search (token-based, spelling variants,
+            // structured keywords, place names in either script).
+            BanglishSearch::applyToMadrasahs($query, (string) $request->string('q'));
         }
         if ($request->filled('division')) {
             $query->whereHas('division', fn ($d) => $d->where('slug', $request->string('division')));

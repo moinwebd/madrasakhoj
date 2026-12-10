@@ -104,7 +104,7 @@ return [
         'eyebrow' => 'Bangladesh Madrasah Directory',
         'heading' => 'Find a madrasah in your area',
         'subheading' => 'Verified information — name, address, phone, type and admission details in one place.',
-        'search_placeholder' => 'Type a madrasah name…',
+        'search_placeholder' => 'Type a madrasah name, area or type — Banglish works too…',
         'search_aria' => 'Madrasah name',
         'district_aria' => 'District',
         'all_districts' => 'All districts',
@@ -121,7 +121,7 @@ return [
 
     'listing' => [
         'heading' => 'Madrasah Directory',
-        'search_placeholder' => 'Search by name or area…',
+        'search_placeholder' => 'Search by name, area or type — Banglish works too…',
         'all_divisions' => 'All divisions',
         'all_districts' => 'All districts',
         'all_upazilas' => 'All upazilas (:district)',
@@ -250,7 +250,7 @@ return [
         'phone' => 'Phone',
         'message' => 'Message',
         'submit_application' => 'Submit application',
-        'search_placeholder' => 'Search by position or madrasah name',
+        'search_placeholder' => 'Search by position or madrasah name — Banglish works too',
         'all_categories' => 'All positions',
         'category' => 'Position category',
         'has_salary' => 'Only with salary mentioned',

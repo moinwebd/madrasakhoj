@@ -7,6 +7,7 @@ use App\Models\Division;
 use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\Upazila;
+use App\Support\BanglishSearch;
 use App\Support\Notify;
 use Illuminate\Http\Request;
 
@@ -24,13 +25,9 @@ class JobController extends Controller
         $query = Job::live()->with(['madrasah', 'district']);
 
         if ($request->filled('q')) {
-            $q = $request->string('q');
-            $query->where(function ($w) use ($q) {
-                $w->where('title', 'like', "%{$q}%")
-                    ->orWhereHas('madrasah', fn ($m) => $m
-                        ->where('name', 'like', "%{$q}%")
-                        ->orWhere('name_bn', 'like', "%{$q}%"));
-            });
+            // Banglish search — same shared helper as the madrasah
+            // listing (tokens, variants, keywords, place names).
+            BanglishSearch::applyToJobs($query, (string) $request->string('q'));
         }
 
         $selectedDivision = null;

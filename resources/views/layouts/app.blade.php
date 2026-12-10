@@ -64,7 +64,7 @@
             </a>
 
             {{-- Desktop navigation --}}
-            <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('ui.nav.main') }}">
+            <nav class="hidden items-center gap-1.5 lg:flex" aria-label="{{ __('ui.nav.main') }}">
                 @foreach($navLinks as $link)
                     <a href="{{ route($link['route']) }}" @class(['nav-link', 'nav-link-active' => $link['active']]) @if($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
                 @endforeach
@@ -108,12 +108,16 @@
             </button>
         </div>
 
-        {{-- Mobile navigation panel --}}
-        <nav id="mobile-nav" data-mobile-nav class="hidden border-t border-line bg-white px-4 py-3 lg:hidden" aria-label="{{ __('ui.nav.main') }}">
+        {{-- Mobile navigation panel: search CTA first, then grouped
+             links (main menu / account), then the language switcher. --}}
+        <nav id="mobile-nav" data-mobile-nav class="hidden border-t border-line bg-white px-4 py-4 lg:hidden" aria-label="{{ __('ui.nav.main') }}">
             <div class="flex flex-col gap-1">
+                <a href="{{ route('madrasahs.index') }}" class="btn-gold w-full justify-center">{{ __('ui.nav.search_madrasahs') }}</a>
+                <p class="eyebrow mt-4">{{ __('ui.nav.main') }}</p>
                 @foreach($navLinks as $link)
                     <a href="{{ route($link['route']) }}" @class(['nav-link', 'nav-link-active' => $link['active']]) @if($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
                 @endforeach
+                <div class="mt-3 flex flex-col gap-1 border-t border-line pt-3">
                 @auth
                     <a href="{{ route('notifications.index') }}" class="nav-link flex items-center justify-between @if(request()->routeIs('notifications.*')) nav-link-active @endif">
                         <span>{{ __('ui.nav.notifications') }}</span>
@@ -135,7 +139,8 @@
                     <a href="{{ route('rep.register') }}" class="nav-link">{{ __('ui.nav.register') }}</a>
                     <a href="{{ route('login') }}" class="nav-link">{{ __('ui.nav.login') }}</a>
                 @endauth
-                <form action="{{ route('locale.switch') }}" method="POST" class="mt-2 inline-flex items-center self-start rounded-full bg-emerald-50 p-1 text-xs font-bold ring-1 ring-emerald-100">
+                </div>
+                <form action="{{ route('locale.switch') }}" method="POST" class="mt-3 inline-flex items-center self-start rounded-full bg-emerald-50 p-1 text-xs font-bold ring-1 ring-emerald-100">
                     @csrf
                     <button type="submit" name="locale" value="bn" class="{{ app()->getLocale() === 'bn' ? 'rounded-full bg-emerald-800 px-2.5 py-1 text-white' : 'px-2.5 py-1 text-emerald-800' }}">বাংলা</button>
                     <button type="submit" name="locale" value="en" class="{{ app()->getLocale() === 'en' ? 'rounded-full bg-emerald-800 px-2.5 py-1 text-white' : 'px-2.5 py-1 text-emerald-800' }}">English</button>
@@ -155,7 +160,8 @@
     </main>
 
     <footer class="border-t border-line bg-white">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3">
+        <div class="h-1 bg-amber-400" aria-hidden="true"></div>
+        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-3">
             <div>
                 <p class="flex items-center gap-4">
                     <img src="{{ asset('images/favicon.png') }}" alt="" width="28" height="28" decoding="async" class="h-7 w-7 shrink-0">
@@ -164,25 +170,29 @@
                         <span class="logo-english block">madrasakhoj.com</span>
                     </span>
                 </p>
-                <p class="mt-2 text-sm text-stone-500">{{ __('ui.footer.tagline') }}</p>
+                <p class="mt-3 max-w-xs text-sm leading-relaxed text-stone-500">{{ __('ui.footer.tagline') }}</p>
             </div>
             <nav aria-label="{{ __('ui.nav.main') }}">
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.explore') }}</p>
-                <ul class="mt-3 space-y-2 text-sm">
+                <ul class="mt-4 space-y-2.5 text-sm">
                     <li><a href="{{ route('madrasahs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.search_madrasahs') }}</a></li>
                     <li><a href="{{ route('jobs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.jobs') }}</a></li>
                     <li><a href="{{ route('notices.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.notices') }}</a></li>
                     <li><a href="{{ route('favorites.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.favorites') }}</a></li>
                     <li><a href="{{ route('submissions.create') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.submit_madrasah') }}</a></li>
+                    @guest
+                        <li><a href="{{ route('rep.register') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.register') }}</a></li>
+                        <li><a href="{{ route('login') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.login') }}</a></li>
+                    @endguest
                 </ul>
             </nav>
             <div>
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.about') }}</p>
-                <p class="mt-3 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
+                <p class="mt-4 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
             </div>
         </div>
         <div class="border-t border-line">
-            <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-stone-400">{{ __('ui.site_name') }} — madrasakhoj.com</p>
+            <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-stone-400"><span>{{ __('ui.site_name') }} — madrasakhoj.com</span><a href="{{ route('madrasahs.index') }}" class="font-semibold text-emerald-800 hover:text-emerald-900">{{ __('ui.common.all_madrasahs') }} →</a></p>
         </div>
     </footer>
 </body>

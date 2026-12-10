@@ -108,6 +108,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// Scroll reveal: elements with [data-reveal] fade/slide in once when
+// they enter the viewport, staggered by their inline transition-delay.
+// .reveal-ready is added to <html> first, so nothing is ever hidden
+// when JavaScript is off or this code fails to run.
+document.addEventListener('DOMContentLoaded', () => {
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    if (revealEls.length === 0) {
+        return;
+    }
+    document.documentElement.classList.add('reveal-ready');
+    if (!('IntersectionObserver' in window)) {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+    const io = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        },
+        { threshold: 0.1 },
+    );
+    revealEls.forEach((el) => io.observe(el));
+});
+
 // PWA: register the service worker (only in browsers that support it).
 // The worker lives at /sw.js so its scope is the whole site. Registration
 // is in the bundled JS (not inline) because the CSP is script-src 'self'.

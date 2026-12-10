@@ -403,10 +403,46 @@
         @apply h-8 w-8 text-stone-300;
     }
 
+    /* ---------- Scroll reveal (staggered, subtle) ----------
+       Elements opt in with data-reveal; JS adds .reveal-ready to
+       <html> first, so content is never hidden when JS is off or
+       fails. Stagger comes from inline transition-delay. The
+       reduced-motion rule in @layer base shortens the transition. */
+    .reveal-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(10px);
+        transition:
+            opacity 0.5s ease,
+            transform 0.5s ease;
+    }
+
+    .reveal-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
     /* ---------- Leaflet map: inherit the site font, rounded popups. ---------- */
     .leaflet-container {
         font-family: inherit;
         background: #e6eee7;
+    }
+
+    /* Brand map pin: emerald dot with a white ring. The divIcon
+       wrapper itself is transparent — only the inner span is drawn. */
+    .map-pin {
+        background: transparent;
+        border: none;
+    }
+
+    .map-pin span {
+        display: block;
+        width: 14px;
+        height: 14px;
+        margin: 2px;
+        border-radius: 9999px;
+        background: #047857;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 1px 5px rgba(6, 78, 59, 0.45);
     }
 
     .leaflet-popup-content-wrapper {

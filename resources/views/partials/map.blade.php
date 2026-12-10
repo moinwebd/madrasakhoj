@@ -11,9 +11,12 @@
     $markers = $markers ?? [];
     $height = $height ?? 'h-80';
     $id = $id ?? 'map';
+    // Optional framing: 'bangladesh' fits the whole country (homepage).
+    // Other pages keep the default marker-bounds framing.
+    $frame = $frame ?? '';
 @endphp
 @if(! empty($markers))
-    <div id="{{ $id }}" data-leaflet-map data-single-zoom="15" class="{{ $height }} z-0 w-full overflow-hidden rounded-2xl shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line" role="application" aria-label="{{ __('ui.map.map_aria') }}"></div>
+    <div id="{{ $id }}" data-leaflet-map data-single-zoom="15" @if($frame !== '') data-frame="{{ $frame }}" @endif class="{{ $height }} z-0 w-full overflow-hidden rounded-2xl shadow-[0_1px_2px_rgba(6,78,59,0.06)] ring-1 ring-line" role="application" aria-label="{{ __('ui.map.map_aria') }}"></div>
     <script type="application/json" data-map-markers="{{ $id }}">{!! json_encode(array_values($markers), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <noscript><p class="mt-2 text-sm text-stone-500">{{ __('ui.map.no_js') }}</p></noscript>
 @endif

@@ -25,6 +25,26 @@ L.Icon.Default.mergeOptions({
     shadowUrl: markerShadow,
 });
 
+// Bangladesh extent (approx): Teknaf/Panchagarh corners. Used only
+// when a map asks for data-frame="bangladesh" (homepage): the view
+// fits the whole country instead of just the pins, so the map reads
+// as Bangladesh — not Bangladesh plus a lot of neighbours.
+const BANGLADESH_BOUNDS = L.latLngBounds([
+    [20.32, 87.98],
+    [26.68, 92.72],
+]);
+
+// Brand pin: a small emerald dot with a white ring (styled in
+// resources/css/app.css, .map-pin). Premium madrasahs keep the gold
+// circle marker below.
+const brandPin = L.divIcon({
+    className: 'map-pin',
+    html: '<span></span>',
+    iconSize: [18, 18],
+    iconAnchor: [9, 9],
+    popupAnchor: [0, -10],
+});
+
 function initLeafletMaps() {
     document.querySelectorAll('[data-leaflet-map]').forEach((el) => {
         const dataEl = document.querySelector(`script[data-map-markers="${el.id}"]`);
@@ -67,7 +87,7 @@ function initLeafletMaps() {
                           fillColor: '#f59e0b',
                           fillOpacity: 0.95,
                       }).addTo(map)
-                    : L.marker([lat, lng]).addTo(map);
+                    : L.marker([lat, lng], { icon: brandPin }).addTo(map);
             // Build the popup with DOM APIs (textContent), never
             // innerHTML — marker names come from stored data.
             // Popup: madrasah name (link) + type and district line.
@@ -87,7 +107,14 @@ function initLeafletMaps() {
             bounds.push([lat, lng]);
         });
 
-        if (bounds.length === 1) {
+        if (el.dataset.frame === 'bangladesh') {
+            // Homepage: fit the whole country (pins ∪ Bangladesh
+            // bounds), then stop the user panning far away from it.
+            const framed = L.latLngBounds(BANGLADESH_BOUNDS);
+            bounds.forEach((b) => framed.extend(b));
+            map.fitBounds(framed, { padding: [16, 16] });
+            map.setMaxBounds(BANGLADESH_BOUNDS.pad(0.25));
+        } else if (bounds.length === 1) {
             map.setView(bounds[0], Number(el.dataset.singleZoom || 13));
         } else if (bounds.length > 1) {
             map.fitBounds(bounds, { padding: [24, 24] });
