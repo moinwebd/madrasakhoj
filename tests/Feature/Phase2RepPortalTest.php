@@ -215,6 +215,35 @@ class Phase2RepPortalTest extends TestCase
         );
     }
 
+    public function test_update_request_cannot_change_identity_fields(): void
+    {
+        $madrasah = $this->makeMadrasah(['phone' => '01711111111']);
+        $rep = $this->makeRep($madrasah);
+
+        // Name, type, district and EIIN are admin-only: posting them
+        // alongside a real change must not touch them.
+        $this->actingAs($rep)->post(route('rep.update-requests.store', $madrasah), [
+            'phone' => '01822222222',
+            'email' => 'alpha@example.com',
+            'name' => 'Changed Name',
+            'name_bn' => 'বদলানো নাম',
+            'type' => 'alia',
+            'district' => $this->district('dhaka')->id,
+            'admission_open' => '0',
+            'residential' => '0',
+        ])->assertRedirect();
+
+        $this->assertSame(
+            ['phone' => '01822222222'],
+            MadrasahUpdateRequest::first()->changes
+        );
+
+        $fresh = $madrasah->fresh();
+        $this->assertSame('Test Madrasah Alpha', $fresh->name);
+        $this->assertSame('qawmi', $fresh->type);
+        $this->assertSame($this->district()->id, $fresh->district_id);
+    }
+
     public function test_admin_rejecting_update_request_leaves_profile_untouched(): void
     {
         $madrasah = $this->makeMadrasah(['phone' => '01711111111']);

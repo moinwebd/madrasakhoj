@@ -40,6 +40,7 @@
 
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ route('rep.update-requests.create', $madrasah) }}" class="btn-primary btn-sm">{{ __('ui.rep.request_update') }}</a>
+            <a href="{{ route('rep.jobs.create', $madrasah) }}" class="btn-outline btn-sm">{{ __('ui.rep.new_job') }}</a>
             <a href="{{ route('rep.notices.create', $madrasah) }}" class="btn-outline btn-sm">{{ __('ui.rep.new_notice') }}</a>
             <a href="{{ route('rep.premium-requests.create', $madrasah) }}" class="btn-gold btn-sm">{{ __('ui.premium.request_btn') }}</a>
             @if(! $madrasah->verified && ! $pendingVerification)
@@ -151,6 +152,30 @@
                 @endforeach
             </ul>
         @endif
+    </section>
+
+    {{-- Jobs posted by this madrasah --}}
+    <section class="mt-6 card p-4">
+        <h2 class="section-title">{{ __('ui.rep.jobs_heading') }}</h2>
+        @if($jobs->isEmpty())
+            <p class="mt-2 text-sm text-stone-500">{{ __('ui.rep.no_jobs') }}</p>
+        @else
+            <ul class="mt-2 space-y-2">
+                @foreach($jobs as $job)
+                    <li class="rounded-xl bg-stone-50 px-4 py-2 text-sm ring-1 ring-line">
+                        <span class="font-semibold">{{ $job->title }}</span>
+                        <span class="text-stone-500">— {{ __('ui.status.'.$job->status) }}</span>
+                        @if($job->deadline)
+                            <span class="text-stone-500">· {{ __('ui.jobs.deadline') }}: {{ $job->deadline->format('d/m/Y') }}</span>
+                        @endif
+                        @if($job->status === 'approved')
+                            <a href="{{ route('jobs.show', $job->id) }}" class="link">· {{ __('ui.rep.view_job') }}</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+        <p class="mt-3"><a href="{{ route('rep.jobs.create', $madrasah) }}" class="btn-outline btn-sm">{{ __('ui.rep.new_job') }}</a></p>
     </section>
 
     {{-- Recent notices --}}

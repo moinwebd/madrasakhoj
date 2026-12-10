@@ -241,8 +241,10 @@ class CoverImageTest extends TestCase
 
     // --- Display ---
 
-    public function test_cover_shows_on_profile_and_listing_when_present(): void
+    public function test_cover_shows_on_profile_but_not_on_listing(): void
     {
+        // Listing cards show the madrasah's LOGO only — never the cover
+        // photo (Moin, 10 Dec 2026). The cover still shows on the profile.
         $madrasah = $this->makeMadrasah();
         $this->uploadCover($madrasah, UploadedFile::fake()->image('cover.jpg', 800, 600));
         $path = $madrasah->fresh()->cover_image_path;
@@ -255,7 +257,9 @@ class CoverImageTest extends TestCase
 
         $this->get(route('madrasahs.index'))
             ->assertOk()
-            ->assertSee($path);
+            ->assertDontSee($path)
+            // No logo on this madrasah → the default icon shows instead.
+            ->assertSee('data-logo-fallback', false);
     }
 
     public function test_nothing_shows_when_there_is_no_cover(): void

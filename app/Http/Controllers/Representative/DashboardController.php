@@ -38,6 +38,7 @@ class DashboardController extends Controller
                 'pendingLogoRequests' => collect(),
                 'pendingVerification' => null,
                 'notices' => collect(),
+                'jobs' => collect(),
                 'activePremiums' => collect(),
                 'pendingPremiumRequests' => collect(),
             ]);
@@ -58,6 +59,7 @@ class DashboardController extends Controller
                 ->pending()->ofKind('logo')->with('user')->orderByDesc('created_at')->get(),
             'pendingVerification' => $madrasah->verificationRequests()->pending()->first(),
             'notices' => $madrasah->notices()->orderByDesc('created_at')->limit(5)->get(),
+            'jobs' => $madrasah->jobs()->orderByDesc('created_at')->limit(10)->get(),
             // Premium listings (advertising): active placements + pending requests.
             'activePremiums' => $madrasah->premiumRequests()->active()->with('plan')->get(),
             'pendingPremiumRequests' => $madrasah->premiumRequests()->pending()->with('plan')->get(),

@@ -12,9 +12,9 @@ class Job extends Model
     protected $table = 'madrasah_jobs';
 
     protected $fillable = [
-        'title', 'madrasah_id', 'type', 'district_id',
+        'title', 'madrasah_id', 'type', 'vacancies', 'district_id',
         'salary_min', 'salary_max', 'deadline', 'description',
-        'contact', 'status',
+        'contact', 'status', 'created_by',
     ];
 
     protected $casts = [
@@ -24,6 +24,12 @@ class Job extends Model
     public function madrasah(): BelongsTo
     {
         return $this->belongsTo(Madrasah::class);
+    }
+
+    /** The representative (or admin) who filed the job, if recorded. */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function district(): BelongsTo

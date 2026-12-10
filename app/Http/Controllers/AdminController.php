@@ -13,6 +13,7 @@ use App\Models\Review;
 use App\Models\Submission;
 use App\Support\AdminLog;
 use App\Support\Duplicates;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -189,6 +190,7 @@ class AdminController extends Controller
     {
         $job->update(['status' => 'approved']);
         AdminLog::record('job.approve', $job, 'চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে: '.$job->title);
+        Notify::jobDecided($job->fresh());
 
         return back()->with('success', __('ui.flash.job_published'));
     }
@@ -197,6 +199,7 @@ class AdminController extends Controller
     {
         $job->update(['status' => 'rejected']);
         AdminLog::record('job.reject', $job, 'চাকরির বিজ্ঞপ্তি বাতিল করা হয়েছে: '.$job->title);
+        Notify::jobDecided($job->fresh());
 
         return back()->with('success', __('ui.flash.job_rejected'));
     }

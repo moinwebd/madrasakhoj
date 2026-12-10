@@ -99,7 +99,7 @@
                 @if($madrasah->logoImageUrl())
                     <img src="{{ $madrasah->logoImageUrl() }}" alt="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}" width="{{ $madrasah->logo_image_width ?? 512 }}" height="{{ $madrasah->logo_image_height ?? 512 }}" class="h-full w-full object-contain" decoding="async">
                 @else
-                    <svg data-logo-fallback xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" class="h-11 w-11 text-emerald-800 sm:h-16 sm:w-16" role="img" aria-label="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}"><path d="M32 4c.8 2.6 3.4 4.4 3.4 7H28.6C28.6 8.4 31.2 6.6 32 4zM32 13c-8.2 4.2-14 9.4-14 16.4h28C46 22.4 40.2 17.2 32 13zM13 31h38v21a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V31zM6 19h4v33H6V19zm48 0h4v33h-4V19zM28 40a4 4 0 0 1 8 0v12h-8V40z"/></svg>
+                    @include('partials.default-logo-icon', ['class' => 'h-11 w-11 text-emerald-800 sm:h-16 sm:w-16'])
                 @endif
             </div>
         </div>

@@ -1,0 +1,58 @@
+@extends('layouts.app')
+
+@section('title', __('ui.rep.job_new'))
+@section('content')
+<h1 class="text-2xl font-bold text-emerald-950">{{ __('ui.rep.job_new') }}</h1>
+<p class="mt-1 text-sm text-stone-500">{{ __('ui.rep.job_new_intro', ['name' => $madrasah->displayName()]) }}</p>
+<p class="mt-2"><a href="{{ route('rep.dashboard', ['madrasah' => $madrasah->id]) }}" class="link">{{ __('ui.common.back_to_dashboard') }}</a></p>
+
+<form action="{{ route('rep.jobs.store', $madrasah) }}" method="POST" class="mt-6 space-y-4 card p-4">
+    @csrf
+    <div>
+        <label for="j-title" class="field-label">{{ __('ui.rep.job_title') }} *</label>
+        <input id="j-title" type="text" name="title" value="{{ old('title') }}" required maxlength="255" class="field">
+        @error('title')<p class="field-error">{{ $message }}</p>@enderror
+    </div>
+    <div>
+        <label for="j-type" class="field-label">{{ __('ui.rep.job_type') }}</label>
+        <input id="j-type" type="text" name="type" value="{{ old('type') }}" maxlength="100" placeholder="{{ __('ui.rep.job_type_hint') }}" class="field">
+        @error('type')<p class="field-error">{{ $message }}</p>@enderror
+    </div>
+    <div>
+        <label for="j-description" class="field-label">{{ __('ui.rep.job_description') }}</label>
+        <textarea id="j-description" name="description" rows="5" maxlength="5000" class="field">{{ old('description') }}</textarea>
+        @error('description')<p class="field-error">{{ $message }}</p>@enderror
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="j-vacancies" class="field-label">{{ __('ui.rep.job_vacancies') }}</label>
+            <input id="j-vacancies" type="number" name="vacancies" value="{{ old('vacancies') }}" min="1" max="10000" class="field">
+            @error('vacancies')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="j-deadline" class="field-label">{{ __('ui.rep.job_deadline') }}</label>
+            <input id="j-deadline" type="date" name="deadline" value="{{ old('deadline') }}" class="field">
+            @error('deadline')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="j-salary-min" class="field-label">{{ __('ui.rep.job_salary_min') }}</label>
+            <input id="j-salary-min" type="text" name="salary_min" value="{{ old('salary_min') }}" maxlength="100" class="field">
+            @error('salary_min')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="j-salary-max" class="field-label">{{ __('ui.rep.job_salary_max') }}</label>
+            <input id="j-salary-max" type="text" name="salary_max" value="{{ old('salary_max') }}" maxlength="100" class="field">
+            @error('salary_max')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+    </div>
+    <p class="field-hint">{{ __('ui.rep.job_salary_hint') }}</p>
+    <div>
+        <label for="j-contact" class="field-label">{{ __('ui.rep.job_contact') }}</label>
+        <input id="j-contact" type="text" name="contact" value="{{ old('contact') }}" maxlength="255" placeholder="{{ __('ui.rep.job_contact_hint') }}" class="field">
+        @error('contact')<p class="field-error">{{ $message }}</p>@enderror
+    </div>
+    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-bold text-white">{{ __('ui.rep.job_submit') }}</button>
+</form>
+@endsection

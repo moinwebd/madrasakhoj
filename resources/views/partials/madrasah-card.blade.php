@@ -20,19 +20,18 @@
     @else
     <article class="card card-hover flex h-full flex-col overflow-hidden">
     @endif
-        {{-- Cover photo (one per madrasah). No image at all when there
-             is no cover — no placeholder. --}}
-        @if($madrasah->coverImageUrl())
-            @if($variant === 'link')
-                @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full object-cover'])
-            @else
-                <a href="{{ route('madrasahs.show', $madrasah->slug) }}" class="block" tabindex="-1" aria-hidden="true">
-                    @include('partials.content-image', ['src' => $madrasah->coverImageUrl(), 'alt' => __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]), 'width' => $madrasah->cover_image_width ?? 1200, 'height' => $madrasah->cover_image_height ?? 800, 'class' => 'h-44 w-full object-cover'])
-                </a>
-            @endif
-        @endif
-
         <div class="flex flex-1 flex-col p-5">
+            {{-- The madrasah's OWN logo only — never the cover photo.
+                 No logo → the same default institutional icon as the
+                 profile header (never a fake logo, never a photo). --}}
+            <div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-1.5">
+                @if($madrasah->logoImageUrl())
+                    <img src="{{ $madrasah->logoImageUrl() }}" alt="{{ __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]) }}" width="{{ $madrasah->logo_image_width ?? 512 }}" height="{{ $madrasah->logo_image_height ?? 512 }}" class="h-full w-full object-contain" decoding="async" loading="lazy">
+                @else
+                    @include('partials.default-logo-icon', ['class' => 'h-10 w-10 text-emerald-800'])
+                @endif
+            </div>
+
             <div class="flex flex-wrap items-center gap-1.5">
                 <span class="badge-type">{{ $madrasah->typeLabel() }}</span>
                 @if($madrasah->levelLabel())

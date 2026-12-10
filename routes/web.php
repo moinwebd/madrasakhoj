@@ -27,6 +27,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
 use App\Http\Controllers\Representative\DashboardController as RepDashboardController;
 use App\Http\Controllers\Representative\PremiumRequestController as RepPremiumRequestController;
+use App\Http\Controllers\Representative\RepJobController;
 use App\Http\Controllers\Representative\RepNoticeController;
 use App\Http\Controllers\Representative\UpdateRequestController as RepUpdateRequestController;
 use App\Http\Controllers\Representative\VerificationRequestController as RepVerificationRequestController;
@@ -125,6 +126,10 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
         ->middleware('throttle:10,1')->name('rep.logo-requests.store');
     Route::delete('/madrasahs/{madrasah}/logo', [RepCoverRequestController::class, 'destroyLogo'])
         ->middleware('throttle:10,1')->name('rep.logo-requests.destroy');
+    // Jobs for their own madrasah — saved as pending, admin approves.
+    Route::get('/madrasahs/{madrasah}/chakri/notun', [RepJobController::class, 'create'])->name('rep.jobs.create');
+    Route::post('/madrasahs/{madrasah}/chakri', [RepJobController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.jobs.store');
     // Notices for their own madrasah — saved as draft, admin publishes.
     Route::get('/madrasahs/{madrasah}/notices/notun', [RepNoticeController::class, 'create'])->name('rep.notices.create');
     Route::post('/madrasahs/{madrasah}/notices', [RepNoticeController::class, 'store'])

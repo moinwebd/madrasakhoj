@@ -53,6 +53,9 @@
         @if($job->type)
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.type') }}</dt><dd class="mt-1">{{ $job->type }}</dd></div>
         @endif
+        @if($job->vacancies)
+            <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.vacancies') }}</dt><dd class="mt-1">{{ \App\Support\Numbers::format($job->vacancies) }}</dd></div>
+        @endif
         @if($job->salary_min || $job->salary_max)
             <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.jobs.salary') }}</dt><dd class="mt-1">{{ $job->salary_min }}{{ $job->salary_max ? ' – ' . $job->salary_max : '' }}</dd></div>
         @else

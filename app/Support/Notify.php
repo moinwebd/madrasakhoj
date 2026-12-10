@@ -3,11 +3,14 @@
 namespace App\Support;
 
 use App\Mail\JobApplicationMail;
+use App\Mail\JobDecisionMail;
+use App\Mail\JobMail;
 use App\Mail\NewSubmissionMail;
 use App\Mail\PremiumDecisionMail;
 use App\Mail\PremiumExpiryWarningMail;
 use App\Mail\PremiumRequestMail;
 use App\Mail\UpdateRequestDecisionMail;
+use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\Madrasah;
 use App\Models\MadrasahUpdateRequest;
@@ -187,6 +190,25 @@ class Notify
         }
     }
 
+    /** A rep filed a job for their madrasah — admins review it. */
+    public static function newJob(Job $job): void
+    {
+        $madrasah = $job->madrasah;
+        $name = $madrasah?->displayName() ?? '—';
+
+        self::toAdmins(new MadrasaKhojNotification(
+            'job.new',
+            __('notifications.job_new.title', ['title' => $job->title]),
+            __('notifications.job_new.body', [
+                'title' => $job->title,
+                'madrasah' => $name,
+            ]),
+            route('admin.dashboard'),
+            $madrasah?->id,
+        ));
+        self::mailAdmins(new JobMail($job));
+    }
+
     public static function newPremiumRequest(PremiumRequest $premiumRequest): void
     {
         $madrasah = $premiumRequest->madrasah;
@@ -287,6 +309,37 @@ class Notify
         ));
 
         Mail::to($user)->queue(new UpdateRequestDecisionMail($updateRequest));
+    }
+
+    /** A job was approved (published) or rejected — the madrasah's reps hear it. */
+    public static function jobDecided(Job $job): void
+    {
+        $madrasah = $job->madrasah;
+        if (! $madrasah) {
+            return;
+        }
+
+        $approved = $job->status === 'approved';
+        $name = $madrasah->displayName();
+
+        $reps = self::toReps($madrasah, new MadrasaKhojNotification(
+            'job.decided',
+            __($approved
+                ? 'notifications.job_decided.title_approved'
+                : 'notifications.job_decided.title_rejected', ['title' => $job->title]),
+            __($approved
+                ? 'notifications.job_decided.body_approved'
+                : 'notifications.job_decided.body_rejected', [
+                'title' => $job->title,
+                'madrasah' => $name,
+            ]),
+            $approved ? route('jobs.show', $job->id) : route('rep.dashboard', ['madrasah' => $madrasah->id]),
+            $madrasah->id,
+        ));
+
+        if ($reps->isNotEmpty()) {
+            Mail::to($reps->pluck('email')->all())->queue(new JobDecisionMail($job));
+        }
     }
 
     public static function premiumRequestDecided(PremiumRequest $premiumRequest): void
