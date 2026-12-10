@@ -1,0 +1,167 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Laravel\Fortify\Features;
+use Tests\TestCase;
+
+/**
+ * Admin URL security: the panel lives at a random ADMIN_PATH slug,
+ * never at /admin. The hidden URL is a layer only — auth + admin
+ * middleware, login throttling and roles are the real security.
+ */
+class AdminSecurityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    protected function admin(): User
+    {
+        return User::where('email', 'admin@madrasakhoj.com')->firstOrFail();
+    }
+
+    public function test_admin_path_is_random_and_not_the_default(): void
+    {
+        $path = config('admin.path');
+
+        $this->assertNotSame('admin', $path);
+        $this->assertGreaterThanOrEqual(24, strlen($path));
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]+$/', $path);
+    }
+
+    public function test_old_admin_url_returns_404_for_everyone(): void
+    {
+        $this->get('/admin')->assertNotFound();
+
+        $plain = User::factory()->create(['is_admin' => false]);
+        $this->actingAs($plain)->get('/admin')->assertNotFound();
+
+        $this->actingAs($this->admin())->get('/admin')->assertNotFound();
+    }
+
+    public function test_guests_and_non_admins_get_404_on_the_real_admin_url(): void
+    {
+        $this->get($this->adminUrl())->assertNotFound();
+
+        $plain = User::factory()->create(['is_admin' => false]);
+        $this->actingAs($plain)->get($this->adminUrl())->assertNotFound();
+        $this->actingAs($plain)->get($this->adminUrl('/backup'))->assertNotFound();
+    }
+
+    public function test_admin_login_redirects_to_configured_path(): void
+    {
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
+            ->assertRedirect($this->adminUrl());
+
+        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
+    }
+
+    public function test_admin_url_is_not_in_sitemap(): void
+    {
+        $this->get('/sitemap.xml')->assertOk()
+            ->assertDontSee(config('admin.path'));
+    }
+
+    public function test_registration_routes_are_unavailable(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [
+            'name' => 'X', 'email' => 'x@example.com', 'password' => 'secret123',
+        ])->assertNotFound();
+    }
+
+    public function test_seeded_admin_is_super_admin_and_new_admins_are_plain_admin(): void
+    {
+        $this->assertSame('super_admin', $this->admin()->role);
+        $this->assertTrue($this->admin()->isSuperAdmin());
+
+        $plain = User::factory()->create(['is_admin' => true]);
+        // fresh(): the DB default ('admin') is not in the in-memory
+        // model until it is re-read from the database.
+        $this->assertSame('admin', $plain->fresh()->role);
+        $this->assertFalse($plain->isSuperAdmin());
+    }
+
+    public function test_backup_restore_is_super_admin_only(): void
+    {
+        $plain = User::factory()->create(['is_admin' => true, 'role' => 'admin']);
+        $this->actingAs($plain)
+            ->post(route('admin.backups.restore'), [
+                'backup' => UploadedFile::fake()->create('backup.sql', 10, 'application/sql'),
+                'confirm' => '1',
+            ])->assertNotFound();
+
+        // The super admin passes the gate (the restore itself fails on
+        // the test database and redirects back with an error — that is
+        // the gate passing, not a 404).
+        $this->actingAs($this->admin())
+            ->post(route('admin.backups.restore'), [
+                'backup' => UploadedFile::fake()->create('backup.sql', 10, 'application/sql'),
+                'confirm' => '1',
+            ])->assertRedirect();
+
+        // Clean up the uploaded file: it lives in the REAL backup
+        // directory, and a leftover upload-*.sql would confuse other
+        // tests that pick the newest dump from that directory.
+        array_map('unlink', glob(\App\Support\Backup::directory().'/upload-*.sql') ?: []);
+    }
+
+    public function test_admin_login_attempts_are_logged(): void
+    {
+        // Failed attempt FIRST: after a successful login the client is
+        // authenticated, so a second POST to /login never attempts auth
+        // (guest middleware redirects) and no Failed event fires.
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'wrong-password']);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.login_failed']);
+
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
+            ->assertRedirect($this->adminUrl());
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.login']);
+    }
+
+    public function test_two_factor_groundwork_columns_exist_but_feature_is_off(): void
+    {
+        $this->assertTrue(Schema::hasColumns('users', [
+            'role', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at',
+        ]));
+        // Honest state: 2FA is NOT enabled — the columns are groundwork
+        // for a future enrolment UI (see README "Security").
+        $this->assertFalse(Features::enabled(Features::twoFactorAuthentication()));
+    }
+
+    public function test_repeated_failed_logins_are_throttled(): void
+    {
+        // A dedicated admin account, so the throttle key (email+IP)
+        // cannot leak into other tests that log in as the main admin.
+        User::factory()->create([
+            'email' => 'throttle-admin@example.com',
+            'is_admin' => true,
+            'password' => Hash::make('correct-password'),
+        ]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->withoutMiddleware(VerifyCsrfToken::class)
+                ->post('/login', ['email' => 'throttle-admin@example.com', 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post('/login', ['email' => 'throttle-admin@example.com', 'password' => 'wrong-password'])
+            ->assertStatus(429);
+    }
+}

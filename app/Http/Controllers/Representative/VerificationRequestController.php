@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 /**
  * Verification requests (Phase 2). A representative asks for their
  * madrasah to be verified; the request appears in the admin
- * verification center (/admin/jachai). One pending request at a time.
+ * verification center (admin panel). One pending request at a time.
  */
 class VerificationRequestController extends Controller
 {

@@ -73,7 +73,9 @@ return [
     |
     */
 
-    'home' => '/admin',
+    // After login the admin lands on the panel — its path is the random
+    // ADMIN_PATH slug (see config/admin.php), never the /admin default.
+    'home' => '/'.env('ADMIN_PATH', 'admin'),
 
     /*
     |--------------------------------------------------------------------------

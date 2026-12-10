@@ -43,24 +43,25 @@ class Phase2Test extends TestCase
 
     // --- Admin auth ---
 
-    public function test_guest_admin_redirects_to_login(): void
+    public function test_guest_admin_returns_404(): void
     {
-        $this->get('/admin')->assertRedirect('/login');
+        // The panel hides its existence: guests get a 404, not a redirect.
+        $this->get($this->adminUrl())->assertNotFound();
     }
 
-    public function test_non_admin_user_gets_forbidden_on_admin(): void
+    public function test_non_admin_user_gets_404_on_admin(): void
     {
         $user = User::factory()->create(['is_admin' => false]);
-        $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get($this->adminUrl())->assertNotFound();
     }
 
     public function test_admin_can_log_in_and_see_dashboard(): void
     {
         $this->withoutMiddleware(VerifyCsrfToken::class)
             ->post('/login', ['email' => 'admin@madrasakhoj.com', 'password' => 'admin1234'])
-            ->assertRedirect('/admin');
+            ->assertRedirect($this->adminUrl());
 
-        $this->get('/admin')->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
+        $this->get($this->adminUrl())->assertOk()->assertSee('অ্যাডমিন ড্যাশবোর্ড');
     }
 
     public function test_wrong_password_does_not_log_in(): void

@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Hash;
  * real password never lives in code; the default 'admin1234' is a LOCAL
  * placeholder only. It MUST be changed (env) before any live deploy —
  * see README "Security" + "Admin login". Email from ADMIN_EMAIL.
+ * The account is the super_admin (may do destructive actions such
+ * as database restore); any other admin account is a plain 'admin'.
  */
 class AdminUserSeeder extends Seeder
 {
@@ -22,6 +24,7 @@ class AdminUserSeeder extends Seeder
                 'name' => 'অ্যাডমিন',
                 'password' => Hash::make(env('ADMIN_PASSWORD', 'admin1234')),
                 'is_admin' => true,
+                'role' => 'super_admin',
                 'email_verified_at' => now(),
             ]
         );

@@ -81,10 +81,10 @@ class MadrasaKhojTest extends TestCase
         }
     }
 
-    public function test_admin_dashboard_requires_login(): void
+    public function test_admin_dashboard_returns_404_for_guests(): void
     {
-        // Phase 2: /admin is behind auth+admin middleware — guests are
-        // sent to /login. Logged-in admin access is covered in Phase2Test.
-        $this->get('/admin')->assertRedirect('/login');
+        // The admin panel hides its existence: guests get a 404, not
+        // a login redirect. Logged-in admin access is covered in Phase2Test.
+        $this->get($this->adminUrl())->assertNotFound();
     }
 }

@@ -125,7 +125,7 @@ class Phase2RepPortalTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->get('/admin')->assertForbidden();
+        $this->actingAs($rep)->get($this->adminUrl())->assertNotFound();
     }
 
     // --- Profile completion ---
@@ -266,7 +266,7 @@ class Phase2RepPortalTest extends TestCase
         $this->assertSame('rejected', $request->fresh()->status);
     }
 
-    public function test_rep_cannot_approve_own_update_request(): void
+    public function test_rep_gets_404_on_approving_own_update_request(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
@@ -282,7 +282,7 @@ class Phase2RepPortalTest extends TestCase
 
         $this->actingAs($rep)
             ->post(route('admin.update-requests.approve', $request))
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     // --- Cover requests ---

@@ -9,7 +9,10 @@
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Same font stack as the public layout: Hind Siliguri for Bengali,
+         Manrope for the Latin brand line. Same Google Fonts hosts, so
+         the CSP already allows them (see SecurityHeaders). --}}
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
@@ -19,10 +22,16 @@
 
     {{-- Sidebar: fixed on desktop, off-canvas on mobile. --}}
     <aside data-admin-sidebar class="admin-sidebar" aria-label="{{ __('ui.admin.panel') }}">
-        <div class="flex items-center gap-2.5 border-b border-emerald-900 px-4 py-3.5">
+        <div class="flex items-center gap-3 border-b border-emerald-900 px-4 py-3.5">
             <img src="{{ asset('images/favicon.png') }}" alt="" width="36" height="36" decoding="async" class="h-9 w-9 rounded-lg bg-white p-0.5">
-            <span class="leading-tight">
-                <span class="block text-base font-bold tracking-tight text-white">{{ __('ui.site_name') }}</span>
+            {{-- .logo-bengali sets the dark-green brand color; text-white
+                 overrides it here because the sidebar is dark emerald
+                 (Tailwind utilities beat @layer components). The
+                 secondary line stays the Bengali "অ্যাডমিন প্যানেল"
+                 label, not the English domain, so .logo-english
+                 (Manrope, Latin only) does not apply to it. --}}
+            <span>
+                <span class="logo-bengali block text-white">{{ __('ui.site_name') }}</span>
                 <span class="block text-[11px] font-semibold tracking-wide text-emerald-300">{{ __('ui.admin.panel') }}</span>
             </span>
             <button type="button" data-admin-sidebar-close aria-label="{{ __('ui.admin.close_menu') }}" class="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-emerald-100 hover:bg-emerald-900 lg:hidden">

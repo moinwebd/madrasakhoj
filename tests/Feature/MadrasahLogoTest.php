@@ -124,36 +124,36 @@ class MadrasahLogoTest extends TestCase
 
     // --- Access control ---
 
-    public function test_guest_is_redirected_from_logo_upload(): void
+    public function test_guest_gets_404_from_logo_upload(): void
     {
         $madrasah = $this->makeMadrasah();
 
         $this->post(route('admin.madrasahs.logo.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ])->assertRedirect('/login');
+        ])->assertNotFound();
     }
 
-    public function test_non_admin_user_cannot_upload_or_remove_logo(): void
+    public function test_non_admin_user_gets_404_on_logo_upload_or_remove(): void
     {
         $madrasah = $this->makeMadrasah();
         $user = User::factory()->create();
 
         $this->actingAs($user)->post(route('admin.madrasahs.logo.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ])->assertForbidden();
+        ])->assertNotFound();
 
         $this->actingAs($user)->delete(route('admin.madrasahs.logo.destroy', $madrasah))
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
-    public function test_rep_cannot_upload_logo_directly_as_admin(): void
+    public function test_rep_gets_404_on_admin_logo_upload(): void
     {
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
         $this->actingAs($rep)->post(route('admin.madrasahs.logo.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ])->assertForbidden();
+        ])->assertNotFound();
     }
 
     // --- Validation ---

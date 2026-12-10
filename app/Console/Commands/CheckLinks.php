@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
  * Broken-link monitoring (Phase 3). Dispatches the check to the
  * queue — the HTTP HEAD calls are slow, so the command returns
  * immediately and the worker does the work (see CheckLinksJob).
- * Results land in link_checks, shown at /admin/link.
+ * Results land in link_checks, shown in the admin panel (link checks).
  * Run: php artisan madrasakhoj:check-links
  */
 class CheckLinks extends Command

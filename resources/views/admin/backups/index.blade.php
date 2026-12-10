@@ -31,6 +31,7 @@
     @endif
 </section>
 
+@if(auth()->user()?->isSuperAdmin())
 <section class="mt-8 rounded-xl bg-red-50 p-4 ring-1 ring-red-100">
     <h2 class="font-bold text-red-900">{{ __('ui.admin.restore_title') }}</h2>
     <p class="mt-1 text-sm text-red-800">{{ __('ui.admin.restore_warning') }}</p>
@@ -50,4 +51,5 @@
     </form>
     <p class="mt-3 text-xs text-stone-500">{{ __('ui.admin.restore_cli_hint') }} <code class="rounded bg-stone-100 px-1">php artisan madrasakhoj:restore &lt;filename&gt;</code></p>
 </section>
+@endif
 @endsection

@@ -150,12 +150,14 @@ class SeoTest extends TestCase
         $this->assertCount(count(array_unique($locs)), $locs, 'Sitemap URLs must be unique');
     }
 
-    public function test_robots_txt_blocks_admin_and_points_to_sitemap(): void
+    public function test_robots_txt_never_exposes_admin_url_and_points_to_sitemap(): void
     {
         // Static file under public/ — served directly by the web server
         // in production, not through the router, so read the file.
+        // The admin panel URL must never appear in robots.txt.
         $robots = file_get_contents(public_path('robots.txt'));
-        $this->assertStringContainsString('Disallow: /admin', $robots);
+        $this->assertStringNotContainsString('/admin', $robots);
+        $this->assertStringNotContainsString(config('admin.path'), $robots);
         $this->assertStringContainsString('Sitemap: https://madrasakhoj.com/sitemap.xml', $robots);
     }
 

@@ -37,19 +37,31 @@ class BackupController extends Controller
 
     public function restoreUpload(Request $request)
     {
+        // Database restore replaces the whole database — super_admin
+        // only. Other admins get a 404 (same as an unknown URL).
+        if (! $request->user()?->isSuperAdmin()) {
+            abort(404);
+        }
+
         $request->validate([
             'backup' => ['required', 'file', 'mimes:sql', 'max:10240'],
             'confirm' => ['accepted'],
         ]);
 
         $name = 'upload-'.now()->format('Y-m-d-His').'.sql';
-        $request->file('backup')->storeAs('private/backups', $name);
+        // The 'local' disk root is already storage/app/private, so the
+        // path is 'backups' (not 'private/backups' — that double-nested
+        // and the file never landed where Backup::directory() looks).
+        $request->file('backup')->storeAs('backups', $name);
         $path = Backup::directory().'/'.$name;
 
         try {
             Backup::restore($path);
         } catch (\RuntimeException $e) {
-            unlink($path);
+            if (is_file($path)) {
+                unlink($path);
+            }
+
             return back()->with('error', $e->getMessage());
         }
 

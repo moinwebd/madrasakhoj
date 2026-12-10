@@ -180,16 +180,16 @@ class MapTest extends TestCase
 
     // --- Admin coordinates endpoint ---
 
-    public function test_guest_is_redirected_from_coordinates_update(): void
+    public function test_guest_gets_404_from_coordinates_update(): void
     {
         $m = Madrasah::where('slug', 'hathazari-madrasah')->firstOrFail();
 
         $this->post(route('admin.madrasahs.coordinates', $m), [
             'latitude' => 22.5, 'longitude' => 91.8,
-        ])->assertRedirect('/login');
+        ])->assertNotFound();
     }
 
-    public function test_plain_user_gets_403_on_coordinates_update(): void
+    public function test_plain_user_gets_404_on_coordinates_update(): void
     {
         $m = Madrasah::where('slug', 'hathazari-madrasah')->firstOrFail();
         $user = User::factory()->create(['is_admin' => false]);
@@ -197,7 +197,7 @@ class MapTest extends TestCase
         $this->actingAs($user)
             ->post(route('admin.madrasahs.coordinates', $m), [
                 'latitude' => 22.5, 'longitude' => 91.8,
-            ])->assertForbidden();
+            ])->assertNotFound();
     }
 
     public function test_admin_can_set_and_clear_coordinates(): void

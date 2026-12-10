@@ -7,16 +7,20 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Admin-only gate for /admin. Runs after the 'auth' middleware, so the
- * user is always authenticated here; we only check the is_admin flag.
- * Guests never reach this middleware — 'auth' redirects them to /login.
+ * Admin-only gate — the ONLY guard on the admin route group (there
+ * is deliberately no 'auth' middleware there). Guests never get a
+ * login redirect here: everyone who is not a logged-in admin (guest
+ * or plain user) gets a 404. $request->user() works without 'auth'
+ * because the web group already started the session. Hiding the
+ * panel's existence is a layer only; the real security is this
+ * check plus login throttling and roles.
  */
 class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()?->is_admin) {
-            abort(403, 'এই পাতাটি শুধু অ্যাডমিনের জন্য।');
+            abort(404);
         }
 
         return $next($request);

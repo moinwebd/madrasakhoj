@@ -118,17 +118,17 @@ class PremiumTest extends TestCase
     {
         $user = $this->makeUser('plain@example.com');
 
-        // Guests are sent to login; logged-in non-admins get 403.
-        $this->get(route('admin.premium-plans.index'))->assertRedirect('/login');
+        // Guests and logged-in non-admins get a 404 (panel hides itself).
+        $this->get(route('admin.premium-plans.index'))->assertNotFound();
         $this->actingAs($user)->get(route('admin.premium-plans.index'))
-            ->assertForbidden();
+            ->assertNotFound();
         $this->actingAs($user)->post(route('admin.premium-plans.store'), [
             'placement' => 'homepage',
             'name' => 'Hacker Plan',
             'price_bdt' => 1,
             'duration_days' => 30,
             'max_slots' => 3,
-        ])->assertForbidden();
+        ])->assertNotFound();
         $this->assertDatabaseMissing('premium_plans', ['name' => 'Hacker Plan']);
 
         $this->actingAs($this->admin())->post(route('admin.premium-plans.store'), [

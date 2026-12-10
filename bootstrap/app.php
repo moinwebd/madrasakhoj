@@ -17,7 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // Language (বাংলা / English) from session or cookie.
             \App\Http\Middleware\SetLocale::class,
         ]);
-        // 'admin' = logged in + is_admin flag; used on all /admin routes.
+        // 'admin' = is_admin flag; used ALONE on all admin routes (which
+        // live at the random ADMIN_PATH slug, not /admin). It 404s for
+        // guests and non-admins alike — there is no 'auth' middleware
+        // on those routes, because Laravel would run 'auth' first and
+        // redirect guests to /login, revealing the panel exists.
         // 'rep' = logged in + at least one approved representative link;
         // used on all /protinihi (representative portal) routes.
         $middleware->alias([

@@ -81,26 +81,26 @@ class CoverImageTest extends TestCase
 
     // --- Access control ---
 
-    public function test_guest_is_redirected_from_cover_upload(): void
+    public function test_guest_gets_404_from_cover_upload(): void
     {
         $madrasah = $this->makeMadrasah();
 
         $this->post(route('admin.madrasahs.cover.store', $madrasah), [
             'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ])->assertRedirect('/login');
+        ])->assertNotFound();
     }
 
-    public function test_non_admin_user_cannot_upload_or_remove_cover(): void
+    public function test_non_admin_user_gets_404_on_cover_upload_or_remove(): void
     {
         $madrasah = $this->makeMadrasah();
         $user = User::factory()->create();
 
         $this->actingAs($user)->post(route('admin.madrasahs.cover.store', $madrasah), [
             'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ])->assertForbidden();
+        ])->assertNotFound();
 
         $this->actingAs($user)->delete(route('admin.madrasahs.cover.destroy', $madrasah))
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     // --- Validation ---

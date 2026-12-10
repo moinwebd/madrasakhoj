@@ -34,11 +34,12 @@
     <meta name="theme-color" content="#065f46">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     {{-- Bengali type: Hind Siliguri (Bengali + Latin) with Noto Sans
-         Bengali as fallback. Allowed by the CSP (fonts.googleapis.com /
+         Bengali as fallback; Manrope for the Latin brand line
+         (madrasakhoj.com). Allowed by the CSP (fonts.googleapis.com /
          fonts.gstatic.com). System fonts remain the offline fallback. --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
@@ -54,11 +55,11 @@
     @endphp
     <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5">
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
                 <img src="{{ asset('images/logo.png') }}" alt="{{ __('ui.site_name') }}" width="40" height="40" decoding="async" class="h-10 w-10">
-                <span class="leading-tight">
-                    <span class="block text-lg font-bold tracking-tight text-emerald-950">{{ __('ui.site_name') }}</span>
-                    <span class="block text-[11px] font-semibold tracking-wide text-emerald-700">madrasakhoj.com</span>
+                <span>
+                    <span class="logo-bengali block">{{ __('ui.site_name') }}</span>
+                    <span class="logo-english block">madrasakhoj.com</span>
                 </span>
             </a>
 
@@ -154,9 +155,12 @@
     <footer class="border-t border-line bg-white">
         <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3">
             <div>
-                <p class="flex items-center gap-2 text-base font-bold text-emerald-950">
-                    <img src="{{ asset('images/favicon.png') }}" alt="" width="28" height="28" decoding="async" class="h-7 w-7">
-                    {{ __('ui.site_name') }}
+                <p class="flex items-center gap-3">
+                    <img src="{{ asset('images/favicon.png') }}" alt="" width="28" height="28" decoding="async" class="h-7 w-7 shrink-0">
+                    <span>
+                        <span class="logo-bengali block">{{ __('ui.site_name') }}</span>
+                        <span class="logo-english block">madrasakhoj.com</span>
+                    </span>
                 </p>
                 <p class="mt-2 text-sm text-stone-500">{{ __('ui.footer.tagline') }}</p>
             </div>

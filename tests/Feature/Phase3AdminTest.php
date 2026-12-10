@@ -56,24 +56,24 @@ class Phase3AdminTest extends TestCase
 
     // --- Admin-only access ---
 
-    public function test_guest_is_redirected_from_new_admin_pages(): void
+    public function test_guest_gets_404_from_new_admin_pages(): void
     {
-        foreach (['/admin/jachai', '/admin/duplicates', '/admin/karjokolap', '/admin/amdani', '/admin/link', '/admin/backup'] as $url) {
-            $this->get($url)->assertRedirect('/login');
+        foreach ([$this->adminUrl('/jachai'), $this->adminUrl('/duplicates'), $this->adminUrl('/karjokolap'), $this->adminUrl('/amdani'), $this->adminUrl('/link'), $this->adminUrl('/backup')] as $url) {
+            $this->get($url)->assertNotFound();
         }
     }
 
-    public function test_non_admin_user_is_forbidden_on_new_admin_pages(): void
+    public function test_non_admin_user_gets_404_on_new_admin_pages(): void
     {
         $user = User::factory()->create(['is_admin' => false]);
-        $this->actingAs($user)->get('/admin/jachai')->assertForbidden();
-        $this->actingAs($user)->get('/admin/backup')->assertForbidden();
+        $this->actingAs($user)->get($this->adminUrl('/jachai'))->assertNotFound();
+        $this->actingAs($user)->get($this->adminUrl('/backup'))->assertNotFound();
     }
 
     public function test_admin_can_open_new_admin_pages(): void
     {
         $this->actingAs($this->admin());
-        foreach (['/admin/jachai', '/admin/duplicates', '/admin/karjokolap', '/admin/amdani', '/admin/link', '/admin/backup'] as $url) {
+        foreach ([$this->adminUrl('/jachai'), $this->adminUrl('/duplicates'), $this->adminUrl('/karjokolap'), $this->adminUrl('/amdani'), $this->adminUrl('/link'), $this->adminUrl('/backup')] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -101,7 +101,7 @@ class Phase3AdminTest extends TestCase
 
         $response = $this->actingAs($this->admin())
             ->withoutMiddleware(VerifyCsrfToken::class)
-            ->post('/admin/amdani/preview', ['csv' => $this->csvFile($csv)]);
+            ->post($this->adminUrl('/amdani/preview'), ['csv' => $this->csvFile($csv)]);
 
         $response->assertOk();
         $response->assertSee('New Import Madrasah');
@@ -122,7 +122,7 @@ class Phase3AdminTest extends TestCase
 
         $this->actingAs($this->admin())->withoutMiddleware(VerifyCsrfToken::class);
 
-        $preview = $this->post('/admin/amdani/preview', ['csv' => $this->csvFile($csv)]);
+        $preview = $this->post($this->adminUrl('/amdani/preview'), ['csv' => $this->csvFile($csv)]);
         $preview->assertOk();
 
         // The preview stores the file under a random token; find it.
@@ -130,7 +130,7 @@ class Phase3AdminTest extends TestCase
         $this->assertNotEmpty($files);
         $token = basename($files[0], '.csv');
 
-        $confirm = $this->post('/admin/amdani/confirm', ['token' => $token, 'rows' => [0, 1]]);
+        $confirm = $this->post($this->adminUrl('/amdani/confirm'), ['token' => $token, 'rows' => [0, 1]]);
         $confirm->assertRedirect(route('admin.dashboard'));
 
         $imported = Madrasah::where('name', 'Fresh Import Madrasah')->first();
@@ -143,7 +143,7 @@ class Phase3AdminTest extends TestCase
 
     public function test_csv_export_downloads_all_madrasahs(): void
     {
-        $response = $this->actingAs($this->admin())->get('/admin/roptani');
+        $response = $this->actingAs($this->admin())->get($this->adminUrl('/roptani'));
         $response->assertOk();
         $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('Hathazari', $response->streamedContent());
@@ -184,7 +184,7 @@ class Phase3AdminTest extends TestCase
         $this->assertContains([$a->id, $c->id], $pairIds);
 
         // The report page lists them.
-        $this->actingAs($this->admin())->get('/admin/duplicates')
+        $this->actingAs($this->admin())->get($this->adminUrl('/duplicates'))
             ->assertOk()->assertSee('নকল মাদ্রাসা');
     }
 
@@ -273,7 +273,7 @@ class Phase3AdminTest extends TestCase
 
     public function test_dashboard_shows_analytics_and_recent_activity(): void
     {
-        $this->actingAs($this->admin())->get('/admin')
+        $this->actingAs($this->admin())->get($this->adminUrl())
             ->assertOk()
             ->assertSee('পরিসংখ্যান')
             ->assertSee('ধরন অনুযায়ী মাদ্রাসা')
@@ -325,10 +325,11 @@ class Phase3AdminTest extends TestCase
     public function test_restore_via_statements_brings_back_deleted_row(): void
     {
         Artisan::call('madrasakhoj:backup');
-        $files = glob(Backup::directory().'/*.sql');
-        // Restore the backup this test just created (the newest file —
-        // names are timestamped). Older files may predate the current
-        // schema and cannot be restored against it.
+        // Restore the backup this test just created (the newest
+        // madrasakhoj-*.sql file). Only that pattern is used: other
+        // files (e.g. upload-*.sql left by restore-upload tests) are
+        // not real dumps and must never be picked here.
+        $files = glob(Backup::directory().'/madrasakhoj-*.sql');
         $sql = file_get_contents(end($files));
 
         $target = Madrasah::where('slug', 'hathazari-madrasah')->firstOrFail();
@@ -351,7 +352,7 @@ class Phase3AdminTest extends TestCase
         Artisan::call('madrasakhoj:backup');
         $name = basename(glob(Backup::directory().'/*.sql')[0]);
 
-        $this->get(route('admin.backups.download', $name))->assertRedirect('/login');
+        $this->get(route('admin.backups.download', $name))->assertNotFound();
 
         $this->actingAs($this->admin())
             ->get(route('admin.backups.download', $name))

@@ -85,7 +85,7 @@ Route::get('/madrasahs/{slug}/dabi', [ClaimController::class, 'create'])->name('
 Route::post('/madrasahs/{slug}/dabi', [ClaimController::class, 'store'])
     ->middleware('throttle:10,1')->name('claims.store');
 
-// Reviews — public form, saves as pending (admin approves in /admin).
+// Reviews — public form, saves as pending (admin approves in the admin panel).
 Route::post('/madrasahs/{slug}/review', [ReviewController::class, 'store'])
     ->middleware('throttle:10,1')->name('reviews.store');
 
@@ -144,9 +144,14 @@ Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
         ->middleware('throttle:10,1')->name('rep.premium-requests.store');
 });
 
-// Admin — login required (Fortify, /login) + is_admin flag. Every
-// public submission/claim/job stays pending until the admin acts here.
-Route::middleware(['auth', 'admin'])->prefix('/admin')->group(function () {
+// Admin — the panel lives at a random slug from config('admin.path')
+// (ADMIN_PATH in .env), NOT at /admin. Only the 'admin' middleware
+// guards these routes: it 404s for guests and non-admins alike (the
+// panel's existence is hidden) and passes logged-in admins. There is
+// deliberately NO 'auth' middleware here — Laravel's middleware
+// priority would run 'auth' first and redirect guests to /login,
+// which would reveal the panel exists.
+Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::post('/submissions/{submission}/approve', [AdminController::class, 'approveSubmission'])->name('admin.submissions.approve');
     Route::post('/submissions/{submission}/reject', [AdminController::class, 'rejectSubmission'])->name('admin.submissions.reject');
