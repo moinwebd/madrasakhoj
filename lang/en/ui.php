@@ -16,6 +16,8 @@ return [
         'jobs' => 'Jobs',
         'notices' => 'Notices',
         'submit_madrasah' => 'Submit a Madrasah',
+        'about' => 'About Us',
+        'privacy_policy' => 'Privacy Policy',
         'admin' => 'Admin',
         'rep_dashboard' => 'Representative Dashboard',
         'notifications' => 'Notifications',

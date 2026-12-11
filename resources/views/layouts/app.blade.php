@@ -183,6 +183,8 @@
                     <li><a href="{{ route('notices.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.notices') }}</a></li>
                     <li><a href="{{ route('favorites.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.favorites') }}</a></li>
                     <li><a href="{{ route('submissions.create') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.submit_madrasah') }}</a></li>
+                    <li><a href="{{ route('about.show') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.about') }}</a></li>
+                    <li><a href="{{ route('privacy.show') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.privacy_policy') }}</a></li>
                     @guest
                         <li><a href="{{ route('rep.register') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.register') }}</a></li>
                         <li><a href="{{ route('login') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.login') }}</a></li>

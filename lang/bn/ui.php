@@ -16,6 +16,8 @@ return [
         'jobs' => 'চাকরি',
         'notices' => 'নোটিশ',
         'submit_madrasah' => 'মাদ্রাসা জমা দিন',
+        'about' => 'আমাদের সম্পর্কে',
+        'privacy_policy' => 'গোপনীয়তা নীতি',
         'admin' => 'অ্যাডমিন',
         'rep_dashboard' => 'প্রতিনিধি ড্যাশবোর্ড',
         'notifications' => 'বিজ্ঞপ্তি',

@@ -25,6 +25,7 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\Representative\AccountController as RepAccountController;
 use App\Http\Controllers\Representative\CoverRequestController as RepCoverRequestController;
 use App\Http\Controllers\Representative\DashboardController as RepDashboardController;
@@ -110,6 +111,10 @@ Route::get('/shohor/{slug}', [CityController::class, 'show'])->name('cities.show
 
 // Sitemap for Google Search Console.
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Static pages (Privacy Policy + About) — public, indexable.
+Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy.show');
+Route::get('/about', [PageController::class, 'about'])->name('about.show');
 
 // Jobs (চাকরি) — admin-approved vacancies only.
 Route::get('/chakri', [JobController::class, 'index'])->name('jobs.index');
