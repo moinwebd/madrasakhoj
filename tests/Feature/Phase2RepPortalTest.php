@@ -294,7 +294,12 @@ class Phase2RepPortalTest extends TestCase
 
         $this->actingAs($rep)->post(route('rep.cover-requests.store', $madrasah), [
             'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
-        ])->assertRedirect()->assertSessionHas('success', __('ui.flash.cover_queued'));
+        ])->assertRedirect();
+
+        $this->assertEquals(
+            __('ui.flash.cover_uploaded', ['size' => $madrasah->fresh()->cover_image_width]),
+            session('success')
+        );
 
         // No pending request and no admin step — the live cover is set.
         $this->assertSame(0, CoverRequest::pending()->count());

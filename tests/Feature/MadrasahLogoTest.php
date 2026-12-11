@@ -338,7 +338,12 @@ class MadrasahLogoTest extends TestCase
 
         $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
             'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
-        ])->assertRedirect()->assertSessionHas('success', __('ui.flash.logo_queued'));
+        ])->assertRedirect();
+
+        $this->assertEquals(
+            __('ui.flash.logo_uploaded', ['size' => $madrasah->fresh()->logo_image_width]),
+            session('success')
+        );
 
         $this->assertSame(0, CoverRequest::pending()->ofKind('logo')->count());
         $fresh = $madrasah->fresh();

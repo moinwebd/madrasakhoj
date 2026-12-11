@@ -10,6 +10,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -159,5 +160,51 @@ class RepDirectCoverLogoTest extends TestCase
         $this->assertStringContainsString(__('ui.rep.cover_upload_btn'), $html);
         $this->assertStringContainsString('২০০ KB', $html);
         $this->assertStringNotContainsString('অপেক্ষমাণ আছে', $html, 'No pending-approval text on the branding page');
+    }
+
+    /**
+     * 200 KB or smaller: the upload applies IMMEDIATELY, with no
+     * queue worker and no admin permission (Moin, 11 Dec 2026).
+     * Queue::fake() proves the live image does not depend on any
+     * background job running.
+     */
+    public function test_rep_cover_upload_applies_immediately_without_queue(): void
+    {
+        Queue::fake();
+
+        $madrasah = $this->makeMadrasah();
+        $rep = $this->makeRep($madrasah);
+
+        $this->actingAs($rep)->post(route('rep.cover-requests.store', $madrasah), [
+            'cover' => UploadedFile::fake()->image('cover.jpg', 800, 600),
+        ])->assertRedirect();
+
+        $fresh = $madrasah->fresh();
+        $this->assertNotNull($fresh->cover_image_path);
+        $this->assertEquals(
+            __('ui.flash.cover_uploaded', ['size' => $fresh->cover_image_width]),
+            session('success')
+        );
+        Queue::assertNothingPushed();
+    }
+
+    public function test_rep_logo_upload_applies_immediately_without_queue(): void
+    {
+        Queue::fake();
+
+        $madrasah = $this->makeMadrasah();
+        $rep = $this->makeRep($madrasah);
+
+        $this->actingAs($rep)->post(route('rep.logo-requests.store', $madrasah), [
+            'logo' => UploadedFile::fake()->image('logo.png', 400, 400),
+        ])->assertRedirect();
+
+        $fresh = $madrasah->fresh();
+        $this->assertNotNull($fresh->logo_image_path);
+        $this->assertEquals(
+            __('ui.flash.logo_uploaded', ['size' => $fresh->logo_image_width]),
+            session('success')
+        );
+        Queue::assertNothingPushed();
     }
 }

@@ -12,16 +12,17 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Representative cover/logo uploads (Moin, 10 Dec 2026).
+ * Representative cover/logo uploads (Moin, 10 Dec 2026; sync since
+ * 11 Dec 2026).
  *
  * NO admin approval: the rep's upload replaces the live image
- * directly (mode 'live', same as an admin upload). The queued job
- * converts to WebP (max 1200px cover / 512px logo, 200 KB or less)
- * and swaps it in; the old live file is deleted by the job.
- *
- * Upload cap is 200 KB (max:200) — larger files are rejected in the
- * request with a clear message instead of being compressed. Only the
- * madrasah's own verified photo/logo may be uploaded.
+ * directly (mode 'live', same as an admin upload). Files are 200 KB
+ * or smaller (max:200 — larger files are rejected in the request
+ * with a clear message instead of being compressed), so the WebP
+ * conversion (max 1200px cover / 512px logo, 200 KB or less) runs
+ * RIGHT HERE in the request — no background queue, the image shows
+ * on the profile immediately. Only the madrasah's own verified
+ * photo/logo may be uploaded.
  */
 class CoverRequestController extends Controller
 {
@@ -47,19 +48,37 @@ class CoverRequestController extends Controller
         // would otherwise fail silently in the background.
         CoverImage::checkContents($contents);
 
-        // Stash the raw bytes for the worker (see ProcessCoverImage).
+        // Stash the raw bytes, then convert + swap in RIGHT NOW in
+        // this request (dispatchNow — never the queue). The file is
+        // 200 KB or smaller, so conversion is fast, and the rep sees
+        // the new image on the profile immediately instead of waiting
+        // for a queue worker that may not be running.
         $tempPath = 'covers/tmp/'.Str::random(10);
         Storage::disk('public')->put($tempPath, $contents);
 
-        ProcessCoverImage::dispatch(
-            $madrasah->id,
-            $tempPath,
-            'live',
-            $request->user()->id,
-            $madrasah->cover_image_path,
-        );
+        try {
+            // Run the conversion inline, right now in this request
+            // (the job's handle() is self-contained: convert, swap
+            // in, clean up). Never the queue — the file is 200 KB or
+            // smaller, so this is fast, and the rep sees the new
+            // image on the profile immediately.
+            (new ProcessCoverImage(
+                $madrasah->id,
+                $tempPath,
+                'live',
+                $request->user()->id,
+                $madrasah->cover_image_path,
+            ))->handle();
+        } catch (\Throwable $e) {
+            report($e);
+            Storage::disk('public')->delete($tempPath);
 
-        return back()->with('success', __('ui.flash.cover_queued'));
+            return back()->with('error', __('ui.flash.image_failed'));
+        }
+
+        $width = $madrasah->fresh()->cover_image_width ?? CoverImage::MAX_WIDTH;
+
+        return back()->with('success', __('ui.flash.cover_uploaded', ['size' => $width]));
     }
 
     /** Remove the rep's own live cover (falls back to the branded band). */
@@ -88,7 +107,7 @@ class CoverRequestController extends Controller
 
     /**
      * Logo uploads — same direct flow as covers: no approval, 200 KB
-     * cap, same queued compression (max 512px, transparency kept).
+     * cap, same immediate conversion (max 512px, transparency kept).
      */
     public function storeLogo(Request $request, Madrasah $madrasah)
     {
@@ -104,19 +123,30 @@ class CoverRequestController extends Controller
 
         CoverImage::checkContents($contents, 'logo');
 
+        // Same immediate processing as covers (see store()): the
+        // file is 200 KB or smaller, so convert + swap in now.
         $tempPath = 'logos/tmp/'.Str::random(10);
         Storage::disk('public')->put($tempPath, $contents);
 
-        ProcessCoverImage::dispatch(
-            $madrasah->id,
-            $tempPath,
-            'live',
-            $request->user()->id,
-            $madrasah->logo_image_path,
-            'logo',
-        );
+        try {
+            (new ProcessCoverImage(
+                $madrasah->id,
+                $tempPath,
+                'live',
+                $request->user()->id,
+                $madrasah->logo_image_path,
+                'logo',
+            ))->handle();
+        } catch (\Throwable $e) {
+            report($e);
+            Storage::disk('public')->delete($tempPath);
 
-        return back()->with('success', __('ui.flash.logo_queued'));
+            return back()->with('error', __('ui.flash.image_failed'));
+        }
+
+        $width = $madrasah->fresh()->logo_image_width ?? 512;
+
+        return back()->with('success', __('ui.flash.logo_uploaded', ['size' => $width]));
     }
 
     /** Remove the rep's own live logo (falls back to the default icon). */
