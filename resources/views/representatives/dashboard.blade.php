@@ -154,7 +154,7 @@
         @if($pendingPremiumRequests->isNotEmpty())
             <p class="mt-2 text-sm text-amber-800">{{ __('ui.premium.pending_requests') }}: {{ \App\Support\Numbers::format($pendingPremiumRequests->count()) }}</p>
         @endif
-        <p class="mt-3"><a href="{{ route('rep.premium-requests.create', $madrasah) }}" class="btn-gold btn-sm">{{ __('ui.premium.request_btn') }}</a></p>
+        <p class="mt-3"><a href="{{ route('rep.premium-requests.create', $madrasah) }}" class="btn-gold btn-sm">{{ __('ui.premium.request_btn') }}</a> <a href="{{ route('rep.premium-requests.index', $madrasah) }}" class="ml-2 text-sm text-stone-600 underline">{{ __('ui.rep.view_premium_requests') }}</a></p>
     </section>
 @endif
 @endsection

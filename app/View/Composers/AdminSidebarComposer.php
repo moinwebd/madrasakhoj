@@ -8,6 +8,7 @@ use App\Models\JobApplication;
 use App\Models\LinkCheck;
 use App\Models\Madrasah;
 use App\Models\MadrasahUpdateRequest;
+use App\Models\Message;
 use App\Models\Notice;
 use App\Models\PremiumRequest;
 use App\Models\Report;
@@ -39,6 +40,8 @@ class AdminSidebarComposer
             'pendingApplications' => JobApplication::where('status', 'pending')->count(),
             'pendingReviews' => Review::pending()->count(),
             'draftNotices' => Notice::where('status', 'draft')->count(),
+            // Reps' chat messages the admin has not opened yet.
+            'chatUnread' => Message::unread()->fromReps()->count(),
         ]);
     }
 }

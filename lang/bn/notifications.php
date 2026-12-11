@@ -31,7 +31,13 @@ return [
         'title_approved' => 'চাকরির বিজ্ঞপ্তি প্রকাশিত: :title',
         'title_rejected' => 'চাকরির বিজ্ঞপ্তি বাতিল: :title',
         'body_approved' => ':madrasah — ":title" পদের চাকরির বিজ্ঞপ্তি অনুমোদন করা হয়েছে, এখন চাকরির পাতায় দেখাচ্ছে।',
-        'body_rejected' => ':madrasah — ":title" পদের চাকরির বিজ্ঞপ্তিটি বাতিল করা হয়েছে।',
+        'body_rejected' => ':madrasah — ":title" পদের চাকরির বিজ্ঞপ্তিটি বাতিল করা হয়েছে। :notes',
+    ],
+    'notice_decided' => [
+        'title_approved' => 'নোটিশ প্রকাশিত: :title',
+        'title_rejected' => 'নোটিশ বাতিল: :title',
+        'body_approved' => ':madrasah — ":title" নোটিশটি প্রকাশ করা হয়েছে, এখন নোটিশ বোর্ডে দেখাচ্ছে।',
+        'body_rejected' => ':madrasah — ":title" নোটিশটি বাতিল করা হয়েছে। :notes',
     ],
     'premium_request_new' => [
         'title' => 'প্রিমিয়াম অনুরোধ: :name',
@@ -69,6 +75,10 @@ return [
         'title' => 'প্রিমিয়াম মেয়াদ শেষ হচ্ছে: :name',
         'body' => ':name — :plan প্রিমিয়ামের মেয়াদ :expires তারিখে শেষ হবে (:days দিন বাকি)। নবায়নের জন্য যোগাযোগ করুন।',
     ],
+    'chat_message_new' => [
+        'title' => 'নতুন বার্তা: :name',
+        'body' => ':sender ":name" মাদ্রাসা নিয়ে নতুন বার্তা পাঠিয়েছেন।',
+    ],
 
     'mail' => [
         'submission_subject' => 'নতুন মাদ্রাসা জমা: :name — MadrasaKhoj',
@@ -83,6 +93,10 @@ return [
         'job_decided_subject_rejected' => 'চাকরির বিজ্ঞপ্তি বাতিল: :title — MadrasaKhoj',
         'job_decided_line_approved' => ':madrasah — ":title" পদের চাকরির বিজ্ঞপ্তি অনুমোদন করা হয়েছে, এখন চাকরির পাতায় দেখাচ্ছে।',
         'job_decided_line_rejected' => ':madrasah — ":title" পদের চাকরির বিজ্ঞপ্তিটি বাতিল করা হয়েছে।',
+        'notice_decided_subject_approved' => 'নোটিশ প্রকাশিত: :title — MadrasaKhoj',
+        'notice_decided_subject_rejected' => 'নোটিশ বাতিল: :title — MadrasaKhoj',
+        'notice_decided_line_approved' => ':madrasah — ":title" নোটিশটি প্রকাশ করা হয়েছে, এখন নোটিশ বোর্ডে দেখাচ্ছে।',
+        'notice_decided_line_rejected' => ':madrasah — ":title" নোটিশটি বাতিল করা হয়েছে।',
         'update_request_decided_subject_approved' => 'হালনাগাদের অনুরোধ অনুমোদিত: :name — MadrasaKhoj',
         'update_request_decided_subject_rejected' => 'হালনাগাদের অনুরোধ বাতিল: :name — MadrasaKhoj',
         'update_request_decided_line_approved' => ':name — আপনার পাঠানো তথ্য হালনাগাদের অনুরোধ অনুমোদন করা হয়েছে, পরিবর্তনগুলো প্রোফাইলে প্রয়োগ করা হয়েছে।',
@@ -93,6 +107,8 @@ return [
         'premium_decided_line_rejected' => ':name — :plan প্রিমিয়াম অনুরোধটি বাতিল করা হয়েছে।',
         'premium_expiry_subject' => 'প্রিমিয়াম মেয়াদ শেষ হচ্ছে: :name — MadrasaKhoj',
         'premium_expiry_line' => ':name — :plan প্রিমিয়ামের মেয়াদ :expires তারিখে শেষ হবে (:days দিন বাকি)। মেয়াদ শেষ হলে প্রিমিয়াম দেখানো বন্ধ হয়ে যাবে — নবায়ন করতে অ্যাডমিনের সাথে যোগাযোগ করুন।',
+        'chat_message_subject' => 'নতুন বার্তা: :name — MadrasaKhoj',
+        'chat_message_line' => ':sender (:name) লিখেছেন:',
         'greeting' => 'আসসালামু আলাইকুম,',
         'action' => 'ড্যাশবোর্ডে দেখুন',
         'footer' => 'এই মেইলটি MadrasaKhoj (madrasakhoj.com) থেকে স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে। উত্তর দেবেন না।',

@@ -11,5 +11,8 @@
             'title' => $job->title,
             'madrasah' => $job->madrasah?->displayName() ?? '—',
         ]) }}</p>
+        @if($job->admin_notes)
+            <p style="background: #f5f5f4; border-radius: 8px; padding: 12px;">{{ $job->admin_notes }}</p>
+        @endif
     @endif
 @endsection

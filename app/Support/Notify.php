@@ -2,10 +2,12 @@
 
 namespace App\Support;
 
+use App\Mail\ChatMessageMail;
 use App\Mail\JobApplicationMail;
 use App\Mail\JobDecisionMail;
 use App\Mail\JobMail;
 use App\Mail\NewSubmissionMail;
+use App\Mail\NoticeDecisionMail;
 use App\Mail\PremiumDecisionMail;
 use App\Mail\PremiumExpiryWarningMail;
 use App\Mail\PremiumRequestMail;
@@ -14,6 +16,7 @@ use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\Madrasah;
 use App\Models\MadrasahUpdateRequest;
+use App\Models\Message;
 use App\Models\PremiumRequest;
 use App\Models\Review;
 use App\Models\Submission;
@@ -304,7 +307,7 @@ class Notify
                     ? ' (' . $updateRequest->admin_notes . ')'
                     : '',
             ]),
-            route('rep.update-requests.create', $madrasah),
+            route('rep.update-requests.index', $madrasah),
             $madrasah->id,
         ));
 
@@ -332,8 +335,13 @@ class Notify
                 : 'notifications.job_decided.body_rejected', [
                 'title' => $job->title,
                 'madrasah' => $name,
+                'notes' => $job->admin_notes
+                    ? ' (' . $job->admin_notes . ')'
+                    : '',
             ]),
-            $approved ? route('jobs.show', $job->id) : route('rep.dashboard', ['madrasah' => $madrasah->id]),
+            // A rejected job lands on the rep's own jobs list, where
+            // the rejection reason is shown next to the badge.
+            $approved ? route('jobs.show', $job->id) : route('rep.jobs.index', $madrasah),
             $madrasah->id,
         ));
 
@@ -371,11 +379,49 @@ class Notify
                     ? ' (' . $premiumRequest->admin_notes . ')'
                     : '',
             ]),
-            route('rep.premium-requests.create', $madrasah),
+            route('rep.premium-requests.index', $madrasah),
             $madrasah->id,
         ));
 
         Mail::to($user)->queue(new PremiumDecisionMail($premiumRequest));
+    }
+
+    /** A notice was published or rejected — the madrasah's reps hear it. */
+    public static function noticeDecided(\App\Models\Notice $notice): void
+    {
+        $madrasah = $notice->madrasah;
+        // A general (madrasah-less) notice has no reps to notify.
+        if (! $madrasah) {
+            return;
+        }
+
+        $approved = $notice->status === 'published';
+        $name = $madrasah->displayName();
+
+        $reps = self::toReps($madrasah, new MadrasaKhojNotification(
+            'notice.decided',
+            __($approved
+                ? 'notifications.notice_decided.title_approved'
+                : 'notifications.notice_decided.title_rejected', ['title' => $notice->title]),
+            __($approved
+                ? 'notifications.notice_decided.body_approved'
+                : 'notifications.notice_decided.body_rejected', [
+                'title' => $notice->title,
+                'madrasah' => $name,
+                'notes' => $notice->admin_notes
+                    ? ' (' . $notice->admin_notes . ')'
+                    : '',
+            ]),
+            // A rejected notice lands on its detail page, where the
+            // rejection reason is shown; a published one lands on
+            // the public notice board.
+            $approved ? route('notices.index') : route('rep.notices.show', [$madrasah, $notice]),
+            $madrasah->id,
+        ));
+
+        if ($reps->isNotEmpty()) {
+            Mail::to($reps->pluck('email')->all())->queue(new NoticeDecisionMail($notice));
+        }
     }
 
     // --- Premium expiry warning (admins + reps) ---
@@ -416,5 +462,50 @@ class Notify
         if ($reps->isNotEmpty()) {
             Mail::to($reps->pluck('email')->all())->queue(new PremiumExpiryWarningMail($premiumRequest));
         }
+    }
+
+    // --- Representative ↔ admin chat (one thread per madrasah) ---
+
+    /**
+     * A new chat message notifies the OTHER side only: a rep's
+     * message goes to all admins, an admin's reply goes to the
+     * madrasah's approved reps. The notification URL points at
+     * the recipient's own thread page; the mail carries the
+     * message text and the same link.
+     */
+    public static function chatMessage(Message $message): void
+    {
+        $madrasah = $message->madrasah;
+        if (! $madrasah) {
+            return;
+        }
+
+        $name = $madrasah->displayName();
+        $sender = $message->sender?->name ?? '—';
+
+        if ($message->isFromAdmin()) {
+            $reps = self::toReps($madrasah, new MadrasaKhojNotification(
+                'chat_message.new',
+                __('notifications.chat_message_new.title', ['name' => $name]),
+                __('notifications.chat_message_new.body', ['name' => $name, 'sender' => $sender]),
+                route('rep.chat.show', $madrasah),
+                $madrasah->id,
+            ));
+
+            if ($reps->isNotEmpty()) {
+                Mail::to($reps->pluck('email')->all())->queue(new ChatMessageMail($message));
+            }
+
+            return;
+        }
+
+        self::toAdmins(new MadrasaKhojNotification(
+            'chat_message.new',
+            __('notifications.chat_message_new.title', ['name' => $name]),
+            __('notifications.chat_message_new.body', ['name' => $name, 'sender' => $sender]),
+            route('admin.chat.show', $madrasah),
+            $madrasah->id,
+        ));
+        self::mailAdmins(new ChatMessageMail($message));
     }
 }

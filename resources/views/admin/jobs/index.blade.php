@@ -53,6 +53,9 @@
                         <td>
                             <span class="font-semibold text-emerald-900">{{ $job->title }}</span>
                             @if($job->creator)<span class="block text-xs text-stone-500">{{ $job->creator->name }}</span>@endif
+                            @if($job->status === 'rejected' && $job->admin_notes)
+                                <span class="mt-1 block text-xs text-stone-600"><span class="font-semibold">{{ __('ui.rep.rejected_reason') }}:</span> {{ $job->admin_notes }}</span>
+                            @endif
                         </td>
                         <td class="hidden md:table-cell">{{ $job->madrasah?->displayName() ?? '—' }}</td>
                         <td class="hidden md:table-cell">{{ $job->category ? $job->categoryLabel() : '—' }}</td>
@@ -65,8 +68,9 @@
                                         @csrf
                                         <button type="submit" class="btn-primary btn-sm">{{ __('ui.common.approve') }}</button>
                                     </form>
-                                    <form action="{{ route('admin.jobs.reject', $job) }}" method="POST" class="inline">
+                                    <form action="{{ route('admin.jobs.reject', $job) }}" method="POST" class="inline-flex items-center gap-2">
                                         @csrf
+                                        <input name="admin_notes" type="text" maxlength="1000" aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field py-1.5 text-sm">
                                         <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
                                     </form>
                                 </span>

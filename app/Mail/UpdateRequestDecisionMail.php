@@ -33,7 +33,7 @@ class UpdateRequestDecisionMail extends Mailable implements ShouldQueue
         return new Content(view: 'emails.update-request-decision', with: [
             'updateRequest' => $this->updateRequest,
             'url' => $this->updateRequest->madrasah
-                ? route('rep.update-requests.create', $this->updateRequest->madrasah)
+                ? route('rep.update-requests.index', $this->updateRequest->madrasah)
                 : route('rep.dashboard'),
         ]);
     }

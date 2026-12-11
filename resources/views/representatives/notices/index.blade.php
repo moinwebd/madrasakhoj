@@ -31,6 +31,9 @@
                     @endif
                 </span>
                 <span class="block text-xs text-stone-500">{{ $notice->created_at->format('d/m/Y H:i') }}</span>
+                @if($notice->status === 'rejected' && $notice->admin_notes)
+                    <span class="block text-xs text-stone-600"><span class="font-semibold">{{ __('ui.rep.rejected_reason') }}:</span> {{ $notice->admin_notes }}</span>
+                @endif
                 @if($notice->status === 'draft')
                     <span class="mt-1 inline-flex items-center gap-2">
                         <a href="{{ route('rep.notices.edit', [$madrasah, $notice]) }}" class="inline-flex items-center justify-center rounded-lg p-1.5 text-emerald-800 hover:bg-emerald-50" aria-label="{{ __('ui.common.edit') }}" title="{{ __('ui.common.edit') }}">@include('partials.icon', ['name' => 'edit'])</a>

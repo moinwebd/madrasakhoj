@@ -69,20 +69,34 @@ class NoticeController extends Controller
             return back()->with('error', __('ui.flash.notice_already_published'));
         }
 
-        $notice->update(['status' => 'published']);
+        // Publishing clears any earlier rejection reason — a
+        // published notice has nothing rejected about it.
+        $notice->update(['status' => 'published', 'admin_notes' => null]);
         \App\Support\AdminLog::record('notice.publish', $notice, 'নোটিশ প্রকাশ করা হয়েছে: '.$notice->title);
+
+        // The madrasah's reps hear the decision (in-app + queued mail).
+        \App\Support\Notify::noticeDecided($notice->fresh());
 
         return back()->with('success', __('ui.flash.notice_published'));
     }
 
-    public function reject(Notice $notice)
+    public function reject(Request $request, Notice $notice)
     {
+        $request->validate(['admin_notes' => ['nullable', 'string', 'max:1000']]);
+
         if ($notice->status === 'published') {
             return back()->with('error', __('ui.flash.notice_cannot_reject_published'));
         }
 
-        $notice->update(['status' => 'rejected']);
+        $notice->update([
+            'status' => 'rejected',
+            'admin_notes' => $request->input('admin_notes'),
+        ]);
         \App\Support\AdminLog::record('notice.reject', $notice, 'নোটিশ বাতিল করা হয়েছে: '.$notice->title);
+
+        // The madrasah's reps hear the decision — the notification
+        // and mail both carry the rejection reason, if one was given.
+        \App\Support\Notify::noticeDecided($notice->fresh());
 
         return back()->with('success', __('ui.flash.notice_rejected'));
     }

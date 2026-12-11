@@ -19,6 +19,20 @@ class UpdateRequestController extends Controller
 {
     use ResolvesRepresentativeMadrasah;
 
+    /** The rep's own update requests, newest first — including rejected ones with the admin's reason. */
+    public function index(Request $request, Madrasah $madrasah)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+
+        return view('representatives.update-requests.index', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'labels' => collect(UpdateRequestFields::EDITABLE)
+                ->mapWithKeys(fn ($f) => [$f => UpdateRequestFields::label($f)])->all(),
+            'requests' => $madrasah->updateRequests()->with('user')->orderByDesc('created_at')->paginate(10),
+        ]);
+    }
+
     public function create(Request $request, Madrasah $madrasah)
     {
         $this->representativeMadrasah($request, $madrasah);

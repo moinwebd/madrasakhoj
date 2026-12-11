@@ -22,6 +22,18 @@ class PremiumRequestController extends Controller
 {
     use ResolvesRepresentativeMadrasah;
 
+    /** The rep's own premium requests, newest first — including rejected ones with the admin's reason. */
+    public function index(Request $request, Madrasah $madrasah)
+    {
+        $this->representativeMadrasah($request, $madrasah);
+
+        return view('representatives.premium-requests.index', [
+            'madrasahs' => $this->myMadrasahs($request),
+            'madrasah' => $madrasah,
+            'requests' => $madrasah->premiumRequests()->with('plan')->orderByDesc('created_at')->paginate(10),
+        ]);
+    }
+
     public function create(Request $request, Madrasah $madrasah)
     {
         $this->representativeMadrasah($request, $madrasah);

@@ -232,13 +232,18 @@ class AdminController extends Controller
         return back()->with('success', __('ui.flash.job_published'));
     }
 
-    public function rejectJob(Job $job)
+    public function rejectJob(Request $request, Job $job)
     {
+        $request->validate(['admin_notes' => ['nullable', 'string', 'max:1000']]);
+
         if ($job->status !== 'pending') {
             return back()->with('error', __('ui.flash.already_reviewed'));
         }
 
-        $job->update(['status' => 'rejected']);
+        $job->update([
+            'status' => 'rejected',
+            'admin_notes' => $request->input('admin_notes'),
+        ]);
         AdminLog::record('job.reject', $job, 'চাকরির বিজ্ঞপ্তি বাতিল করা হয়েছে: '.$job->title);
         Notify::jobDecided($job->fresh());
 

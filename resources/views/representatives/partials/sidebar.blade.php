@@ -12,7 +12,7 @@
     $linkBase = 'flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] font-semibold text-stone-600 transition hover:bg-emerald-50 hover:text-emerald-900';
     $linkActive = 'bg-emerald-700 font-bold text-white hover:bg-emerald-700 hover:text-white';
     $groupLabel = 'mt-5 px-3 text-[11px] font-bold tracking-[0.14em] text-stone-600 uppercase';
-    $madrasahOpen = request()->routeIs('rep.madrasah.*', 'rep.update-requests.*');
+    $madrasahOpen = request()->routeIs('rep.madrasah.*', 'rep.update-requests.*', 'rep.premium-requests.*');
     $contentOpen = request()->routeIs('rep.notices.*', 'rep.jobs.*');
     $accountOpen = request()->routeIs('rep.account.*');
 @endphp
@@ -31,6 +31,18 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 opacity-80" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
     {{ __('ui.rep.menu_overview') }}
 </a>
+{{-- Chat with the admin — one thread per madrasah, so the link
+     opens the current (first) madrasah's thread; hidden when the
+     rep has no madrasah yet. The badge counts the admin's
+     messages this rep has not opened. --}}
+@if($m)
+    @php($chatUnread = \App\Models\Message::where('madrasah_id', $m->id)->unread()->fromAdmins()->count())
+    <a href="{{ route('rep.chat.show', $m) }}" @class([$linkBase, $linkActive => request()->routeIs('rep.chat.*')]) @if(request()->routeIs('rep.chat.*')) aria-current="page" @endif>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 opacity-80" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="flex-1">{{ __('ui.rep.menu_chat') }}</span>
+        @if($chatUnread > 0)<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-bold text-emerald-950">{{ \App\Support\Numbers::format($chatUnread) }}</span>@endif
+    </a>
+@endif
 
 @if($m)
     <p class="{{ $groupLabel }}">{{ __('ui.rep.menu_madrasah') }}</p>
@@ -42,7 +54,9 @@
         </summary>
         <div class="mt-1 ml-4 border-l border-line pl-2">
             <a href="{{ route('rep.madrasah.show', $m) }}" @class([$linkBase, 'min-h-9 py-1.5 text-sm', $linkActive => request()->routeIs('rep.madrasah.show')]) @if(request()->routeIs('rep.madrasah.show')) aria-current="page" @endif>{{ __('ui.rep.menu_info') }}</a>
-            <a href="{{ route('rep.update-requests.create', $m) }}" @class([$linkBase, 'min-h-9 py-1.5 text-sm', $linkActive => request()->routeIs('rep.update-requests.*')]) @if(request()->routeIs('rep.update-requests.*')) aria-current="page" @endif>{{ __('ui.rep.menu_edit_profile') }}</a>
+            <a href="{{ route('rep.update-requests.create', $m) }}" @class([$linkBase, 'min-h-9 py-1.5 text-sm', $linkActive => request()->routeIs('rep.update-requests.create')]) @if(request()->routeIs('rep.update-requests.create')) aria-current="page" @endif>{{ __('ui.rep.menu_edit_profile') }}</a>
+            <a href="{{ route('rep.update-requests.index', $m) }}" @class([$linkBase, 'min-h-9 py-1.5 text-sm', $linkActive => request()->routeIs('rep.update-requests.index')]) @if(request()->routeIs('rep.update-requests.index')) aria-current="page" @endif>{{ __('ui.rep.menu_update_requests') }}</a>
+            <a href="{{ route('rep.premium-requests.index', $m) }}" @class([$linkBase, 'min-h-9 py-1.5 text-sm', $linkActive => request()->routeIs('rep.premium-requests.*')]) @if(request()->routeIs('rep.premium-requests.*')) aria-current="page" @endif>{{ __('ui.rep.menu_premium_requests') }}</a>
             <a href="{{ route('rep.madrasah.branding', $m) }}" @class([$linkBase, 'min-h-9 py-1.5 text-sm', $linkActive => request()->routeIs('rep.madrasah.branding')]) @if(request()->routeIs('rep.madrasah.branding')) aria-current="page" @endif>{{ __('ui.rep.menu_branding') }}</a>
         </div>
     </details>

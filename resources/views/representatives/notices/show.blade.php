@@ -29,6 +29,9 @@
         @endif
     </p>
     <p class="mt-3 text-sm whitespace-pre-line leading-relaxed text-stone-700">{{ $notice->body }}</p>
+    @if($notice->status === 'rejected' && $notice->admin_notes)
+        <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-900"><span class="font-semibold">{{ __('ui.rep.rejected_reason') }}:</span> {{ $notice->admin_notes }}</p>
+    @endif
     @if($notice->status === 'draft')
         <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ route('rep.notices.edit', [$madrasah, $notice]) }}" class="btn-primary btn-sm" aria-label="{{ __('ui.common.edit') }}" title="{{ __('ui.common.edit') }}">@include('partials.icon', ['name' => 'edit'])</a>

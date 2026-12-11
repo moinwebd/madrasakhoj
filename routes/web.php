@@ -184,7 +184,10 @@ Route::middleware(['auth'])->get('/protinidhi/apekkha', [\App\Http\Controllers\R
 // A rep may only touch THEIR OWN madrasah (MadrasahPolicy).
 Route::middleware(['auth', 'rep'])->prefix('/protinidhi')->group(function () {
     Route::get('/', [RepDashboardController::class, 'index'])->name('rep.dashboard');
-    // Profile update requests — never a direct edit.
+    // Profile update requests — never a direct edit. The list
+    // (/halnagad/itihas) shows every request with its decision and
+    // the admin's rejection reason; the form stays at /halnagad.
+    Route::get('/madrasahs/{madrasah}/halnagad/itihas', [RepUpdateRequestController::class, 'index'])->name('rep.update-requests.index');
     Route::get('/madrasahs/{madrasah}/halnagad', [RepUpdateRequestController::class, 'create'])->name('rep.update-requests.create');
     Route::post('/madrasahs/{madrasah}/halnagad', [RepUpdateRequestController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.update-requests.store');
@@ -241,10 +244,19 @@ Route::middleware(['auth', 'rep'])->prefix('/protinidhi')->group(function () {
     Route::post('/madrasahs/{madrasah}/jachai', [RepVerificationRequestController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.verification-requests.store');
     // Premium listing requests (advertising) — pending until the admin
-    // verifies the bKash/Nagad payment by hand and approves.
+    // verifies the bKash/Nagad payment by hand and approves. The list
+    // (/premium/itihas) shows every request with its decision and the
+    // admin's rejection reason; the form stays at /premium.
+    Route::get('/madrasahs/{madrasah}/premium/itihas', [RepPremiumRequestController::class, 'index'])->name('rep.premium-requests.index');
     Route::get('/madrasahs/{madrasah}/premium', [RepPremiumRequestController::class, 'create'])->name('rep.premium-requests.create');
     Route::post('/madrasahs/{madrasah}/premium', [RepPremiumRequestController::class, 'store'])
         ->middleware('throttle:10,1')->name('rep.premium-requests.store');
+    // Chat with the admin — one thread per madrasah (see
+    // Representative\ChatController). Pending reps never reach
+    // this: the 'rep' middleware above redirects them to rep.pending.
+    Route::get('/madrasahs/{madrasah}/barta', [\App\Http\Controllers\Representative\ChatController::class, 'show'])->name('rep.chat.show');
+    Route::post('/madrasahs/{madrasah}/barta', [\App\Http\Controllers\Representative\ChatController::class, 'store'])
+        ->middleware('throttle:10,1')->name('rep.chat.store');
 });
 
 // Admin — the panel lives at a random slug from config('admin.path')
@@ -315,6 +327,13 @@ Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(f
     // Link / unlink a representative (admin creates the account).
     Route::post('/madrasahs/{madrasah}/protinidhi', [RepresentativeController::class, 'store'])->name('admin.representatives.store');
     Route::delete('/madrasahs/{madrasah}/protinidhi/{representative}', [RepresentativeController::class, 'destroy'])->name('admin.representatives.destroy');
+    // Chat with representatives — one thread per madrasah (see
+    // Admin\ChatController). The inbox lists only madrasahs that
+    // have messages; a madrasah with no chat yet has no row.
+    Route::get('/barta', [\App\Http\Controllers\Admin\ChatController::class, 'index'])->name('admin.chat.index');
+    Route::get('/barta/{madrasah}', [\App\Http\Controllers\Admin\ChatController::class, 'show'])->name('admin.chat.show');
+    Route::post('/barta/{madrasah}', [\App\Http\Controllers\Admin\ChatController::class, 'store'])
+        ->middleware('throttle:10,1')->name('admin.chat.store');
     // Review profile update requests.
     Route::get('/update-requests', [UpdateRequestController::class, 'index'])->name('admin.update-requests.index');
     Route::post('/update-requests/{updateRequest}/approve', [UpdateRequestController::class, 'approve'])->name('admin.update-requests.approve');

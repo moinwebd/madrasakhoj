@@ -171,6 +171,12 @@ class Madrasah extends Model
         return $this->hasMany(Notice::class);
     }
 
+    /** Representative ↔ admin chat thread for this madrasah. */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class)->orderBy('created_at')->orderBy('id');
+    }
+
     /** Claim requests ("এই প্রোফাইলটি আমার") for this madrasah. */
     public function claims(): HasMany
     {

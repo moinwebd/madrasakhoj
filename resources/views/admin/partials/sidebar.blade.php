@@ -20,6 +20,13 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
     {{ __('ui.admin.menu_overview') }}
 </a>
+{{-- Chat inbox — one conversation per madrasah. The badge counts
+     reps' messages the admin has not opened yet. --}}
+<a href="{{ route('admin.chat.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.chat.*')]) @if(request()->routeIs('admin.chat.*')) aria-current="page" @endif>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    {{ __('ui.admin.menu_chat') }}
+    @if($n('chatUnread') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('chatUnread')) }}</span>@endif
+</a>
 
 <p class="admin-group">{{ __('ui.admin.nav_madrasahs') }}</p>
 <details class="admin-submenu" @if($mgmtOpen) open @endif>

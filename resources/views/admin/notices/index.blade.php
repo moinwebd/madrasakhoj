@@ -51,6 +51,9 @@
                         <td>
                             <span class="font-semibold text-emerald-900">{{ $notice->title }}</span>
                             <span class="block text-xs text-stone-500 md:hidden">{{ $notice->madrasah?->displayName() ?? __('ui.admin.notice_general') }}</span>
+                            @if($notice->status === 'rejected' && $notice->admin_notes)
+                                <span class="mt-1 block text-xs text-stone-600"><span class="font-semibold">{{ __('ui.rep.rejected_reason') }}:</span> {{ $notice->admin_notes }}</span>
+                            @endif
                         </td>
                         <td class="hidden md:table-cell">{{ $notice->madrasah?->displayName() ?? __('ui.admin.notice_general') }}</td>
                         <td class="hidden text-stone-500 lg:table-cell">{{ $notice->publish_date?->format('d/m/Y') ?? $notice->created_at->format('d/m/Y') }}</td>
@@ -62,8 +65,9 @@
                                         @csrf
                                         <button type="submit" class="btn-primary btn-sm">{{ __('ui.common.publish') }}</button>
                                     </form>
-                                    <form action="{{ route('admin.notices.reject', $notice) }}" method="POST" class="inline">
+                                    <form action="{{ route('admin.notices.reject', $notice) }}" method="POST" class="inline-flex items-center gap-2">
                                         @csrf
+                                        <input name="admin_notes" type="text" maxlength="1000" aria-label="{{ __('ui.admin.reject_reason_ph') }}" placeholder="{{ __('ui.admin.reject_reason_ph') }}" class="field py-1.5 text-sm">
                                         <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.reject') }}</button>
                                     </form>
                                 </span>

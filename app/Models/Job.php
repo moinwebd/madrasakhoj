@@ -15,7 +15,7 @@ class Job extends Model
         'title', 'madrasah_id', 'type', 'category', 'vacancies', 'district_id',
         'salary_min', 'salary_max', 'deadline', 'description',
         'qualification', 'gender_requirement',
-        'contact', 'status', 'created_by',
+        'contact', 'status', 'admin_notes', 'created_by',
     ];
 
     protected $casts = [

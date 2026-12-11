@@ -94,7 +94,7 @@ class DashboardController extends Controller
                     ->map(fn ($f) => \App\Support\UpdateRequestFields::label($f))->implode(', '),
                 'status' => $r->status,
                 'date' => $r->created_at,
-                'url' => route('rep.update-requests.create', $r->madrasah_id),
+                'url' => route('rep.update-requests.index', $r->madrasah_id),
             ]);
         }
 

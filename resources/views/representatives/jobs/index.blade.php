@@ -31,7 +31,12 @@
             <tbody>
                 @foreach($jobs as $job)
                     <tr>
-                        <td><span class="font-semibold text-emerald-900">{{ $job->title }}</span></td>
+                        <td>
+                            <span class="font-semibold text-emerald-900">{{ $job->title }}</span>
+                            @if($job->status === 'rejected' && $job->admin_notes)
+                                <span class="block text-xs text-stone-600"><span class="font-semibold">{{ __('ui.rep.rejected_reason') }}:</span> {{ $job->admin_notes }}</span>
+                            @endif
+                        </td>
                         <td>
                             @if($job->status === 'approved')
                                 <span class="badge-approved">{{ __('ui.status.approved') }}</span>

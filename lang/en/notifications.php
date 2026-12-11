@@ -29,7 +29,13 @@ return [
         'title_approved' => 'Job posting published: :title',
         'title_rejected' => 'Job posting rejected: :title',
         'body_approved' => ':madrasah — the job posting for ":title" was approved and is now on the jobs page.',
-        'body_rejected' => ':madrasah — the job posting for ":title" was rejected.',
+        'body_rejected' => ':madrasah — the job posting for ":title" was rejected. :notes',
+    ],
+    'notice_decided' => [
+        'title_approved' => 'Notice published: :title',
+        'title_rejected' => 'Notice rejected: :title',
+        'body_approved' => ':madrasah — the notice ":title" was published and is now on the notice board.',
+        'body_rejected' => ':madrasah — the notice ":title" was rejected. :notes',
     ],
     'premium_request_new' => [
         'title' => 'Premium request: :name',
@@ -67,6 +73,10 @@ return [
         'title' => 'Premium expiring soon: :name',
         'body' => ':name — the :plan premium expires on :expires (:days days left). Contact the admin to renew.',
     ],
+    'chat_message_new' => [
+        'title' => 'New message: :name',
+        'body' => ':sender sent a new message about ":name" madrasah.',
+    ],
 
     'mail' => [
         'submission_subject' => 'New madrasah submitted: :name — MadrasaKhoj',
@@ -81,6 +91,10 @@ return [
         'job_decided_subject_rejected' => 'Job posting rejected: :title — MadrasaKhoj',
         'job_decided_line_approved' => ':madrasah — the job posting for ":title" was approved and is now on the jobs page.',
         'job_decided_line_rejected' => ':madrasah — the job posting for ":title" was rejected.',
+        'notice_decided_subject_approved' => 'Notice published: :title — MadrasaKhoj',
+        'notice_decided_subject_rejected' => 'Notice rejected: :title — MadrasaKhoj',
+        'notice_decided_line_approved' => ':madrasah — the notice ":title" was published and is now on the notice board.',
+        'notice_decided_line_rejected' => ':madrasah — the notice ":title" was rejected.',
         'update_request_decided_subject_approved' => 'Update request approved: :name — MadrasaKhoj',
         'update_request_decided_subject_rejected' => 'Update request rejected: :name — MadrasaKhoj',
         'update_request_decided_line_approved' => ':name — your profile update request was approved and the changes were applied to the profile.',
@@ -91,6 +105,8 @@ return [
         'premium_decided_line_rejected' => ':name — the :plan premium request was rejected.',
         'premium_expiry_subject' => 'Premium expiring soon: :name — MadrasaKhoj',
         'premium_expiry_line' => ':name — the :plan premium expires on :expires (:days days left). After expiry the premium badge is hidden — contact the admin to renew.',
+        'chat_message_subject' => 'New message: :name — MadrasaKhoj',
+        'chat_message_line' => ':sender (:name) wrote:',
         'greeting' => 'Assalamu alaikum,',
         'action' => 'Open the dashboard',
         'footer' => 'This mail was sent automatically by MadrasaKhoj (madrasakhoj.com). Please do not reply.',

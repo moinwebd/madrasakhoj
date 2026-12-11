@@ -33,7 +33,7 @@ class PremiumDecisionMail extends Mailable implements ShouldQueue
         return new Content(view: 'emails.premium-decision', with: [
             'premiumRequest' => $this->premiumRequest,
             'url' => $this->premiumRequest->madrasah
-                ? route('rep.premium-requests.create', $this->premiumRequest->madrasah)
+                ? route('rep.premium-requests.index', $this->premiumRequest->madrasah)
                 : route('rep.dashboard'),
         ]);
     }
