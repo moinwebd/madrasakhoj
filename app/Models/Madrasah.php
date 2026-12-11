@@ -285,9 +285,19 @@ class Madrasah extends Model
     }
 
     /**
-     * Absolute URL of the single cover photo, or null when there is
-     * none. The path is relative to the public disk; a missing file
-     * is treated as no cover (never a broken image or placeholder).
+     * URL of the single cover photo, or null when there is none. The
+     * path is relative to the public disk; a missing file is treated
+     * as no cover (never a broken image or placeholder).
+     *
+     * Relative on purpose (Moin, 11 Dec 2026 — "upload korar por
+     * image dekha jayna"): the image must load on whatever host/port
+     * the site is opened from — localhost, 127.0.0.1:8000, or the live
+     * domain — even when APP_URL in .env says something else (or a
+     * stale config cache still holds the old one). The old absolute
+     * URL was built from APP_URL, so a wrong APP_URL broke every
+     * cover/logo image while the pages themselves loaded fine.
+     * Absolute URLs are only needed for OG/JSON-LD, and those callers
+     * wrap this in url().
      */
     public function coverImageUrl(): ?string
     {
@@ -299,13 +309,14 @@ class Madrasah extends Model
             return null;
         }
 
-        return url(Storage::disk('public')->url($this->cover_image_path));
+        return '/storage/'.$this->cover_image_path;
     }
 
     /**
-     * Absolute URL of the madrasah's own logo, or null when there
-     * is none. A missing file is treated as no logo (never a broken
-     * image) — the profile then shows the default icon instead.
+     * URL of the madrasah's own logo, or null when there is none. A
+     * missing file is treated as no logo (never a broken image) —
+     * the profile then shows the default icon instead. Relative for
+     * the same APP_URL reason as coverImageUrl() above.
      */
     public function logoImageUrl(): ?string
     {
@@ -317,7 +328,7 @@ class Madrasah extends Model
             return null;
         }
 
-        return url(Storage::disk('public')->url($this->logo_image_path));
+        return '/storage/'.$this->logo_image_path;
     }
 
     /** The name shown in the current locale (English name in en). */

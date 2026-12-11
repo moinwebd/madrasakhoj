@@ -66,13 +66,15 @@ class CoverRequest extends Model
         };
     }
 
-    /** Public URL of the pending cover preview, or null if missing. */
+    /** Public URL of the pending cover preview, or null if missing.
+     *  Relative — see Madrasah::coverImageUrl() for why (APP_URL in
+     *  .env must not decide whether an image loads). */
     public function previewUrl(): ?string
     {
         if (! $this->path || ! Storage::disk('public')->exists($this->path)) {
             return null;
         }
 
-        return url(Storage::disk('public')->url($this->path));
+        return '/storage/'.$this->path;
     }
 }

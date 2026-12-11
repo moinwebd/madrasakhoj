@@ -306,6 +306,23 @@ class MadrasahLogoTest extends TestCase
             ->assertSee('property="og:image" content="http://localhost/storage/'.$path.'"', false);
     }
 
+    public function test_logo_url_is_relative_so_app_url_cannot_break_images(): void
+    {
+        // Same APP_URL cause as the cover (Moin, 11 Dec 2026): the
+        // <img> URL must be host-independent; only OG keeps an
+        // absolute URL.
+        $madrasah = $this->makeMadrasah();
+        $this->uploadLogo($madrasah, UploadedFile::fake()->image('logo.png', 400, 400));
+        $path = $madrasah->fresh()->logo_image_path;
+
+        $this->assertSame('/storage/'.$path, $madrasah->fresh()->logoImageUrl());
+
+        $this->get(route('madrasahs.show', $madrasah->slug))
+            ->assertOk()
+            ->assertSee('src="/storage/'.$path.'"', false)
+            ->assertSee('property="og:image" content="http://localhost/storage/'.$path.'"', false);
+    }
+
     public function test_default_icon_and_branded_band_show_when_nothing_uploaded(): void
     {
         $madrasah = $this->makeMadrasah();

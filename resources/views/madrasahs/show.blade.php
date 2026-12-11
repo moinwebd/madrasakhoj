@@ -6,12 +6,14 @@
 @section('og_url', url('/madrasahs/' . $madrasah->slug))
 @section('og_type', 'profile')
 {{-- OG image: the cover photo when the madrasah has one, else its
-     own logo, else the square site logo fallback from the layout. --}}
+     own logo, else the square site logo fallback from the layout.
+     coverImageUrl()/logoImageUrl() are relative on purpose (see the
+     model) — OG needs an absolute URL, so wrap in url() here. --}}
 @if($madrasah->coverImageUrl())
-    @section('og_image', $madrasah->coverImageUrl())
+    @section('og_image', url($madrasah->coverImageUrl()))
     @section('og_image_alt', __('ui.listing.cover_alt', ['name' => $madrasah->displayName()]))
 @elseif($madrasah->logoImageUrl())
-    @section('og_image', $madrasah->logoImageUrl())
+    @section('og_image', url($madrasah->logoImageUrl()))
     @section('og_image_alt', __('ui.listing.logo_alt', ['name' => $madrasah->displayName()]))
 @endif
 
@@ -29,7 +31,7 @@
         'email' => $madrasah->email,
         'url' => $madrasah->website ?: url('/madrasahs/' . $madrasah->slug),
         'foundingDate' => $madrasah->founded_year ? (string) $madrasah->founded_year : null,
-        'logo' => $madrasah->logoImageUrl(),
+        'logo' => $madrasah->logoImageUrl() ? url($madrasah->logoImageUrl()) : null,
         'identifier' => $madrasah->eiin ? ['@type' => 'PropertyValue', 'name' => 'EIIN', 'value' => $madrasah->eiin] : null,
     ], fn ($v) => $v !== null && $v !== '');
     if ($madrasah->address || $madrasah->district || $madrasah->upazila) {

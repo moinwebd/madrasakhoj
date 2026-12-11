@@ -267,6 +267,25 @@ class CoverImageTest extends TestCase
             ->assertSee('data-logo-fallback', false);
     }
 
+    public function test_cover_url_is_relative_so_app_url_cannot_break_images(): void
+    {
+        // Moin, 11 Dec 2026 — "upload korar por image dekha jayna":
+        // the old absolute URL was built from APP_URL, so a wrong
+        // APP_URL in .env broke every cover/logo image while the
+        // pages themselves loaded fine. The <img> URL must be
+        // host-independent; only OG keeps an absolute URL.
+        $madrasah = $this->makeMadrasah();
+        $this->uploadCover($madrasah, UploadedFile::fake()->image('cover.jpg', 800, 600));
+        $path = $madrasah->fresh()->cover_image_path;
+
+        $this->assertSame('/storage/'.$path, $madrasah->fresh()->coverImageUrl());
+
+        $this->get(route('madrasahs.show', $madrasah->slug))
+            ->assertOk()
+            ->assertSee('src="/storage/'.$path.'"', false)
+            ->assertSee('property="og:image" content="http://localhost/storage/'.$path.'"', false);
+    }
+
     public function test_nothing_shows_when_there_is_no_cover(): void
     {
         $madrasah = $this->makeMadrasah();
