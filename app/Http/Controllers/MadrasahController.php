@@ -66,17 +66,16 @@ class MadrasahController extends Controller
             $query->whereHas('division', fn ($d) => $d->where('slug', $request->string('division')));
         }
 
-        // Upazila filter: the dropdown only ever lists upazilas of the
-        // selected district, and a submitted upazila is applied only
-        // when it really belongs to that district (a mismatched one
-        // is ignored instead of returning an empty list).
+        // Upazila filter: a submitted upazila is applied only when it
+        // really belongs to the selected district (a mismatched one
+        // is ignored instead of returning an empty list). The
+        // dropdown itself always renders ALL upazilas with a
+        // data-parent (district slug) — the cascade JS shows only
+        // the chosen district's, so it also works when the district
+        // changes without a reload.
         $selectedDistrict = null;
-        $upazilas = collect();
         if ($request->filled('district')) {
             $selectedDistrict = District::where('slug', $request->string('district'))->first();
-            if ($selectedDistrict) {
-                $upazilas = $selectedDistrict->upazilas()->orderBy('name_bn')->get();
-            }
         }
         $selectedUpazila = null;
         if ($request->filled('upazila')) {
@@ -130,13 +129,22 @@ class MadrasahController extends Controller
             ->filter(fn (Madrasah $m) => $m->hasCoordinates())
             ->map(fn (Madrasah $m) => $m->mapMarker())->values()->all();
 
+        $divisions = Division::orderBy('name_bn')->get();
+        $districts = District::orderBy('name_bn')->get();
+        $upazilas = Upazila::orderBy('name_bn')->get();
+
         return view('madrasahs.index', [
             'madrasahs' => $madrasahs,
             'premiumMadrasahs' => $premiumMadrasahs,
             'mapMarkers' => $mapMarkers,
-            'divisions' => Division::orderBy('name_bn')->get(),
-            'districts' => District::orderBy('name_bn')->get(),
+            'divisions' => $divisions,
+            'districts' => $districts,
             'upazilas' => $upazilas,
+            // Slug lookups for the cascade data-parent attributes
+            // (district option -> division slug, upazila option ->
+            // district slug).
+            'divisionSlugs' => $divisions->pluck('slug', 'id'),
+            'districtSlugs' => $districts->pluck('slug', 'id'),
             'selectedDistrict' => $selectedDistrict,
             'selectedUpazila' => $selectedUpazila,
             'types' => Madrasah::TYPES,
@@ -150,7 +158,7 @@ class MadrasahController extends Controller
     public function show(string $slug)
     {
         $madrasah = Madrasah::with([
-                'district', 'division', 'upazila', 'activePremiumRequests',
+                'district', 'division', 'upazila', 'union', 'village', 'activePremiumRequests',
                 'jobs' => fn ($q) => $q->live(),
                 'approvedReviews' => fn ($q) => $q->orderByDesc('created_at'),
             ])

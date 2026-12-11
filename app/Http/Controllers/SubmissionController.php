@@ -41,6 +41,11 @@ class SubmissionController extends Controller
             // upazila from another district is a mismatch, not a
             // valid choice.
             'upazila_id' => ['nullable', Rule::exists('upazilas', 'id')->where('district_id', $request->input('district_id'))],
+            // Same cross-field rule one level down: the union must
+            // belong to the submitted upazila, the village to the
+            // submitted union.
+            'union_id' => ['nullable', Rule::exists('unions', 'id')->where('upazila_id', $request->input('upazila_id'))],
+            'village_id' => ['nullable', Rule::exists('villages', 'id')->where('union_id', $request->input('union_id'))],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],

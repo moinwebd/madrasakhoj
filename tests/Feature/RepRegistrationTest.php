@@ -92,7 +92,7 @@ class RepRegistrationTest extends TestCase
     {
         $this->register();
 
-        $this->get('/protinihi')->assertRedirect(route('rep.pending'));
+        $this->get('/protinidhi')->assertRedirect(route('rep.pending'));
         $this->get(route('rep.pending'))->assertOk()->assertSee('অনুমোদনের অপেক্ষায়');
     }
 
@@ -115,7 +115,7 @@ class RepRegistrationTest extends TestCase
         $this->assertDatabaseHas('madrasah_representatives', [
             'user_id' => $user->id, 'madrasah_id' => $madrasah->id, 'status' => 'approved',
         ]);
-        $this->actingAs($user)->get('/protinihi')->assertOk()->assertSee('প্রতিনিধি ড্যাশবোর্ড');
+        $this->actingAs($user)->get('/protinidhi')->assertOk()->assertSee('প্রতিনিধি ড্যাশবোর্ড');
 
         // After the admin verifies it, the profile is public.
         $this->actingAs($this->admin())->post(route('admin.madrasahs.verify', $madrasah));

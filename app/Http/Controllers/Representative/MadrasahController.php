@@ -23,7 +23,7 @@ class MadrasahController extends Controller
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        $madrasah->load(['district', 'division', 'upazila']);
+        $madrasah->load(['district', 'division', 'upazila', 'union', 'village']);
 
         return view('representatives.madrasah.show', [
             'madrasahs' => $this->myMadrasahs($request),
@@ -36,7 +36,7 @@ class MadrasahController extends Controller
     {
         $this->representativeMadrasah($request, $madrasah);
 
-        $madrasah->load(['district', 'division', 'upazila']);
+        $madrasah->load(['district', 'division', 'upazila', 'union', 'village']);
 
         return view('representatives.madrasah.branding', [
             'madrasahs' => $this->myMadrasahs($request),

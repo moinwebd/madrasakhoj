@@ -24,34 +24,32 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-emerald-700" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('ui.jobs.search_placeholder') }}" class="field pl-11">
         </label>
-        <select name="division" class="field" aria-label="{{ __('ui.listing.all_divisions') }}">
+        <select id="filter-division" name="division" class="field" aria-label="{{ __('ui.listing.all_divisions') }}">
             <option value="">{{ __('ui.listing.all_divisions') }}</option>
             @foreach($divisions as $division)
                 <option value="{{ $division->slug }}" @selected(request('division') === $division->slug)>{{ $division->displayName() }}</option>
             @endforeach
         </select>
-        <select name="district" class="field" aria-label="{{ __('ui.listing.all_districts') }}">
+        <select id="filter-district" name="district" class="field" data-cascade-parent="filter-division" aria-label="{{ __('ui.listing.all_districts') }}">
             <option value="">{{ __('ui.listing.all_districts') }}</option>
             @foreach($districts as $district)
-                <option value="{{ $district->slug }}" @selected(request('district') === $district->slug)>{{ $district->displayName() }}</option>
+                <option value="{{ $district->slug }}" data-parent="{{ $divisionSlugs[$district->division_id] }}" @selected(request('district') === $district->slug)>{{ $district->displayName() }}</option>
             @endforeach
         </select>
     </div>
 
     {{-- More filters: always visible on md+, collapsible on mobile. --}}
     <div class="filter-more mt-2 gap-2 sm:grid-cols-2 lg:grid-cols-4" data-filter-more>
-        @if($selectedDistrict)
-            <select name="upazila" class="field" aria-label="{{ __('ui.listing.all_upazilas', ['district' => $selectedDistrict->displayName()]) }}">
-                <option value="">{{ __('ui.listing.all_upazilas', ['district' => $selectedDistrict->displayName()]) }}</option>
-                @foreach($upazilas as $upazila)
-                    <option value="{{ $upazila->slug }}" @selected(request('upazila') === $upazila->slug)>{{ $upazila->displayName() }}</option>
-                @endforeach
-            </select>
-        @else
-            <select class="field bg-stone-50 text-stone-600" disabled aria-label="{{ __('ui.listing.upazila_pick_district') }}">
-                <option>{{ __('ui.listing.upazila_pick_district') }}</option>
-            </select>
-        @endif
+        {{-- Upazila: all 503 render with data-parent (district slug);
+            the cascade JS shows only the chosen district's, so the
+            list also works when the district changes without a
+            reload. The server still ignores a mismatched upazila. --}}
+        <select id="filter-upazila" name="upazila" class="field" data-cascade-parent="filter-district" aria-label="{{ $selectedDistrict ? __('ui.listing.all_upazilas', ['district' => $selectedDistrict->displayName()]) : __('ui.listing.upazila_pick_district') }}">
+            <option value="">{{ $selectedDistrict ? __('ui.listing.all_upazilas', ['district' => $selectedDistrict->displayName()]) : __('ui.listing.upazila_pick_district') }}</option>
+            @foreach($upazilas as $upazila)
+                <option value="{{ $upazila->slug }}" data-parent="{{ $districtSlugs[$upazila->district_id] }}" @selected(request('upazila') === $upazila->slug)>{{ $upazila->displayName() }}</option>
+            @endforeach
+        </select>
         <select name="category" class="field" aria-label="{{ __('ui.jobs.all_categories') }}">
             <option value="">{{ __('ui.jobs.all_categories') }}</option>
             @foreach($categories as $key)

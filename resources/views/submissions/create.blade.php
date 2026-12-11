@@ -26,6 +26,7 @@
             <label for="name" class="field-label">{{ __('ui.submit.name_en') }} *</label>
             <input id="name" type="text" name="name" value="{{ old('name') }}" required maxlength="255"
                    class="field" placeholder="{{ __('ui.submit.name_en_ph') }}">
+            <p class="field-hint">{{ __('ui.submit.name_admin_note') }}</p>
         </div>
         <div>
             <label for="name_bn" class="field-label">{{ __('ui.submit.name_bn') }}</label>
@@ -54,16 +55,32 @@
         </div>
         <div>
             <label for="upazila_id" class="field-label">{{ __('ui.submit.upazila') }}</label>
-            <select id="upazila_id" name="upazila_id" class="field">
+            <select id="upazila_id" name="upazila_id" class="field" data-cascade-parent="district_id">
                 <option value="">{{ __('ui.submit.upazila_choose') }}</option>
-                @foreach($districts as $district)
-                    <optgroup label="{{ $district->displayName() }}">
-                        @foreach($upazilas->where('district_id', $district->id) as $upazila)
-                            <option value="{{ $upazila->id }}" @selected((string) old('upazila_id') === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
-                        @endforeach
-                    </optgroup>
+                @foreach($upazilas as $upazila)
+                    <option value="{{ $upazila->id }}" data-parent="{{ $upazila->district_id }}" @selected((string) old('upazila_id') === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
                 @endforeach
             </select>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="union_id" class="field-label">{{ __('ui.submit.union') }}</label>
+                <select id="union_id" name="union_id" class="field" data-cascade-parent="upazila_id" data-cascade-url="{{ route('locations.unions') }}?upazila_id=" data-empty-text="{{ __('ui.submit.no_unions') }}" @if(old('union_id')) data-selected="{{ old('union_id') }}" @endif>
+                    <option value="">{{ old('upazila_id') ? __('ui.submit.union_choose') : __('ui.submit.union_pick_upazila') }}</option>
+                    @if(old('union_id') && ($oldUnion = \App\Models\Union::find(old('union_id'))))
+                        <option value="{{ $oldUnion->id }}" selected>{{ $oldUnion->displayName() }}</option>
+                    @endif
+                </select>
+            </div>
+            <div>
+                <label for="village_id" class="field-label">{{ __('ui.submit.village') }}</label>
+                <select id="village_id" name="village_id" class="field" data-cascade-parent="union_id" data-cascade-url="{{ route('locations.villages') }}?union_id=" data-empty-text="{{ __('ui.submit.no_villages') }}" @if(old('village_id')) data-selected="{{ old('village_id') }}" @endif>
+                    <option value="">{{ old('union_id') ? __('ui.submit.village_choose') : __('ui.submit.village_pick_union') }}</option>
+                    @if(old('village_id') && ($oldVillage = \App\Models\Village::find(old('village_id'))))
+                        <option value="{{ $oldVillage->id }}" selected>{{ $oldVillage->displayName() }}</option>
+                    @endif
+                </select>
+            </div>
         </div>
         <div>
             <label for="address" class="field-label">{{ __('ui.submit.address') }}</label>

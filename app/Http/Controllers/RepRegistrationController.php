@@ -24,7 +24,7 @@ use Illuminate\Validation\Rules\Password;
  * submission. Only an admin can approve it (see SubmissionReview) —
  * approval creates the madrasah and links the account as its
  * representative. Until then the rep sees only the "awaiting
- * approval" page at /protinihi/apekkha.
+ * approval" page at /protinidhi/apekkha.
  */
 class RepRegistrationController extends Controller
 {
@@ -52,6 +52,8 @@ class RepRegistrationController extends Controller
             'type' => ['required', 'in:' . implode(',', array_keys(Madrasah::TYPES))],
             'district_id' => ['required', 'exists:districts,id'],
             'upazila_id' => ['nullable', Rule::exists('upazilas', 'id')->where('district_id', $request->input('district_id'))],
+            'union_id' => ['nullable', Rule::exists('unions', 'id')->where('upazila_id', $request->input('upazila_id'))],
+            'village_id' => ['nullable', Rule::exists('villages', 'id')->where('union_id', $request->input('union_id'))],
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:50'],
             'madrasah_email' => ['nullable', 'email', 'max:255'],
@@ -89,6 +91,8 @@ class RepRegistrationController extends Controller
                 'type' => $validated['type'],
                 'district_id' => $validated['district_id'],
                 'upazila_id' => $validated['upazila_id'] ?? null,
+                'union_id' => $validated['union_id'] ?? null,
+                'village_id' => $validated['village_id'] ?? null,
                 'address' => $validated['address'] ?? null,
                 'phone' => $validated['phone'] ?? null,
                 'email' => $validated['madrasah_email'] ?? null,

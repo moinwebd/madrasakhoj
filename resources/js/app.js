@@ -129,6 +129,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Branding image preview (rep logo / cover upload): picking a
+    // file shows it in the preview box before upload. No file (or
+    // JS off) leaves the server-rendered preview untouched, and the
+    // form still works — the uploaded image shows after reload.
+    document.querySelectorAll('input[type="file"][data-preview-for]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const key = input.dataset.previewFor;
+            const img = document.querySelector(`[data-preview-img="${key}"]`);
+            const empty = document.querySelector(`[data-preview-empty="${key}"]`);
+            const file = input.files && input.files[0];
+            if (!file || !img) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                img.src = event.target.result;
+                img.classList.remove('hidden');
+                if (empty) empty.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+    });
 });
 
 // Job description editor (Moin, 10 Dec 2026): hand-rolled
@@ -318,3 +339,4 @@ if ('serviceWorker' in navigator) {
         });
     });
 }
+import './cascade';

@@ -35,10 +35,10 @@
         </div>
         <div>
             <label for="district" class="field-label">{{ __('ui.admin.filter_district') }}</label>
-            <select id="district" name="district" class="field">
+            <select id="district" name="district" class="field" data-cascade-parent="division">
                 <option value="">{{ __('ui.admin.all') }}</option>
                 @foreach($districts as $district)
-                    <option value="{{ $district->id }}" @selected((string) ($filters['district'] ?? '') === (string) $district->id)>{{ $district->displayName() }}</option>
+                    <option value="{{ $district->id }}" data-parent="{{ $district->division_id }}" @selected((string) ($filters['district'] ?? '') === (string) $district->id)>{{ $district->displayName() }}</option>
                 @endforeach
             </select>
         </div>

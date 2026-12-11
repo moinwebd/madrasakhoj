@@ -17,7 +17,7 @@ use Tests\TestCase;
  * pages: the public /login is for madrasah representatives ONLY
  * (admins are rejected there with a generic message and no session),
  * and the admin slug root is the dedicated admin login page
- * (AdminAuthController). Reps land on /protinihi; admins land on
+ * (AdminAuthController). Reps land on /protinidhi; admins land on
  * the admin dashboard; nobody is bounced to a 404 after a
  * successful login.
  */
@@ -136,9 +136,9 @@ class LoginRedirectTest extends TestCase
     {
         $rep = $this->makeRep($this->makeMadrasah());
 
-        $this->loginAs($rep->email)->assertRedirect('/protinihi');
+        $this->loginAs($rep->email)->assertRedirect('/protinidhi');
 
-        $this->get('/protinihi')->assertOk()->assertSee('প্রতিনিধি ড্যাশবোর্ড');
+        $this->get('/protinidhi')->assertOk()->assertSee('প্রতিনিধি ড্যাশবোর্ড');
     }
 
     public function test_rep_login_never_lands_on_an_admin_url(): void
@@ -149,7 +149,7 @@ class LoginRedirectTest extends TestCase
         // login must send them to their own dashboard, never admin.
         $this->withSession(['url.intended' => $this->adminUrl('/dashboard')])
             ->loginAs($rep->email)
-            ->assertRedirect('/protinihi');
+            ->assertRedirect('/protinidhi');
     }
 
     public function test_plain_user_login_lands_on_the_homepage(): void

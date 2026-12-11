@@ -240,6 +240,8 @@ class MadrasahManagementController extends Controller
             'type' => ['required', 'in:' . implode(',', array_keys(Madrasah::TYPES))],
             'district_id' => ['required', 'exists:districts,id'],
             'upazila_id' => ['nullable', Rule::exists('upazilas', 'id')->where('district_id', $request->input('district_id'))],
+            'union_id' => ['nullable', Rule::exists('unions', 'id')->where('upazila_id', $request->input('upazila_id'))],
+            'village_id' => ['nullable', Rule::exists('villages', 'id')->where('union_id', $request->input('union_id'))],
             'eiin' => ['nullable', 'string', 'max:20'],
             'verified' => ['nullable', 'boolean'],
         ], UpdateRequestFields::rules()));

@@ -31,6 +31,10 @@
  */
 @theme {
     --font-sans: 'Hind Siliguri', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Manrope for Latin/English strings (emails, URLs, English
+       names) via the font-english utility — Manrope has no Bengali
+       glyphs, so Hind Siliguri follows it as fallback. */
+    --font-english: 'Manrope', 'Hind Siliguri', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     /* Warm white everywhere (cards, header, footer, fields, chips). */
     --color-white: #fdfcf7;
@@ -151,6 +155,26 @@
 
     .card-hover {
         @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_6px_rgba(58,69,60,0.06),0_16px_36px_rgba(58,69,60,0.09)] hover:ring-emerald-800/25;
+    }
+
+    /* Flat card — the same warm surface as .card but without the
+       shadow: calmer, less visual noise. Used on the representative
+       profile pages (view / edit / branding). */
+    .card-flat {
+        @apply rounded-2xl bg-white ring-1 ring-line;
+    }
+
+    /* Small section heading inside cards and form groups — one step
+       below .section-title, so a page has a clear hierarchy. */
+    .group-title {
+        @apply text-base font-semibold text-emerald-950;
+    }
+
+    /* Dashed upload area for logo/cover: the file input and its
+       button sit inside a clearly marked box, with the preview
+       above it. */
+    .upload-box {
+        @apply rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/60 p-4 transition-colors hover:border-emerald-700/50 hover:bg-emerald-50/40;
     }
 
     /* ---------- Forms ---------- */

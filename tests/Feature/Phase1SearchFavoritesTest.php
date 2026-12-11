@@ -45,13 +45,22 @@ class Phase1SearchFavoritesTest extends TestCase
             ->assertDontSee($this->profileLink($this->markazunNur()), false);
     }
 
-    public function test_upazila_dropdown_lists_only_the_selected_districts_upazilas(): void
+    public function test_upazila_dropdown_carries_the_district_mapping_for_the_cascade(): void
     {
+        // Since the 11 Dec 2026 cascade change the dropdown renders
+        // ALL upazilas (the cascade JS hides the ones outside the
+        // chosen district, so the list also works when the district
+        // changes without a reload). What the server guarantees is
+        // the mapping: each upazila option carries its own district
+        // slug in data-parent, and the select declares its parent.
         $response = $this->get('/madrasahs?district=mymensingh');
 
         $response->assertOk()
+            ->assertSee('data-cascade-parent="filter-district"', false)
+            ->assertSee('data-parent="mymensingh"', false)
+            ->assertSee('data-parent="chattogram"', false)
             ->assertSee('ফুলবাড়িয়া')
-            ->assertDontSee('হাটহাজারী');
+            ->assertSee('হাটহাজারী');
     }
 
     public function test_upazila_from_another_district_is_ignored(): void

@@ -84,17 +84,17 @@ class Phase2RepPortalTest extends TestCase
 
     public function test_guest_is_redirected_from_rep_dashboard(): void
     {
-        $this->get('/protinihi')->assertRedirect('/login');
+        $this->get('/protinidhi')->assertRedirect('/login');
     }
 
     public function test_plain_user_gets_403_on_rep_dashboard(): void
     {
-        $this->actingAs($this->makeUser())->get('/protinihi')->assertForbidden();
+        $this->actingAs($this->makeUser())->get('/protinidhi')->assertForbidden();
     }
 
     public function test_admin_gets_403_on_rep_dashboard(): void
     {
-        $this->actingAs($this->admin())->get('/protinihi')->assertForbidden();
+        $this->actingAs($this->admin())->get('/protinidhi')->assertForbidden();
     }
 
     public function test_rep_dashboard_loads_with_completion(): void
@@ -102,7 +102,7 @@ class Phase2RepPortalTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $response = $this->actingAs($rep)->get('/protinihi');
+        $response = $this->actingAs($rep)->get('/protinidhi');
 
         $response->assertOk();
         $response->assertSee($madrasah->name_bn);
@@ -482,7 +482,7 @@ class Phase2RepPortalTest extends TestCase
                 ->where('status', 'approved')->exists()
         );
 
-        $this->actingAs($user)->get('/protinihi')->assertOk();
+        $this->actingAs($user)->get('/protinidhi')->assertOk();
     }
 
     public function test_admin_cannot_link_admin_account_as_representative(): void
@@ -561,7 +561,7 @@ class Phase2RepPortalTest extends TestCase
         $this->get(route('madrasahs.show', $madrasah->slug));
         $this->get(route('madrasahs.contact', [$madrasah->slug, 'phone']));
 
-        $response = $this->actingAs($rep)->get('/protinihi');
+        $response = $this->actingAs($rep)->get('/protinidhi');
         $response->assertOk();
         $response->assertSee('প্রোফাইল দেখা');
         $response->assertSee('ফোনে ক্লিক');

@@ -22,6 +22,11 @@ class Upazila extends Model
         return $this->hasMany(Madrasah::class);
     }
 
+    public function unions(): HasMany
+    {
+        return $this->hasMany(Union::class);
+    }
+
     /** The name in the current locale (stored name_en / name_bn). */
     public function displayName(): string
     {

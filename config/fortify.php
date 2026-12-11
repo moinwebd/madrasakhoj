@@ -74,7 +74,7 @@ return [
     */
 
     // Fallback only — LoginResponse decides the post-login redirect
-    // (reps → /protinihi). Admins never log in through Fortify; they
+    // (reps → /protinidhi). Admins never log in through Fortify; they
     // use the dedicated admin login page at the ADMIN_PATH slug root,
     // and the dashboard lives at /{slug}/dashboard.
     'home' => '/'.env('ADMIN_PATH', 'admin').'/dashboard',

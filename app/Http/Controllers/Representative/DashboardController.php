@@ -9,7 +9,7 @@ use App\Support\ProfileCompletion;
 use Illuminate\Http\Request;
 
 /**
- * Representative dashboard overview (Phase 2 portal, /protinihi).
+ * Representative dashboard overview (Phase 2 portal, /protinidhi).
  * The overview shows ONLY the summary: welcome + approval status,
  * compact stat cards from real data, the profile status, recent
  * activity and important notifications. Everything else (edit form,

@@ -18,8 +18,8 @@
     @csrf
 
     {{-- Basic information --}}
-    <fieldset class="card p-4">
-        <legend class="section-title">{{ __('ui.rep.group_basic') }}</legend>
+    <fieldset class="card-flat p-4 sm:p-5">
+        <legend class="group-title">{{ __('ui.rep.group_basic') }}</legend>
         <div class="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="f-founded" class="field-label">{{ $labels['founded_year'] }}</label>
@@ -75,8 +75,8 @@
     </fieldset>
 
     {{-- Address & location --}}
-    <fieldset class="card p-4">
-        <legend class="section-title">{{ __('ui.rep.group_address') }}</legend>
+    <fieldset class="card-flat p-4 sm:p-5">
+        <legend class="group-title">{{ __('ui.rep.group_address') }}</legend>
         <div class="mt-3 space-y-4">
             <div>
                 <label for="f-address" class="field-label">{{ $labels['address'] }}</label>
@@ -100,8 +100,8 @@
     </fieldset>
 
     {{-- Contact information --}}
-    <fieldset class="card p-4">
-        <legend class="section-title">{{ __('ui.rep.group_contact') }}</legend>
+    <fieldset class="card-flat p-4 sm:p-5">
+        <legend class="group-title">{{ __('ui.rep.group_contact') }}</legend>
         <div class="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="f-phone" class="field-label">{{ $labels['phone'] }}</label>
@@ -122,8 +122,8 @@
     </fieldset>
 
     {{-- Education & facilities --}}
-    <fieldset class="card p-4">
-        <legend class="section-title">{{ __('ui.rep.group_education') }}</legend>
+    <fieldset class="card-flat p-4 sm:p-5">
+        <legend class="group-title">{{ __('ui.rep.group_education') }}</legend>
         <div class="mt-3 space-y-4">
             <div>
                 <label for="f-departments" class="field-label">{{ $labels['departments'] }}</label>
@@ -144,8 +144,8 @@
     </fieldset>
 
     {{-- Additional information --}}
-    <fieldset class="card p-4">
-        <legend class="section-title">{{ __('ui.rep.group_extra') }}</legend>
+    <fieldset class="card-flat p-4 sm:p-5">
+        <legend class="group-title">{{ __('ui.rep.group_extra') }}</legend>
         <div class="mt-3 space-y-4">
             <div>
                 <label for="f-description" class="field-label">{{ $labels['description'] }}</label>
@@ -160,15 +160,18 @@
         </div>
     </fieldset>
 
-    <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2 font-semibold text-white">{{ __('ui.rep.submit_request') }}</button>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button type="submit" class="btn-primary w-full sm:w-auto">{{ __('ui.rep.submit_request') }}</button>
+        <a href="{{ route('rep.madrasah.show', $madrasah) }}" class="link text-center sm:text-left">{{ __('ui.common.cancel') }}</a>
+    </div>
 </form>
 
 @if($pending->isNotEmpty())
-    <section class="mt-8">
-        <h2 class="section-title">{{ __('ui.rep.pending_list') }}</h2>
+    <section class="mt-6">
+        <h2 class="group-title">{{ __('ui.rep.pending_list') }}</h2>
         <ul class="mt-2 space-y-2">
             @foreach($pending as $r)
-                <li class="card px-4 py-2 text-sm">
+                <li class="card-flat px-4 py-2 text-sm">
                     {{ $r->created_at->format('d/m/Y H:i') }} —
                     {{ collect(array_keys($r->changes ?? []))->map(fn ($f) => $labels[$f] ?? $f)->implode(', ') }}
                 </li>

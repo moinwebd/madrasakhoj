@@ -44,7 +44,7 @@ class RepPasswordResetTest extends TestCase
         ]);
 
         // Approved representative link, so a successful login lands
-        // on /protinihi (see LoginResponse).
+        // on /protinidhi (see LoginResponse).
         MadrasahRepresentative::create([
             'user_id' => $user->id,
             'madrasah_id' => Madrasah::where('slug', 'hathazari-madrasah')->firstOrFail()->id,
@@ -125,7 +125,7 @@ class RepPasswordResetTest extends TestCase
 
         $this->withoutMiddleware(VerifyCsrfToken::class)
             ->post('/login', ['email' => $rep->email, 'password' => 'Newpass123'])
-            ->assertRedirect('/protinihi');
+            ->assertRedirect('/protinidhi');
         $this->assertAuthenticatedAs($rep);
     }
 

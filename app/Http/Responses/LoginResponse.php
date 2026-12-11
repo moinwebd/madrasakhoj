@@ -12,10 +12,10 @@ use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
  * are rejected there (see FortifyServiceProvider) and log in at the
  * dedicated admin login page instead. After a successful login:
  *
- * - representative (approved rep link) → /protinihi — NEVER an
+ * - representative (approved rep link) → /protinidhi — NEVER an
  *   admin URL, even if that was the intended URL;
  * - registered but not yet approved (pending/rejected submission)
- *   → /protinihi/apekkha, the "awaiting approval" page;
+ *   → /protinidhi/apekkha, the "awaiting approval" page;
  * - admin (only reachable through non-/login flows) → the admin
  *   dashboard, or the admin URL they originally asked for (only if
  *   it is really under the ADMIN_PATH slug);

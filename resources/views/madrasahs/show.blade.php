@@ -175,6 +175,12 @@
                         @if($madrasah->upazila)
                             <a href="{{ route('upazilas.show', $madrasah->upazila->slug) }}" class="link">{{ $madrasah->upazila->displayName() }}</a> {{ __('ui.location.upazila_suffix') }},
                         @endif
+                        @if($madrasah->union)
+                            {{ $madrasah->union->displayName() }} {{ __('ui.location.union_suffix') }},
+                        @endif
+                        @if($madrasah->village)
+                            {{ $madrasah->village->displayName() }} {{ __('ui.location.village_suffix') }},
+                        @endif
                         @if($madrasah->district)
                             <a href="{{ route('districts.show', $madrasah->district->slug) }}" class="link">{{ $madrasah->district->displayName() }}</a>
                         @endif

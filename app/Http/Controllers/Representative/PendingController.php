@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 /**
  * "Awaiting approval" page for registered representatives whose
- * madrasah submission has not been decided yet (/protinihi/apekkha).
+ * madrasah submission has not been decided yet (/protinidhi/apekkha).
  * Guarded by 'auth' only — a pending rep has no approved link yet,
  * so the 'rep' middleware would 403 them. Shows the submission
  * status and, when rejected, the admin's reason (admin_notes).

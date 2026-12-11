@@ -37,10 +37,10 @@
         </div>
         <div>
             <label for="district" class="field-label">{{ __('ui.admin.filter_district') }}</label>
-            <select id="district" name="district" class="field">
+            <select id="district" name="district" class="field" data-cascade-parent="division">
                 <option value="">{{ __('ui.admin.all') }}</option>
                 @foreach($districts as $district)
-                    <option value="{{ $district->id }}" @selected((string) ($filters['district'] ?? '') === (string) $district->id)>{{ $district->displayName() }}</option>
+                    <option value="{{ $district->id }}" data-parent="{{ $district->division_id }}" @selected((string) ($filters['district'] ?? '') === (string) $district->id)>{{ $district->displayName() }}</option>
                 @endforeach
             </select>
         </div>
@@ -56,10 +56,10 @@
     <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div>
             <label for="upazila" class="field-label">{{ __('ui.admin.filter_upazila') }}</label>
-            <select id="upazila" name="upazila" class="field">
+            <select id="upazila" name="upazila" class="field" data-cascade-parent="district">
                 <option value="">{{ __('ui.admin.all') }}</option>
                 @foreach($upazilas as $upazila)
-                    <option value="{{ $upazila->id }}" @selected((string) ($filters['upazila'] ?? '') === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
+                    <option value="{{ $upazila->id }}" data-parent="{{ $upazila->district_id }}" @selected((string) ($filters['upazila'] ?? '') === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
                 @endforeach
             </select>
         </div>

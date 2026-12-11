@@ -43,7 +43,7 @@ class Madrasah extends Model
     protected $fillable = [
         'name', 'name_bn', 'slug', 'type', 'gender', 'level',
         'residential', 'admission_open', 'address',
-        'district_id', 'upazila_id', 'division_id', 'phone', 'email', 'website',
+        'district_id', 'upazila_id', 'union_id', 'village_id', 'division_id', 'phone', 'email', 'website',
         'founded_year', 'muhtamim', 'teachers_count', 'students_count',
         'description', 'departments', 'facilities', 'boards',
         'admission_info', 'views_count',
@@ -144,6 +144,16 @@ class Madrasah extends Model
     public function upazila(): BelongsTo
     {
         return $this->belongsTo(Upazila::class);
+    }
+
+    public function union(): BelongsTo
+    {
+        return $this->belongsTo(Union::class);
+    }
+
+    public function village(): BelongsTo
+    {
+        return $this->belongsTo(Village::class);
     }
 
     public function division(): BelongsTo

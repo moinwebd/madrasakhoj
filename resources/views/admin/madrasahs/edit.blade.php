@@ -62,11 +62,31 @@
         </div>
         <div>
             <label for="upazila_id" class="field-label">{{ __('ui.submit.upazila') }}</label>
-            <select id="upazila_id" name="upazila_id" class="field">
+            <select id="upazila_id" name="upazila_id" class="field" data-cascade-parent="district_id">
                 <option value="">{{ __('ui.submit.upazila_choose') }}</option>
                 @foreach($upazilas as $upazila)
-                    <option value="{{ $upazila->id }}" @selected((string) old('upazila_id', $madrasah->upazila_id) === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
+                    <option value="{{ $upazila->id }}" data-parent="{{ $upazila->district_id }}" @selected((string) old('upazila_id', $madrasah->upazila_id) === (string) $upazila->id)>{{ $upazila->displayName() }}</option>
                 @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="union_id" class="field-label">{{ __('ui.submit.union') }}</label>
+            <select id="union_id" name="union_id" class="field" data-cascade-parent="upazila_id" data-cascade-url="{{ route('locations.unions') }}?upazila_id=" data-empty-text="{{ __('ui.submit.no_unions') }}" @if(old('union_id', $madrasah->union_id)) data-selected="{{ old('union_id', $madrasah->union_id) }}" @endif>
+                <option value="">{{ old('upazila_id', $madrasah->upazila_id) ? __('ui.submit.union_choose') : __('ui.submit.union_pick_upazila') }}</option>
+                @if($madrasah->union)
+                    <option value="{{ $madrasah->union->id }}" @selected((string) old('union_id', $madrasah->union_id) === (string) $madrasah->union->id)>{{ $madrasah->union->displayName() }}</option>
+                @endif
+            </select>
+        </div>
+        <div>
+            <label for="village_id" class="field-label">{{ __('ui.submit.village') }}</label>
+            <select id="village_id" name="village_id" class="field" data-cascade-parent="union_id" data-cascade-url="{{ route('locations.villages') }}?union_id=" data-empty-text="{{ __('ui.submit.no_villages') }}" @if(old('village_id', $madrasah->village_id)) data-selected="{{ old('village_id', $madrasah->village_id) }}" @endif>
+                <option value="">{{ old('union_id', $madrasah->union_id) ? __('ui.submit.village_choose') : __('ui.submit.village_pick_union') }}</option>
+                @if($madrasah->village)
+                    <option value="{{ $madrasah->village->id }}" @selected((string) old('village_id', $madrasah->village_id) === (string) $madrasah->village->id)>{{ $madrasah->village->displayName() }}</option>
+                @endif
             </select>
         </div>
     </div>

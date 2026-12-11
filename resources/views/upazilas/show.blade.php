@@ -60,6 +60,17 @@
     </div>
 @endif
 
+@if($unions->isNotEmpty())
+    <section class="mt-10">
+        <h2 class="section-title">{{ __('ui.location.unions_in_upazila', ['upazila' => $upazila->displayName()]) }}</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+            @foreach($unions as $union)
+                <span class="chip">{{ $union->displayName() }}</span>
+            @endforeach
+        </div>
+    </section>
+@endif
+
 @if($otherUpazilas->isNotEmpty())
     <section class="mt-10">
         <h2 class="section-title">{{ __('ui.location.other_upazilas', ['district' => $upazila->district->displayName()]) }}</h2>

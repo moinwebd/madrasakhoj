@@ -39,6 +39,9 @@ class JobController extends Controller
         }
 
         $selectedDistrict = null;
+        // All districts render (the cascade JS filters them by
+        // division); only the RESULT is narrowed server-side, and a
+        // district outside the chosen division is ignored.
         $districts = District::orderBy('name_bn')->get();
         if ($request->filled('district')) {
             $candidate = District::where('slug', $request->string('district'))->first();
@@ -49,15 +52,11 @@ class JobController extends Controller
                 $query->where('district_id', $selectedDistrict->id);
             }
         }
-        if ($selectedDivision) {
-            $districts = District::where('division_id', $selectedDivision->id)->orderBy('name_bn')->get();
-        }
 
         $selectedUpazila = null;
-        $upazilas = collect();
-        if ($selectedDistrict) {
-            $upazilas = $selectedDistrict->upazilas()->orderBy('name_bn')->get();
-        }
+        // All upazilas render with data-parent (district slug); the
+        // cascade JS shows only the chosen district's.
+        $upazilas = Upazila::orderBy('name_bn')->get();
         if ($request->filled('upazila')) {
             $upazila = Upazila::where('slug', $request->string('upazila'))->first();
             if ($upazila && ($selectedDistrict === null || $upazila->district_id === $selectedDistrict->id)) {
@@ -87,11 +86,18 @@ class JobController extends Controller
 
         $jobs = $query->orderByDesc('created_at')->paginate(12)->withQueryString();
 
+        $divisions = Division::orderBy('name_bn')->get();
+
         return view('jobs.index', [
             'jobs' => $jobs,
-            'divisions' => Division::orderBy('name_bn')->get(),
+            'divisions' => $divisions,
             'districts' => $districts,
             'upazilas' => $upazilas,
+            // Slug lookups for the cascade data-parent attributes
+            // (district option -> division slug, upazila option ->
+            // district slug).
+            'divisionSlugs' => $divisions->pluck('slug', 'id'),
+            'districtSlugs' => $districts->pluck('slug', 'id'),
             'selectedDivision' => $selectedDivision,
             'selectedDistrict' => $selectedDistrict,
             'selectedUpazila' => $selectedUpazila,

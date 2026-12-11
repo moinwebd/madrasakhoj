@@ -21,6 +21,7 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MadrasahController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
@@ -98,6 +99,13 @@ Route::post('/madrasahs/{slug}/pochondo', [FavoriteController::class, 'toggle'])
 
 // Upazila + city pages (SEO): all 503 upazilas, 12 city-corporation cities.
 Route::get('/upazila/{slug}', [UpazilaController::class, 'show'])->name('upazilas.show');
+
+// On-demand cascade endpoints (Union / Village — too many rows to
+// embed in page HTML). Throttled, cached, id/name/slug only.
+Route::get('/locations/unions', [LocationController::class, 'unions'])
+    ->middleware('throttle:60,1')->name('locations.unions');
+Route::get('/locations/villages', [LocationController::class, 'villages'])
+    ->middleware('throttle:60,1')->name('locations.villages');
 Route::get('/shohor/{slug}', [CityController::class, 'show'])->name('cities.show');
 
 // Sitemap for Google Search Console.
@@ -157,16 +165,24 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
 });
 
+// Legacy slug: the representative portal moved from /protinihi to
+// /protinidhi (Moin, 11 Dec 2026). Old bookmarks keep working via
+// these 301s. They sit ABOVE the new /protinidhi routes, which they
+// cannot shadow (different first segment), and there is deliberately
+// no redirect for the admin representative routes — those are
+// POST/DELETE and admin-internal via route() helpers.
 // "Awaiting approval" page for registered reps whose madrasah is
 // still pending (or was rejected). Guarded by 'auth' only — a
 // pending rep has no approved link yet, so the 'rep' middleware
 // below would 403 them.
-Route::middleware(['auth'])->get('/protinihi/apekkha', [\App\Http\Controllers\Representative\PendingController::class, 'index'])->name('rep.pending');
+Route::redirect('/protinihi', '/protinidhi', 301);
+Route::redirect('/protinihi/{any}', '/protinidhi/{any}', 301)->where('any', '.*');
+Route::middleware(['auth'])->get('/protinidhi/apekkha', [\App\Http\Controllers\Representative\PendingController::class, 'index'])->name('rep.pending');
 
-// Representative portal (Phase 2, /protinihi). Login via /login;
+// Representative portal (Phase 2, /protinidhi). Login via /login;
 // accounts come from registration (/nibondhon) or the admin.
 // A rep may only touch THEIR OWN madrasah (MadrasahPolicy).
-Route::middleware(['auth', 'rep'])->prefix('/protinihi')->group(function () {
+Route::middleware(['auth', 'rep'])->prefix('/protinidhi')->group(function () {
     Route::get('/', [RepDashboardController::class, 'index'])->name('rep.dashboard');
     // Profile update requests — never a direct edit.
     Route::get('/madrasahs/{madrasah}/halnagad', [RepUpdateRequestController::class, 'create'])->name('rep.update-requests.create');
@@ -279,7 +295,7 @@ Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(f
     Route::get('/notices', [NoticeController::class, 'manage'])->name('admin.notices.index');
     Route::get('/chakri', [\App\Http\Controllers\Admin\JobAdminController::class, 'index'])->name('admin.jobs.index');
     // User Management — all representative links.
-    Route::get('/protinihi', [\App\Http\Controllers\Admin\RepresentativeController::class, 'index'])->name('admin.representatives.index');
+    Route::get('/protinidhi', [\App\Http\Controllers\Admin\RepresentativeController::class, 'index'])->name('admin.representatives.index');
     Route::post('/submissions/{submission}/approve', [AdminController::class, 'approveSubmission'])->name('admin.submissions.approve');
     Route::post('/submissions/{submission}/reject', [AdminController::class, 'rejectSubmission'])->name('admin.submissions.reject');
     Route::delete('/submissions/{submission}', [AdminController::class, 'destroySubmission'])->name('admin.submissions.destroy');
@@ -297,8 +313,8 @@ Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(f
 
     // Phase 2 — Representative portal (admin side).
     // Link / unlink a representative (admin creates the account).
-    Route::post('/madrasahs/{madrasah}/protinihi', [RepresentativeController::class, 'store'])->name('admin.representatives.store');
-    Route::delete('/madrasahs/{madrasah}/protinihi/{representative}', [RepresentativeController::class, 'destroy'])->name('admin.representatives.destroy');
+    Route::post('/madrasahs/{madrasah}/protinidhi', [RepresentativeController::class, 'store'])->name('admin.representatives.store');
+    Route::delete('/madrasahs/{madrasah}/protinidhi/{representative}', [RepresentativeController::class, 'destroy'])->name('admin.representatives.destroy');
     // Review profile update requests.
     Route::get('/update-requests', [UpdateRequestController::class, 'index'])->name('admin.update-requests.index');
     Route::post('/update-requests/{updateRequest}/approve', [UpdateRequestController::class, 'approve'])->name('admin.update-requests.approve');

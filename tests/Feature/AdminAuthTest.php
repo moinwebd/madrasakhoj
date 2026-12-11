@@ -118,7 +118,7 @@ class AdminAuthTest extends TestCase
             $this->adminUrl('/madrasahs/reports'),
             $this->adminUrl('/notices'),
             $this->adminUrl('/chakri'),
-            $this->adminUrl('/protinihi'),
+            $this->adminUrl('/protinidhi'),
             $this->adminUrl('/profile'),
             $this->adminUrl('/security'),
             $this->adminUrl('/jachai'),

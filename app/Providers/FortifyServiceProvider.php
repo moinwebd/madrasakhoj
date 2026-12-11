@@ -54,8 +54,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::ignoreRoutes();
 
         // Role-aware post-login redirect (see LoginResponse):
-        // representatives land on /protinihi, pending registrations
-        // on /protinihi/apekkha, plain users on the homepage.
+        // representatives land on /protinidhi, pending registrations
+        // on /protinidhi/apekkha, plain users on the homepage.
         $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
 
         // No account enumeration: the "forgot password" answer is

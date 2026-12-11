@@ -1,5 +1,5 @@
 {{--
-    Representative dashboard OVERVIEW (/protinihi) — summary only.
+    Representative dashboard OVERVIEW (/protinidhi) — summary only.
     The old page held every feature at once; the edit form, logo /
     cover uploads, notices and jobs now live on their own pages
     (see the sidebar). This page shows the welcome + status, four

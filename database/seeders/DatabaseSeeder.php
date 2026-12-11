@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DivisionDistrictSeeder::class,
             UpazilaSeeder::class,
+            UnionSeeder::class,
+            VillageSeeder::class,
             CitySeeder::class,
             MadrasahSeeder::class,
             JobSeeder::class,

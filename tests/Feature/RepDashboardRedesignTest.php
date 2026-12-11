@@ -168,7 +168,7 @@ class RepDashboardRedesignTest extends TestCase
 
         $percent = ProfileCompletion::for($madrasah->fresh())['percent'];
 
-        $response = $this->actingAs($rep)->get('/protinihi');
+        $response = $this->actingAs($rep)->get('/protinidhi');
 
         $response->assertOk()
             ->assertSee('স্বাগতম, '.$rep->name)
@@ -189,7 +189,7 @@ class RepDashboardRedesignTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->get('/protinihi')->assertOk()
+        $this->actingAs($rep)->get('/protinidhi')->assertOk()
             ->assertSee('সাম্প্রতিক কার্যকলাপ')
             ->assertSee('মাদ্রাসার প্রোফাইলের অবস্থা')
             ->assertDontSee('নতুন কভার ছবির অনুরোধ পাঠান')
@@ -203,7 +203,7 @@ class RepDashboardRedesignTest extends TestCase
         $madrasah = $this->makeMadrasah();
         $rep = $this->makeRep($madrasah);
 
-        $this->actingAs($rep)->get('/protinihi')->assertOk()
+        $this->actingAs($rep)->get('/protinidhi')->assertOk()
             ->assertSee('data-rep-sidebar', false)
             ->assertSee('data-rep-overlay', false)
             ->assertSee('data-rep-sidebar-toggle', false)
@@ -228,7 +228,7 @@ class RepDashboardRedesignTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->actingAs($rep)->get('/protinihi')->assertOk()
+        $this->actingAs($rep)->get('/protinidhi')->assertOk()
             ->assertSee('তথ্য হালনাগাদের অনুরোধ')
             ->assertSee('ভর্তি পরীক্ষার তারিখ')
             ->assertSee('হিফজ শিক্ষক আবশ্যক');
@@ -243,7 +243,7 @@ class RepDashboardRedesignTest extends TestCase
             'job.decided', 'চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে', 'আপনার বিজ্ঞপ্তিটি প্রকাশিত হয়েছে।'
         ));
 
-        $this->actingAs($rep)->get('/protinihi')->assertOk()
+        $this->actingAs($rep)->get('/protinidhi')->assertOk()
             ->assertSee('গুরুত্বপূর্ণ নোটিফিকেশন')
             ->assertSee('চাকরির বিজ্ঞপ্তি প্রকাশিত হয়েছে');
     }
@@ -353,12 +353,12 @@ class RepDashboardRedesignTest extends TestCase
             ->assertSessionHas('success');
 
         // Still logged in, and the new password works at /login.
-        $this->actingAs($rep)->get('/protinihi')->assertOk();
+        $this->actingAs($rep)->get('/protinidhi')->assertOk();
 
         auth()->logout();
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class)
             ->post('/login', ['email' => $rep->email, 'password' => 'newpass123'])
-            ->assertRedirect('/protinihi');
+            ->assertRedirect('/protinidhi');
     }
 
     /** Weak new passwords are rejected. */

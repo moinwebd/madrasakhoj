@@ -20,7 +20,7 @@ class Submission extends Model
 
     protected $fillable = [
         'kind', 'status', 'user_id',
-        'name', 'name_bn', 'type', 'district_id', 'upazila_id',
+        'name', 'name_bn', 'type', 'district_id', 'upazila_id', 'union_id', 'village_id',
         'address', 'phone', 'email', 'website', 'founded_year',
         'level', 'gender', 'residential', 'muhtamim', 'description',
         'madrasah_id', 'claimant_name', 'claimant_phone', 'claimant_email',
@@ -47,6 +47,16 @@ class Submission extends Model
     public function upazila(): BelongsTo
     {
         return $this->belongsTo(Upazila::class);
+    }
+
+    public function union(): BelongsTo
+    {
+        return $this->belongsTo(Union::class);
+    }
+
+    public function village(): BelongsTo
+    {
+        return $this->belongsTo(Village::class);
     }
 
     public function madrasah(): BelongsTo

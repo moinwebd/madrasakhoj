@@ -12,7 +12,7 @@ use App\Support\Premium;
 use Illuminate\Http\Request;
 
 /**
- * Representative premium requests (/protinihi). A rep may request a
+ * Representative premium requests (/protinidhi). A rep may request a
  * premium placement ONLY for their own madrasah (MadrasahPolicy),
  * and only for verified madrasahs. The request stays pending until
  * the admin verifies the bKash/Nagad payment by hand and approves —

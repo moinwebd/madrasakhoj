@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Representative-only gate for /protinihi. Runs after 'auth', so the
+ * Representative-only gate for /protinidhi. Runs after 'auth', so the
  * user is always authenticated here; we only check for at least one
  * APPROVED representative link. Guests never reach this middleware —
  * 'auth' redirects them to /login. A registered user whose madrasah

@@ -24,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // There is no 'auth' middleware on those routes — the 'admin'
         // middleware handles the guest redirect itself.
         // 'rep' = logged in + at least one approved representative link;
-        // used on all /protinihi (representative portal) routes.
+        // used on all /protinidhi (representative portal) routes.
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'rep' => \App\Http\Middleware\EnsureRepresentative::class,

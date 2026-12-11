@@ -119,6 +119,8 @@ class SubmissionReview
             'address' => $submission->address,
             'district_id' => $submission->district_id,
             'upazila_id' => $submission->upazila_id,
+            'union_id' => $submission->union_id,
+            'village_id' => $submission->village_id,
             'division_id' => $district?->division_id,
             'phone' => $submission->phone,
             'email' => $submission->email,
