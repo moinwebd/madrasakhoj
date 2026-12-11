@@ -34,6 +34,10 @@ return [
         'explore' => 'Explore',
         'about' => 'About',
         'about_text' => 'MadrasaKhoj is a verification-first directory of madrasahs in Bangladesh — addresses, contacts, admissions and jobs in one place.',
+        'contact' => 'Contact',
+        'quick' => 'At a glance',
+        'coverage' => '64 districts · 503 upazilas · 12 cities',
+        'started' => 'Started with 20 madrasahs',
     ],
 
     'common' => [

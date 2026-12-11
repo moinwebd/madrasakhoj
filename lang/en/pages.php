@@ -117,5 +117,86 @@ return [
                 ],
             ],
         ],
+        // Redesign presentation data (11 Dec 2026). Every line here
+        // restates the section paragraphs above — no new claims.
+        'hero' => [
+            'eyebrow' => 'MadrasaKhoj Bangladesh',
+            'heading' => 'Find, learn about, and connect with madrasahs in Bangladesh',
+            'cta' => 'Find a madrasah',
+        ],
+        // Real directory coverage only: 64 districts, 503 upazilas,
+        // 12 cities, 20 starting madrasahs, 6 types.
+        'stats' => [
+            ['value' => '64', 'label' => 'Districts'],
+            ['value' => '503', 'label' => 'Upazilas'],
+            ['value' => '12', 'label' => 'Cities'],
+            ['value' => '20', 'label' => 'Madrasahs'],
+            ['value' => '6', 'label' => 'Types'],
+        ],
+        // Three points drawn from the "Why this directory" paragraph.
+        'why_points' => [
+            [
+                'icon' => 'alert',
+                'title' => 'Wrong, outdated information',
+                'text' => 'Wrong or outdated phone numbers, unclear admission information, and pages scattered across the web.',
+            ],
+            [
+                'icon' => 'shield-check',
+                'title' => 'Verified, correct information in one place',
+                'text' => 'Parents, students and teachers can easily find the right madrasah.',
+            ],
+            [
+                'icon' => 'phone',
+                'title' => 'Contact directly',
+                'text' => 'Contact the madrasah of your choice directly.',
+            ],
+        ],
+        // Three steps drawn from the verification paragraph.
+        'verify_steps' => [
+            [
+                'num' => '1',
+                'title' => 'Gathering information',
+                'text' => 'Information is gathered from official lists, the madrasah\'s own website and Facebook page, and similar sources.',
+            ],
+            [
+                'num' => '2',
+                'title' => 'Verification',
+                'text' => 'Information that cannot be verified is left blank — never guessed.',
+            ],
+            [
+                'num' => '3',
+                'title' => 'Approval and publication',
+                'text' => 'Representatives\' update requests, reviews and job postings are published only after an admin checks and approves them.',
+            ],
+        ],
+        // Six features from the "What you can do on the site" paragraph.
+        // Routes live in the Blade view, not here.
+        'features' => [
+            [
+                'title' => 'Find a madrasah',
+                'text' => 'Search by name, type, district or upazila — Banglish spelling works too.',
+            ],
+            [
+                'title' => 'Favourites',
+                'text' => 'Save favourite madrasahs without an account.',
+            ],
+            [
+                'title' => 'See madrasah details',
+                'text' => 'See the map, address, contact and admission details on the profile.',
+            ],
+            [
+                'title' => 'Job postings',
+                'text' => 'View teacher and staff vacancies and apply.',
+            ],
+            [
+                'title' => 'Read notices',
+                'text' => 'Read madrasah announcements on the notice board.',
+            ],
+            [
+                'title' => 'Submit a madrasah',
+                'text' => 'Submit a new madrasah — an admin verifies it before publishing.',
+            ],
+        ],
+        'contact_cta' => 'Send an email',
     ],
 ];

@@ -303,6 +303,12 @@
         @apply font-semibold text-emerald-800 underline decoration-emerald-800/30 underline-offset-2 hover:decoration-emerald-800;
     }
 
+    /* Footer links: quiet stone, forest on hover, smooth colour
+       change — no underline, the footer stays calm. */
+    .footer-link {
+        @apply text-stone-600 transition-colors duration-200 hover:text-emerald-900;
+    }
+
     /* ---------- Brand lockup (header, footer, admin sidebar) ----------
        Bengali brand name primary, English domain secondary. Plain CSS
        (not @apply): the exact sizes/weights are the brand spec.
@@ -600,5 +606,100 @@
         margin-top: 2px;
         font-size: 12px;
         color: #6a6355;
+    }
+
+    /* ---------- About page (Moin, 11 Dec 2026) ----------
+       Page-scoped tokens from the brief — deep forest #174C3C, soft
+       sage #E8F0E9, warm off-white #FAFAF6, muted gold #C5A46D, dark
+       charcoal #26332D — scoped under .about-page so the rest of the
+       site keeps its own tokens. No gradients: the decoration is a
+       low-opacity eight-point-star (khatam) lattice, an inline SVG.
+       Gold is used only for rules, rings and borders, never for
+       text — #C5A46D on cream fails AA contrast; the eyebrow and
+       numbers use forest green instead. */
+    .about-page {
+        --about-forest: #174c3c;
+        --about-sage: #e8f0e9;
+        --about-cream: #fafaf6;
+        --about-gold: #c5a46d;
+        --about-ink: #26332d;
+    }
+
+    .about-hero {
+        background-color: var(--about-cream);
+    }
+
+    .about-motif {
+        background-color: var(--about-sage);
+        background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='72'%20height='72'%20viewBox='0%200%2072%2072'%3E%3Cg%20fill='none'%20stroke='%23174c3c'%20stroke-opacity='0.12'%3E%3Crect%20x='22'%20y='22'%20width='28'%20height='28'/%3E%3Crect%20x='22'%20y='22'%20width='28'%20height='28'%20transform='rotate(45%2036%2036)'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .about-h2 {
+        color: var(--about-forest);
+    }
+
+    .about-h2::before {
+        content: '';
+        display: block;
+        width: 2rem;
+        height: 2px;
+        background: var(--about-gold);
+        margin-bottom: 0.75rem;
+    }
+
+    .about-stat-num {
+        color: var(--about-forest);
+    }
+
+    /* Verification steps: numbered circles on a sage rail. */
+    .about-step {
+        position: relative;
+        padding-left: 3.5rem;
+        padding-bottom: 2rem;
+    }
+
+    .about-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .about-step::before {
+        content: '';
+        position: absolute;
+        left: 1.25rem;
+        top: 2.75rem;
+        bottom: 0.25rem;
+        width: 2px;
+        background: var(--about-sage);
+    }
+
+    .about-step:last-child::before {
+        display: none;
+    }
+
+    .about-step-num {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        height: 2.5rem;
+        width: 2.5rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: #fdfcf7;
+        color: var(--about-forest);
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 0 0 2px var(--about-gold);
+    }
+
+    /* Feature cards: the arrow slides a little on hover. */
+    .about-feature .about-arrow {
+        transition: transform 0.2s ease;
+    }
+
+    .about-feature:hover .about-arrow,
+    .about-feature:focus-within .about-arrow {
+        transform: translateX(4px);
     }
 }

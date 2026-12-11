@@ -72,6 +72,59 @@ class StaticPagesTest extends TestCase
             ->assertSee('How information is verified', false);
     }
 
+    public function test_about_redesign_in_bengali(): void
+    {
+        $html = $this->get(route('about.show'))
+            ->assertOk()
+            ->getContent();
+
+        // One h1: the new hero heading; hero eyebrow above it.
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('মাদ্রাসাখোঁজ বাংলাদেশ', $html);
+        $this->assertStringContainsString('বাংলাদেশের মাদ্রাসা খুঁজুন, জানুন, যুক্ত হোন', $html);
+
+        // All six original sections, same headings.
+        foreach (['মাদ্রাসাখোঁজ কী', 'কেন এই ডিরেক্টরি', 'তথ্য কীভাবে যাচাই করা হয়', 'সাইটে যা যা করা যায়', 'কে পরিচালনা করে', 'যোগাযোগ'] as $heading) {
+            $this->assertStringContainsString($heading, $html);
+        }
+        $this->assertSame(6, substr_count($html, '<h2'));
+
+        // Real statistics only — 64 districts, 503 upazilas,
+        // 12 cities, 20 madrasahs, 6 types.
+        foreach (['৬৪', '৫০৩', '১২', '২০', '৬'] as $number) {
+            $this->assertStringContainsString($number, $html);
+        }
+
+        // All six feature links point at real routes.
+        foreach (['/madrasahs', '/pochondo', '/chakri', '/notices', '/joma'] as $href) {
+            $this->assertStringContainsString('href="http://localhost'.$href.'"', $html);
+        }
+
+        // Contact: the admin email as a mailto link.
+        $this->assertStringContainsString('href="mailto:admin@madrasakhoj.com"', $html);
+    }
+
+    public function test_about_redesign_in_english(): void
+    {
+        $this->switchToEnglish();
+
+        $html = $this->get(route('about.show'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('MadrasaKhoj Bangladesh', $html);
+        $this->assertStringContainsString('Find, learn about, and connect with madrasahs in Bangladesh', $html);
+
+        foreach (['What is MadrasaKhoj', 'Why this directory', 'How information is verified', 'What you can do on the site', 'Who runs it', 'Contact'] as $heading) {
+            $this->assertStringContainsString($heading, $html);
+        }
+
+        foreach (['64', '503', '12', '20', '6'] as $number) {
+            $this->assertStringContainsString($number, $html);
+        }
+    }
+
     public function test_footer_links_to_both_pages_from_homepage(): void
     {
         $this->get(route('home'))

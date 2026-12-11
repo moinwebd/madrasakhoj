@@ -168,32 +168,53 @@
 
     <footer class="border-t border-line bg-white">
         <div class="h-1 bg-amber-400" aria-hidden="true"></div>
-        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:grid-cols-3">
-            <div>
+        <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:grid-cols-2 lg:grid-cols-12">
+            {{-- 1. Brand --}}
+            <div class="lg:col-span-3">
                 <p>
                     <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-20 w-auto mix-blend-multiply">
                 </p>
                 <p class="mt-3 max-w-xs text-base leading-relaxed text-stone-500">{{ __('ui.footer.tagline') }}</p>
             </div>
-            <nav aria-label="{{ __('ui.nav.main') }}">
+            {{-- 2. Explore — split into two sub-columns so the list
+                 stays short instead of one tall stack. --}}
+            <nav class="lg:col-span-4" aria-label="{{ __('ui.footer.explore') }}">
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.explore') }}</p>
-                <ul class="mt-4 space-y-2.5 text-base leading-relaxed">
-                    <li><a href="{{ route('madrasahs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.search_madrasahs') }}</a></li>
-                    <li><a href="{{ route('jobs.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.jobs') }}</a></li>
-                    <li><a href="{{ route('notices.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.notices') }}</a></li>
-                    <li><a href="{{ route('favorites.index') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.favorites') }}</a></li>
-                    <li><a href="{{ route('submissions.create') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.submit_madrasah') }}</a></li>
-                    <li><a href="{{ route('about.show') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.about') }}</a></li>
-                    <li><a href="{{ route('privacy.show') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.privacy_policy') }}</a></li>
-                    @guest
-                        <li><a href="{{ route('rep.register') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.register') }}</a></li>
-                        <li><a href="{{ route('login') }}" class="text-stone-600 hover:text-emerald-900">{{ __('ui.nav.login') }}</a></li>
-                    @endguest
-                </ul>
+                <div class="mt-4 grid grid-cols-2 gap-4">
+                    <ul class="space-y-2 text-base leading-relaxed">
+                        <li><a href="{{ route('madrasahs.index') }}" class="footer-link">{{ __('ui.nav.search_madrasahs') }}</a></li>
+                        <li><a href="{{ route('jobs.index') }}" class="footer-link">{{ __('ui.nav.jobs') }}</a></li>
+                        <li><a href="{{ route('notices.index') }}" class="footer-link">{{ __('ui.nav.notices') }}</a></li>
+                        <li><a href="{{ route('favorites.index') }}" class="footer-link">{{ __('ui.nav.favorites') }}</a></li>
+                    </ul>
+                    <ul class="space-y-2 text-base leading-relaxed">
+                        <li><a href="{{ route('submissions.create') }}" class="footer-link">{{ __('ui.nav.submit_madrasah') }}</a></li>
+                        <li><a href="{{ route('about.show') }}" class="footer-link">{{ __('ui.nav.about') }}</a></li>
+                        <li><a href="{{ route('privacy.show') }}" class="footer-link">{{ __('ui.nav.privacy_policy') }}</a></li>
+                        @guest
+                            <li><a href="{{ route('rep.register') }}" class="footer-link">{{ __('ui.nav.register') }}</a></li>
+                            <li><a href="{{ route('login') }}" class="footer-link">{{ __('ui.nav.login') }}</a></li>
+                        @endguest
+                    </ul>
+                </div>
             </nav>
-            <div>
-                <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.about') }}</p>
+            {{-- 3. Contact / about the platform --}}
+            <div class="lg:col-span-3">
+                <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.contact') }}</p>
                 <p class="mt-4 text-base leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
+                <p class="mt-3">
+                    <a href="mailto:admin@madrasakhoj.com" class="footer-link inline-flex items-center gap-1.5 font-semibold">
+                        @include('partials.icon', ['name' => 'mail', 'class' => 'h-4 w-4'])
+                        admin@madrasakhoj.com
+                    </a>
+                </p>
+            </div>
+            {{-- 4. At a glance — real coverage only; the site has no
+                 social accounts, so none are listed. --}}
+            <div class="lg:col-span-2">
+                <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.quick') }}</p>
+                <p class="mt-4 text-base leading-relaxed font-semibold text-stone-600">{{ __('ui.footer.coverage') }}</p>
+                <p class="mt-2 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.started') }}</p>
             </div>
         </div>
         <div class="border-t border-line">
