@@ -203,6 +203,12 @@
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.contact') }}</p>
                 <p class="mt-4 text-base leading-relaxed text-stone-500">{{ __('ui.footer.about_text') }}</p>
                 <p class="mt-3">
+                    <a href="mailto:support@madrasakhoj.com" class="footer-link inline-flex items-center gap-1.5 font-semibold">
+                        @include('partials.icon', ['name' => 'mail', 'class' => 'h-4 w-4'])
+                        support@madrasakhoj.com
+                    </a>
+                </p>
+                <p class="mt-2">
                     <a href="mailto:admin@madrasakhoj.com" class="footer-link inline-flex items-center gap-1.5 font-semibold">
                         @include('partials.icon', ['name' => 'mail', 'class' => 'h-4 w-4'])
                         admin@madrasakhoj.com
