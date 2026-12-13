@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // field and stays visible when JS is off; with JS the editor takes
 // over and copies its HTML into the textarea on submit.
 document.addEventListener('DOMContentLoaded', () => {
-    const editorWrap = document.querySelector('[data-job-editor]');
+    const editorWrap = document.querySelector('[data-job-editor], [data-blog-editor]');
     const textarea = document.querySelector('[data-editor-textarea]');
     if (!editorWrap || !textarea) {
         return;
@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'P', 'BR', 'A']);
+    const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'P', 'BR', 'A', 'H2', 'H3', 'BLOCKQUOTE']);
     const REMOVE_ENTIRELY = new Set([
         'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT',
         'BUTTON', 'IMG', 'VIDEO', 'AUDIO', 'SVG', 'MATH', 'LINK', 'META',
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // validation error round-trip) as-is; plain text escaped with
     // <br> for its line breaks.
     const raw = textarea.value;
-    if (/<(b|strong|i|em|u|ul|ol|li|p|br|a)(\s|\/?>)/i.test(raw)) {
+    if (/<(b|strong|i|em|u|ul|ol|li|p|br|a|h2|h3|blockquote)(\s|\/?>)/i.test(raw)) {
         editor.innerHTML = raw;
     } else {
         const tmp = document.createElement('div');
@@ -244,6 +244,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
                 document.execCommand('createLink', false, url.trim());
+            } else if (command.startsWith('format:')) {
+                document.execCommand('formatBlock', false, command.slice(7));
             } else {
                 document.execCommand(command, false, null);
             }

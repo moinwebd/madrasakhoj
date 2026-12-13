@@ -38,7 +38,22 @@
     </div>
     <div>
         <label for="body" class="field-label">{{ __('ui.admin.post_body') }}</label>
-        <textarea id="body" name="body" class="field" rows="18" required>{{ old('body', $post->body) }}</textarea>
+        <div data-blog-editor hidden>
+            <div class="editor-toolbar" role="toolbar" aria-label="{{ __('ui.jobs.editor_toolbar') }}">
+                <button type="button" class="editor-button" data-editor-command="format:h2" title="{{ __('ui.jobs.editor_heading') }}"><b>H2</b></button>
+                <button type="button" class="editor-button" data-editor-command="format:h3" title="{{ __('ui.jobs.editor_subheading') }}"><b>H3</b></button>
+                <button type="button" class="editor-button" data-editor-command="format:p" title="{{ __('ui.jobs.editor_paragraph') }}">¶</button>
+                <button type="button" class="editor-button" data-editor-command="bold" title="{{ __('ui.jobs.editor_bold') }}"><b>B</b></button>
+                <button type="button" class="editor-button" data-editor-command="italic" title="{{ __('ui.jobs.editor_italic') }}"><i>I</i></button>
+                <button type="button" class="editor-button" data-editor-command="underline" title="{{ __('ui.jobs.editor_underline') }}"><u>U</u></button>
+                <button type="button" class="editor-button" data-editor-command="insertUnorderedList" title="{{ __('ui.jobs.editor_bullet_list') }}">•</button>
+                <button type="button" class="editor-button" data-editor-command="insertOrderedList" title="{{ __('ui.jobs.editor_numbered_list') }}">1.</button>
+                <button type="button" class="editor-button" data-editor-command="format:blockquote" title="{{ __('ui.jobs.editor_quote') }}">❝</button>
+                <button type="button" class="editor-button" data-editor-command="createLink" data-editor-link-prompt="{{ __('ui.jobs.editor_link_prompt') }}" title="{{ __('ui.jobs.editor_link') }}">{{ __('ui.jobs.editor_link') }}</button>
+            </div>
+            <div data-editor-body contenteditable="true" class="editor-body field" style="min-height:24rem;line-height:1.8"></div>
+        </div>
+        <textarea id="body" name="body" class="field" rows="18" data-editor-textarea>{{ old('body', $post->body) }}</textarea>
     </div>
     <div class="flex gap-2">
         <button type="submit" class="btn-primary">{{ __('ui.common.save') }}</button>

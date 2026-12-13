@@ -18,7 +18,7 @@ namespace App\Support;
 class HtmlSanitizer
 {
     /** Tags that survive sanitizing. */
-    public const ALLOWED_TAGS = ['b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li', 'p', 'br', 'a'];
+    public const ALLOWED_TAGS = ['b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li', 'p', 'br', 'a', 'h2', 'h3', 'blockquote'];
 
     /**
      * Tags removed entirely, content included — unwrapping one of these

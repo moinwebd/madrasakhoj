@@ -35,6 +35,11 @@ class BlogPost extends Model
      */
     public function renderBody(): string
     {
+        // Editor-written posts store HTML — sanitize and render.
+        if (preg_match('/<(p|h2|h3|ul|ol|blockquote|strong|em)(\s|\/?>)/i', $this->body)) {
+            return \App\Support\HtmlSanitizer::sanitize($this->body);
+        }
+
         $html = '';
         foreach (preg_split('/\R{2,}/', trim($this->body)) as $block) {
             $block = trim($block);

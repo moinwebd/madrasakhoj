@@ -37,7 +37,7 @@
     @if($post->excerpt)
         <p class="mt-4 text-lg leading-relaxed text-stone-700">{{ $post->excerpt }}</p>
     @endif
-    <div class="prose-mk mt-4 leading-relaxed [&_h2]:mb-2 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-emerald-950 [&_p]:mb-4 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline">
+    <div class="prose-mk mt-4 leading-relaxed [&_h2]:mb-2 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-emerald-950 [&_p]:mb-4 [&_a]:font-semibold [&_a]:text-emerald-800 [&_a]:underline [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-emerald-950 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:mb-4 [&_blockquote]:border-r-0 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-800/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-stone-600">
         {!! $post->renderBody() !!}
     </div>
 </article>

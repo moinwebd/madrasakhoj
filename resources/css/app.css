@@ -217,6 +217,13 @@
     .editor-body {
         @apply min-h-32;
     }
+    .editor-body h2 { @apply mb-2 mt-6 text-xl font-semibold text-emerald-950; }
+    .editor-body h3 { @apply mb-2 mt-5 text-lg font-semibold text-emerald-950; }
+    .editor-body p { @apply mb-3; }
+    .editor-body ul { @apply mb-3 list-disc pl-6; }
+    .editor-body ol { @apply mb-3 list-decimal pl-6; }
+    .editor-body blockquote { @apply mb-3 border-l-4 border-emerald-800/40 pl-4 italic text-stone-600; }
+    .editor-body a { @apply font-semibold text-emerald-800 underline; }
 
     /* ---------- Sanitized rich text (job descriptions) ----------
        The sanitizer only ever emits b / strong / i / em / u / ul /
