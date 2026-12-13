@@ -89,14 +89,20 @@
                 <option value="{{ $upazila->slug }}" data-parent="{{ $districtSlugs[$upazila->district_id] }}" @selected(request('upazila') === $upazila->slug)>{{ $upazila->displayName() }}</option>
             @endforeach
         </select>
-        @if($selectedUpazila && $unions->isNotEmpty())
-        <select id="filter-union" name="union" class="field" aria-label="{{ __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) }}">
-            <option value="">{{ __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) }}</option>
+        {{-- Union: always visible; populated on demand once an
+            upazila is chosen (server-rendered on reload, cascade
+            fetch on change). --}}
+        <select id="filter-union" name="union" class="field"
+                data-cascade-parent="filter-upazila"
+                data-cascade-url="{{ url('/locations/unions') }}?upazila="
+                data-value-key="slug"
+                data-selected="{{ request('union') }}"
+                aria-label="{{ $selectedUpazila ? __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) : __('ui.fields.union_pick_upazila') }}">
+            <option value="">{{ $selectedUpazila ? __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) : __('ui.fields.union_pick_upazila') }}</option>
             @foreach($unions as $union)
                 <option value="{{ $union->slug }}" @selected(request('union') === $union->slug)>{{ $union->displayName() }}</option>
             @endforeach
         </select>
-        @endif
         <select name="gender" class="field" aria-label="{{ __('ui.listing.gender_all') }}">
             <option value="">{{ __('ui.listing.gender_all') }}</option>
             @foreach($genders as $key => $label)

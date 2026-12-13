@@ -56,7 +56,7 @@ async function loadRemoteChildren(child, parent, initial = false) {
 
     items.forEach((item) => {
         const option = document.createElement('option');
-        option.value = String(item.id);
+        option.value = String(child.dataset.valueKey === 'slug' && item.slug ? item.slug : item.id);
         option.textContent = item.name;
         child.appendChild(option);
     });

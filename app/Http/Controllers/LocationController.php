@@ -21,6 +21,10 @@ class LocationController extends Controller
     public function unions(Request $request): JsonResponse
     {
         $upazilaId = (int) $request->query('upazila_id', 0);
+        if ($upazilaId <= 0 && $request->filled('upazila')) {
+            // Listing filter uses slugs, not ids.
+            $upazilaId = (int) \App\Models\Upazila::where('slug', $request->query('upazila'))->value('id');
+        }
 
         if ($upazilaId <= 0) {
             return response()->json([]);
