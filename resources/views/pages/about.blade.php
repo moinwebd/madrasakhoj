@@ -61,7 +61,7 @@
                 @foreach($about['stats'] as $stat)
                     <div @class(['col-span-2 sm:col-span-1' => $loop->last])>
                         <dt class="sr-only">{{ $stat['label'] }}</dt>
-                        <dd class="about-stat-num text-2xl font-bold sm:text-3xl">{{ $stat['value'] }}</dd>
+                        <dd class="about-stat-num text-2xl font-bold sm:text-3xl">{{ ($stat['dynamic'] ?? false) ? \App\Support\Numbers::format($madrasahCount) : $stat['value'] }}</dd>
                         <dd class="mt-1 text-sm font-semibold text-stone-600">{{ $stat['label'] }}</dd>
                     </div>
                 @endforeach

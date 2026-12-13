@@ -4,10 +4,13 @@
 @section('meta_description', $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->body), 155))
 @section('canonical', url('/blog/' . $post->slug))
 @section('og_url', url('/blog/' . $post->slug))
+@section('og_type', 'article')
 @section('og_title', $post->title)
 @section('og_description', $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->body), 155))
 
 @push('head')
+<meta property="article:published_time" content="{{ $post->published_at->toIso8601String() }}">
+<meta property="article:modified_time" content="{{ $post->updated_at->toIso8601String() }}">
 <script type="application/ld+json">
 {!! json_encode([
     '@context' => 'https://schema.org',

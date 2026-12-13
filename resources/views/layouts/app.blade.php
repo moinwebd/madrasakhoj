@@ -16,21 +16,28 @@
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', __('ui.seo.site_title'))))">
     <meta property="og:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', __('ui.seo.site_desc'))))">
-    @hasSection('og_url')
-        <meta property="og:url" content="@yield('og_url')">
-    @endif
+    <meta property="og:url" content="@yield('og_url', trim($__env->yieldContent('canonical', url()->current())))">
+    <meta property="og:locale" content="{{ app()->getLocale() === 'en' ? 'en_US' : 'bn_BD' }}">
+    <meta property="og:locale:alternate" content="{{ app()->getLocale() === 'en' ? 'bn_BD' : 'en_US' }}">
     {{-- OG/Twitter image: the wide MadrasaKhoj lockup (1493x640) is the
          fallback for every page (no per-madrasah images exist yet — never
          invent one). A page may override via @section('og_image', ...). --}}
-    <meta property="og:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
+    <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
     <meta property="og:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
-    <meta property="og:image:width" content="1493">
-    <meta property="og:image:height" content="640">
+    @unless(View::hasSection('og_image'))
+        {{-- Dimensions/type describe the default 1200x630 JPG only;
+             pages overriding og_image (madrasah cover/logo) omit them
+             rather than claim wrong sizes. JPG for Facebook/WhatsApp
+             preview reliability (WebP previews are inconsistent). --}}
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    @endunless
     <meta property="og:site_name" content="MadrasaKhoj">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('og_title', trim($__env->yieldContent('title', __('ui.seo.site_title'))))">
     <meta name="twitter:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', __('ui.seo.site_desc'))))">
-    <meta name="twitter:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/og-default.jpg'))">
     <meta name="twitter:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}?v=2">

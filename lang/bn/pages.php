@@ -133,7 +133,7 @@ return [
             ['value' => '৬৪', 'label' => 'জেলা'],
             ['value' => '৫০৩', 'label' => 'উপজেলা'],
             ['value' => '১২', 'label' => 'শহর'],
-            ['value' => '২০', 'label' => 'মাদ্রাসা'],
+            ['value' => '২০', 'label' => 'মাদ্রাসা', 'dynamic' => true],
             ['value' => '৬', 'label' => 'ধরন'],
         ],
         // Three points drawn from the "কেন এই ডিরেক্টরি" paragraph.

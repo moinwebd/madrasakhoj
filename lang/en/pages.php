@@ -130,7 +130,7 @@ return [
             ['value' => '64', 'label' => 'Districts'],
             ['value' => '503', 'label' => 'Upazilas'],
             ['value' => '12', 'label' => 'Cities'],
-            ['value' => '20', 'label' => 'Madrasahs'],
+            ['value' => '20', 'label' => 'Madrasahs', 'dynamic' => true],
             ['value' => '6', 'label' => 'Types'],
         ],
         // Three points drawn from the "Why this directory" paragraph.
