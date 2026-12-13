@@ -32,11 +32,11 @@
     <meta name="twitter:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', __('ui.seo.site_desc'))))">
     <meta name="twitter:image" content="@yield('og_image', asset('images/logo-lockup.webp'))">
     <meta name="twitter:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=2">
     {{-- PWA: installable on the home screen (manifest + theme color). --}}
-    <meta name="theme-color" content="#2f6b52">
+    <meta name="theme-color" content="#036D28">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     {{-- Bengali type: Hind Siliguri (Bengali + Latin) with Noto Sans
          Bengali as fallback; Manrope for the Latin brand line
