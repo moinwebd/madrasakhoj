@@ -84,6 +84,9 @@
             {{ __('ui.admin.menu_notices') }}
             @if($n('draftNotices') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('draftNotices')) }}</span>@endif
         </a>
+        <a href="{{ route('admin.blog.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.blog.*')]) @if(request()->routeIs('admin.blog.*')) aria-current="page" @endif>
+            {{ __('ui.admin.menu_blog') }}
+        </a>
         <a href="{{ route('admin.jobs.index') }}" @class(['admin-link', 'admin-link-active' => request()->routeIs('admin.jobs.*')]) @if(request()->routeIs('admin.jobs.*')) aria-current="page" @endif>
             {{ __('ui.admin.menu_jobs') }}
             @if($n('pendingJobs') > 0)<span class="admin-link-count">{{ \App\Support\Numbers::format($n('pendingJobs')) }}</span>@endif

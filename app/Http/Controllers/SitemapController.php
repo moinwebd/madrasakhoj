@@ -57,6 +57,16 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $base.'/shohor/'.$c->slug, 'priority' => '0.8', 'changefreq' => 'weekly'];
         }
 
+        $urls[] = ['loc' => $base.'/blog', 'priority' => '0.7', 'changefreq' => 'weekly'];
+        foreach (\App\Models\BlogPost::published()->orderBy('slug')->get(['slug', 'updated_at']) as $post) {
+            $urls[] = [
+                'loc' => $base.'/blog/'.$post->slug,
+                'priority' => '0.7',
+                'changefreq' => 'monthly',
+                'lastmod' => $post->updated_at?->toDateString(),
+            ];
+        }
+
         foreach (\App\Models\Job::live()->orderBy('id')->get(['id', 'updated_at']) as $job) {
             $urls[] = [
                 'loc' => $base.'/chakri/'.$job->id,

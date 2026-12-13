@@ -55,6 +55,7 @@
             ['route' => 'favorites.index', 'label' => __('ui.nav.favorites'), 'active' => request()->routeIs('favorites.index')],
             ['route' => 'jobs.index', 'label' => __('ui.nav.jobs'), 'active' => request()->routeIs('jobs.index', 'jobs.show')],
             ['route' => 'notices.index', 'label' => __('ui.nav.notices'), 'active' => request()->routeIs('notices.index')],
+            ['route' => 'blog.index', 'label' => __('ui.nav.blog'), 'active' => request()->routeIs('blog.*')],
             ['route' => 'submissions.create', 'label' => __('ui.nav.submit_madrasah'), 'active' => request()->routeIs('submissions.create', 'submissions.store')],
         ];
         // Unread notification count, computed once per page and reused
@@ -185,6 +186,7 @@
                         <li><a href="{{ route('madrasahs.index') }}" class="footer-link">{{ __('ui.nav.search_madrasahs') }}</a></li>
                         <li><a href="{{ route('jobs.index') }}" class="footer-link">{{ __('ui.nav.jobs') }}</a></li>
                         <li><a href="{{ route('notices.index') }}" class="footer-link">{{ __('ui.nav.notices') }}</a></li>
+                        <li><a href="{{ route('blog.index') }}" class="footer-link">{{ __('ui.nav.blog') }}</a></li>
                         <li><a href="{{ route('favorites.index') }}" class="footer-link">{{ __('ui.nav.favorites') }}</a></li>
                     </ul>
                     <ul class="space-y-2 text-base leading-relaxed">

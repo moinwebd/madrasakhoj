@@ -157,6 +157,10 @@ Route::post('/madrasahs/{slug}/tottho-bhul', [\App\Http\Controllers\ReportContro
 
 // Admission notice board — published notices only.
 Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index');
+
+// Blog — parent guides (SEO), admin-managed.
+Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 Route::redirect('/biggopti', '/notices', 301);
 
 // Contact-click tracking (Phase 2 analytics): counts the click, then
@@ -315,6 +319,13 @@ Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(f
     // Content Management — real index pages (not dashboard anchors).
     Route::get('/notices', [NoticeController::class, 'manage'])->name('admin.notices.index');
     Route::get('/chakri', [\App\Http\Controllers\Admin\JobAdminController::class, 'index'])->name('admin.jobs.index');
+    // Blog posts (draft/published).
+    Route::get('/blog', [\App\Http\Controllers\Admin\BlogAdminController::class, 'index'])->name('admin.blog.index');
+    Route::get('/blog/create', [\App\Http\Controllers\Admin\BlogAdminController::class, 'create'])->name('admin.blog.create');
+    Route::post('/blog', [\App\Http\Controllers\Admin\BlogAdminController::class, 'store'])->name('admin.blog.store');
+    Route::get('/blog/{post}/sampadana', [\App\Http\Controllers\Admin\BlogAdminController::class, 'edit'])->name('admin.blog.edit');
+    Route::put('/blog/{post}', [\App\Http\Controllers\Admin\BlogAdminController::class, 'update'])->name('admin.blog.update');
+    Route::delete('/blog/{post}', [\App\Http\Controllers\Admin\BlogAdminController::class, 'destroy'])->name('admin.blog.destroy');
     // User Management — all representative links.
     Route::get('/protinidhi', [\App\Http\Controllers\Admin\RepresentativeController::class, 'index'])->name('admin.representatives.index');
     Route::post('/submissions/{submission}/approve', [AdminController::class, 'approveSubmission'])->name('admin.submissions.approve');
