@@ -49,7 +49,10 @@ class CheckLinksJob implements ShouldQueue
             ->where('website', '!=', '')
             ->leftJoin('link_checks', 'madrasahs.id', '=', 'link_checks.madrasah_id')
             ->select('madrasahs.*')
-            ->orderByRaw('link_checks.checked_at ASC NULLS FIRST, madrasahs.id ASC')
+            // MySQL has no NULLS FIRST syntax (production failed
+            // 13 Dec 2026); "IS NOT NULL" sorts never-checked
+            // rows (0) before checked rows (1) on MySQL + SQLite.
+            ->orderByRaw('link_checks.checked_at IS NOT NULL ASC, link_checks.checked_at ASC, madrasahs.id ASC')
             ->limit(max(1, $this->limit))
             ->get();
 
