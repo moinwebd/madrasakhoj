@@ -34,7 +34,7 @@
     <meta name="twitter:image:alt" content="@yield('og_image_alt', __('ui.seo.site_title'))">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     {{-- PWA: installable on the home screen (manifest + theme color). --}}
     <meta name="theme-color" content="#2f6b52">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
