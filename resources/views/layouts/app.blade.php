@@ -76,7 +76,7 @@
                  lets the image's pure-white background disappear into the
                  warm-white header instead of showing a white rectangle. --}}
             <a href="{{ route('home') }}" class="shrink-0">
-                <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-11 w-auto mix-blend-multiply sm:h-15">
+                <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="900" height="289" decoding="async" class="h-11 w-auto sm:h-15">
             </a>
 
             {{-- Desktop navigation --}}
@@ -180,7 +180,7 @@
             {{-- 1. Brand --}}
             <div class="lg:col-span-3">
                 <p>
-                    <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="1493" height="640" decoding="async" class="h-20 w-auto mix-blend-multiply">
+                    <img src="{{ asset('images/logo-lockup.webp') }}" alt="{{ __('ui.site_name') }}" width="900" height="289" decoding="async" class="h-20 w-auto">
                 </p>
                 <p class="mt-3 max-w-xs text-base leading-relaxed text-stone-500">{{ __('ui.footer.tagline') }}</p>
             </div>
