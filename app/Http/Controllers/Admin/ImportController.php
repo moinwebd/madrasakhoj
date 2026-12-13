@@ -156,7 +156,7 @@ class ImportController extends Controller
             'name', 'name_bn', 'type', 'district', 'upazila', 'address',
             'phone', 'email', 'website', 'founded_year', 'muhtamim',
             'teachers_count', 'students_count', 'gender', 'level',
-            'residential', 'admission_open', 'eiin', 'description',
+            'residential', 'admission_open', 'eiin', 'elhaqi_number', 'board', 'description',
             'departments', 'facilities', 'boards', 'verified', 'source',
             'last_verified_at',
         ];
@@ -177,7 +177,7 @@ class ImportController extends Controller
                             $m->gender, $m->level,
                             $m->residential === null ? '' : ($m->residential ? 'হ্যাঁ' : 'না'),
                             $m->admission_open === null ? '' : ($m->admission_open ? 'হ্যাঁ' : 'না'),
-                            $m->eiin, $m->description,
+                            $m->eiin, $m->elhaqi_number, $m->board, $m->description,
                             $m->departments, $m->facilities, $m->boards,
                             $m->verified ? 'হ্যাঁ' : 'না', $m->source,
                             $m->last_verified_at?->format('Y-m-d'),

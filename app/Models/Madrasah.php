@@ -50,7 +50,7 @@ class Madrasah extends Model
         'latitude', 'longitude', 'coordinates_source',
         'cover_image_path', 'cover_image_width', 'cover_image_height',
         'logo_image_path', 'logo_image_width', 'logo_image_height',
-        'verified', 'eiin', 'source', 'last_verified_at',
+        'verified', 'eiin', 'elhaqi_number', 'board', 'source', 'last_verified_at',
         'data_notes',
     ];
 

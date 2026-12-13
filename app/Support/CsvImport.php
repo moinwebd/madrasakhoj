@@ -55,6 +55,10 @@ class CsvImport
         'admission_open' => 'admission_open',
         'ভর্তি চলছে' => 'admission_open',
         'eiin' => 'eiin',
+        'elhaqi_number' => 'elhaqi_number',
+        'এলহাকি নম্বর' => 'elhaqi_number',
+        'board' => 'board',
+        'বোর্ড' => 'board',
         'description' => 'description',
         'বিবরণ' => 'description',
         'departments' => 'departments',
@@ -254,6 +258,14 @@ class CsvImport
         $data['eiin'] = self::blankToNull($row['eiin'] ?? null);
         if ($data['eiin'] !== null && mb_strlen($data['eiin'], 'UTF-8') > 20) {
             $errors[] = 'EIIN ২০ অক্ষরের বেশি হতে পারবে না।';
+        }
+        $data['elhaqi_number'] = self::blankToNull($row['elhaqi_number'] ?? null);
+        if ($data['elhaqi_number'] !== null && mb_strlen($data['elhaqi_number'], 'UTF-8') > 20) {
+            $errors[] = 'এলহাকি নম্বর ২০ অক্ষরের বেশি হতে পারবে না।';
+        }
+        $data['board'] = self::blankToNull($row['board'] ?? null);
+        if ($data['board'] !== null && mb_strlen($data['board'], 'UTF-8') > 100) {
+            $errors[] = 'বোর্ডের নাম ১০০ অক্ষরের বেশি হতে পারবে না।';
         }
         $data['description'] = self::blankToNull($row['description'] ?? null);
         $data['departments'] = self::blankToNull($row['departments'] ?? null);

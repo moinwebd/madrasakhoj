@@ -243,6 +243,8 @@ class MadrasahManagementController extends Controller
             'union_id' => ['nullable', Rule::exists('unions', 'id')->where('upazila_id', $request->input('upazila_id'))],
             'village_id' => ['nullable', Rule::exists('villages', 'id')->where('union_id', $request->input('union_id'))],
             'eiin' => ['nullable', 'string', 'max:20'],
+            'elhaqi_number' => ['nullable', 'string', 'max:20'],
+            'board' => ['nullable', 'string', 'max:100'],
             'verified' => ['nullable', 'boolean'],
         ], UpdateRequestFields::rules()));
 

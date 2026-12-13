@@ -53,6 +53,16 @@
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
         <div>
+            <label for="elhaqi_number" class="field-label">{{ __('ui.fields.elhaqi_number') }}</label>
+            <input id="elhaqi_number" type="text" name="elhaqi_number" value="{{ old('elhaqi_number', $madrasah->elhaqi_number) }}" maxlength="20" class="field">
+        </div>
+        <div>
+            <label for="board" class="field-label">{{ __('ui.fields.board') }}</label>
+            <input id="board" type="text" name="board" value="{{ old('board', $madrasah->board) }}" maxlength="100" class="field">
+        </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
             <label for="district_id" class="field-label">{{ __('ui.submit.district') }} *</label>
             <select id="district_id" name="district_id" required class="field">
                 @foreach($districts as $district)

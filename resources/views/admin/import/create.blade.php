@@ -9,7 +9,7 @@
 <section class="mt-6 card p-4">
     <h2 class="font-semibold text-emerald-950">{{ __('ui.admin.csv_columns') }}</h2>
     <p class="mt-1 text-sm text-stone-600">{{ __('ui.admin.csv_required') }} <strong>name</strong> (বা বাংলা নাম), <strong>type</strong> (alia / qawmi / nurani / hifz / kindergarten / ebtedayee), <strong>district</strong> (জেলার slug বা বাংলা নাম)।</p>
-    <p class="mt-1 text-sm text-stone-600">{{ __('ui.admin.csv_optional') }} name_bn, upazila, address, phone, email, website, founded_year, muhtamim, teachers_count, students_count, gender, level, residential, admission_open, eiin, description, departments, facilities, boards।</p>
+    <p class="mt-1 text-sm text-stone-600">{{ __('ui.admin.csv_optional') }} name_bn, upazila, address, phone, email, website, founded_year, muhtamim, teachers_count, students_count, gender, level, residential, admission_open, eiin, elhaqi_number, board, description, departments, facilities, boards।</p>
     <p class="mt-1 text-sm text-stone-600">{{ __('ui.admin.csv_limits') }}</p>
 
     <form action="{{ route('admin.import.preview') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-3">

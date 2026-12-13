@@ -32,7 +32,11 @@
         'url' => $madrasah->website ?: url('/madrasahs/' . $madrasah->slug),
         'foundingDate' => $madrasah->founded_year ? (string) $madrasah->founded_year : null,
         'logo' => $madrasah->logoImageUrl() ? url($madrasah->logoImageUrl()) : null,
-        'identifier' => $madrasah->eiin ? ['@type' => 'PropertyValue', 'name' => 'EIIN', 'value' => $madrasah->eiin] : null,
+        'identifier' => $madrasah->eiin
+            ? ['@type' => 'PropertyValue', 'name' => 'EIIN', 'value' => $madrasah->eiin]
+            : ($madrasah->elhaqi_number
+                ? ['@type' => 'PropertyValue', 'name' => 'Elhaqi Number'.($madrasah->board ? ' ('.$madrasah->board.')' : ''), 'value' => $madrasah->elhaqi_number]
+                : null),
     ], fn ($v) => $v !== null && $v !== '');
     if ($madrasah->address || $madrasah->district || $madrasah->upazila) {
         $schema['address'] = array_filter([
@@ -205,6 +209,12 @@
                 @endif
                 @if($madrasah->eiin)
                     <div><dt class="text-sm font-semibold text-stone-500">EIIN</dt><dd class="mt-0.5">{{ $madrasah->eiin }}</dd></div>
+                @endif
+                @if($madrasah->elhaqi_number)
+                    <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.fields.elhaqi_number') }}</dt><dd class="mt-0.5">{{ $madrasah->elhaqi_number }}</dd></div>
+                @endif
+                @if($madrasah->board)
+                    <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.fields.board') }}</dt><dd class="mt-0.5">{{ $madrasah->board }}</dd></div>
                 @endif
                 @if($madrasah->departments)
                     <div><dt class="text-sm font-semibold text-stone-500">{{ __('ui.fields.departments') }}</dt><dd class="mt-0.5 whitespace-pre-line">{{ $madrasah->departments }}</dd></div>

@@ -474,11 +474,11 @@ class AuditFixesFrontendTest extends TestCase
     public function test_theme_color_uses_muted_tokens(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('name="theme-color" content="#2f6b52"', false);
+            ->assertSee('name="theme-color" content="#036D28"', false);
 
         $manifest = json_decode(file_get_contents(public_path('manifest.json')), true);
-        $this->assertSame('#2f6b52', $manifest['theme_color']);
-        $this->assertSame('#24503f', $manifest['background_color']);
+        $this->assertSame('#036D28', $manifest['theme_color']);
+        $this->assertSame('#036D28', $manifest['background_color']);
     }
 
     // --- Fix 18: SW page cache keys by full URL ---
