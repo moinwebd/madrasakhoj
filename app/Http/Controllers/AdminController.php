@@ -209,12 +209,17 @@ class AdminController extends Controller
         AdminLog::record('madrasah.verify', $madrasah, 'যাচাই করা হয়েছে: '.($madrasah->name_bn ?? $madrasah->name));
 
         // Phase 2: verifying resolves any pending verification request
-        // from the madrasah's representative.
+        // from the madrasah's representative — each requester hears
+        // the decision (in-app + email).
+        $pendingRequests = $madrasah->verificationRequests()->pending()->get();
         $madrasah->verificationRequests()->pending()->update([
             'status' => 'approved',
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
         ]);
+        foreach ($pendingRequests as $pendingRequest) {
+            Notify::verificationRequestDecided($pendingRequest->fresh());
+        }
 
         return back()->with('success', __('ui.flash.madrasah_verified'));
     }

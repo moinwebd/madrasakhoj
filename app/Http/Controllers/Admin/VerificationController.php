@@ -51,6 +51,7 @@ class VerificationController extends Controller
             $verificationRequest->madrasah,
             'যাচাইয়ের অনুরোধ বাতিল: '.($verificationRequest->madrasah->name_bn ?? $verificationRequest->madrasah->name)
         );
+        \App\Support\Notify::verificationRequestDecided($verificationRequest->fresh());
 
         return back()->with('success', __('ui.flash.verification_request_rejected'));
     }

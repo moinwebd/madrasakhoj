@@ -71,6 +71,7 @@ class SubmissionReview
                 'reviewed_at' => now(),
             ]);
             AdminLog::record('submission.approve', $submission, 'জমা অনুমোদন করা হয়েছে ('.$submission->kindLabel().')', $admin);
+            Notify::submissionDecided($submission->fresh(), $madrasah);
 
             return $madrasah;
         });
@@ -90,6 +91,7 @@ class SubmissionReview
                 'reviewed_at' => now(),
             ]);
             AdminLog::record('submission.reject', $submission, 'জমা বাতিল করা হয়েছে ('.$submission->kindLabel().')', $admin);
+            Notify::submissionDecided($submission->fresh());
         });
     }
 

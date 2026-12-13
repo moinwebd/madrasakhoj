@@ -93,6 +93,7 @@ class CoverRequestController extends Controller
             $madrasah,
             ($isLogo ? 'লোগোর অনুরোধ অনুমোদন: ' : 'কভার ছবির অনুরোধ অনুমোদন: ').($madrasah->name_bn ?? $madrasah->name)
         );
+        \App\Support\Notify::coverRequestDecided($coverRequest->fresh());
 
         return back()->with('success', __('ui.flash.'.($isLogo ? 'logo_request_approved' : 'cover_request_approved')));
     }
@@ -120,6 +121,7 @@ class CoverRequestController extends Controller
             $coverRequest->madrasah,
             ($isLogo ? 'লোগোর অনুরোধ বাতিল: ' : 'কভার ছবির অনুরোধ বাতিল: ').($coverRequest->madrasah->name_bn ?? $coverRequest->madrasah->name)
         );
+        \App\Support\Notify::coverRequestDecided($coverRequest->fresh());
 
         return back()->with('success', __('ui.flash.'.($isLogo ? 'logo_request_rejected' : 'cover_request_rejected')));
     }

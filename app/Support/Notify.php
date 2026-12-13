@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Mail\ChatMessageMail;
+use App\Mail\CoverDecisionMail;
 use App\Mail\JobApplicationMail;
 use App\Mail\JobDecisionMail;
 use App\Mail\JobMail;
@@ -11,7 +12,10 @@ use App\Mail\NoticeDecisionMail;
 use App\Mail\PremiumDecisionMail;
 use App\Mail\PremiumExpiryWarningMail;
 use App\Mail\PremiumRequestMail;
+use App\Mail\SubmissionDecisionMail;
 use App\Mail\UpdateRequestDecisionMail;
+use App\Mail\VerificationDecisionMail;
+use App\Models\CoverRequest;
 use App\Models\Job;
 use App\Models\JobApplication;
 use App\Models\Madrasah;
@@ -462,6 +466,114 @@ class Notify
         if ($reps->isNotEmpty()) {
             Mail::to($reps->pluck('email')->all())->queue(new PremiumExpiryWarningMail($premiumRequest));
         }
+    }
+
+    // --- Submission / claim / verification / cover decisions ---
+
+    /**
+     * A submission (new madrasah, representative registration, or
+     * profile claim) was approved or rejected — the person who
+     * filed it hears the decision by email, and in-app when they
+     * have an account. Recipient: claims go to the claimant
+     * email, account submissions to the account email, guest
+     * /joma submissions to the contact email on the form.
+     */
+    public static function submissionDecided(Submission $submission, ?Madrasah $madrasah = null): void
+    {
+        $approved = $submission->status === 'approved';
+        $kind = $submission->kind === 'claim' ? 'claim' : 'new';
+        $status = $approved ? 'approved' : 'rejected';
+        $name = $madrasah?->displayName()
+            ?? $submission->madrasah?->displayName()
+            ?? $submission->name_bn
+            ?? $submission->name
+            ?? '—';
+
+        $submitter = $submission->submitter;
+        if ($submitter) {
+            $submitter->notify(new MadrasaKhojNotification(
+                'submission.decided',
+                __("notifications.submission_decided.title_{$status}_{$kind}", ['name' => $name]),
+                __("notifications.submission_decided.body_{$status}_{$kind}", [
+                    'name' => $name,
+                    'notes' => $submission->admin_notes
+                        ? ' (' . $submission->admin_notes . ')'
+                        : '',
+                ]),
+                $approved && $madrasah ? route('rep.dashboard') : route('home'),
+                $madrasah?->id,
+            ));
+        }
+
+        $email = $submission->kind === 'claim'
+            ? ($submission->claimant_email ?: $submitter?->email)
+            : ($submitter?->email ?: $submission->email);
+
+        if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Mail::to($email)->queue(new SubmissionDecisionMail($submission, $madrasah));
+        }
+    }
+
+    /** A verification request was approved or rejected — the requesting rep hears it. */
+    public static function verificationRequestDecided(VerificationRequest $verificationRequest): void
+    {
+        $user = $verificationRequest->user;
+        $madrasah = $verificationRequest->madrasah;
+        if (! $user || ! $madrasah) {
+            return;
+        }
+
+        $approved = $verificationRequest->status === 'approved';
+        $name = $madrasah->displayName();
+
+        $user->notify(new MadrasaKhojNotification(
+            'verification.decided',
+            __($approved
+                ? 'notifications.verification_decided.title_approved'
+                : 'notifications.verification_decided.title_rejected', ['name' => $name]),
+            __($approved
+                ? 'notifications.verification_decided.body_approved'
+                : 'notifications.verification_decided.body_rejected', [
+                'name' => $name,
+                'notes' => $verificationRequest->notes
+                    ? ' (' . $verificationRequest->notes . ')'
+                    : '',
+            ]),
+            route('rep.dashboard'),
+            $madrasah->id,
+        ));
+
+        Mail::to($user)->queue(new VerificationDecisionMail($verificationRequest));
+    }
+
+    /** A cover/logo request was approved or rejected — the filing rep hears it. */
+    public static function coverRequestDecided(CoverRequest $coverRequest): void
+    {
+        $user = $coverRequest->user;
+        $madrasah = $coverRequest->madrasah;
+        if (! $user || ! $madrasah) {
+            return;
+        }
+
+        $approved = $coverRequest->status === 'approved';
+        $kind = $coverRequest->kind === 'logo' ? 'logo' : 'cover';
+        $status = $approved ? 'approved' : 'rejected';
+        $name = $madrasah->displayName();
+
+        $user->notify(new MadrasaKhojNotification(
+            'cover.decided',
+            __("notifications.cover_decided.title_{$status}_{$kind}", ['name' => $name]),
+            __("notifications.cover_decided.body_{$status}_{$kind}", [
+                'name' => $name,
+                'notes' => $coverRequest->admin_notes
+                    ? ' (' . $coverRequest->admin_notes . ')'
+                    : '',
+            ]),
+            route('rep.dashboard'),
+            $madrasah->id,
+        ));
+
+        Mail::to($user)->queue(new CoverDecisionMail($coverRequest));
     }
 
     // --- Representative ↔ admin chat (one thread per madrasah) ---
