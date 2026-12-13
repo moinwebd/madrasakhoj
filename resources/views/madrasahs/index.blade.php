@@ -97,8 +97,8 @@
                 data-cascade-url="{{ url('/locations/unions') }}?upazila="
                 data-value-key="slug"
                 data-selected="{{ request('union') }}"
-                aria-label="{{ $selectedUpazila ? __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) : __('ui.fields.union_pick_upazila') }}">
-            <option value="">{{ $selectedUpazila ? __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) : __('ui.fields.union_pick_upazila') }}</option>
+                aria-label="{{ $selectedUpazila ? __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) : __('ui.submit.union_pick_upazila') }}">
+            <option value="">{{ $selectedUpazila ? __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) : __('ui.submit.union_pick_upazila') }}</option>
             @foreach($unions as $union)
                 <option value="{{ $union->slug }}" @selected(request('union') === $union->slug)>{{ $union->displayName() }}</option>
             @endforeach
