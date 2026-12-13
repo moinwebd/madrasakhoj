@@ -65,7 +65,7 @@
         <h2 class="section-title">{{ __('ui.location.unions_in_upazila', ['upazila' => $upazila->displayName()]) }}</h2>
         <div class="mt-3 flex flex-wrap gap-2">
             @foreach($unions as $union)
-                <span class="chip">{{ $union->displayName() }}</span>
+                <a href="{{ route('unions.show', $union->slug) }}" class="chip">{{ $union->madrasahsLabel() }}@if($union->madrasahs_count > 0) ({{ \App\Support\Numbers::format($union->madrasahs_count) }})@endif</a>
             @endforeach
         </div>
     </section>

@@ -131,6 +131,7 @@ return [
         'all_divisions' => 'All divisions',
         'all_districts' => 'All districts',
         'all_upazilas' => 'All upazilas (:district)',
+        'all_unions' => 'All unions (:upazila)',
         'upazila_pick_district' => 'Upazila — pick a district first',
         'all_types' => 'All types',
         'gender_all' => 'Boys / Girls — all',
@@ -236,6 +237,10 @@ return [
         'other_cities' => 'Madrasahs in other cities',
         'back_to_district' => '← Madrasahs in :district District',
         'city_intro' => 'Verified madrasahs in and around :place city — with address, phone, type and admission info.',
+        'empty_union' => 'No madrasahs added in this union yet',
+        'other_unions' => 'Other unions in :upazila Upazila',
+        'back_to_upazila' => '← Madrasahs in :upazila Upazila',
+        'union_intro' => 'Verified madrasahs in :place — with address, phone, type and admission info.',
         'upazila_intro' => 'Verified madrasahs in :place — with address, phone, type and admission info.',
     ],
 

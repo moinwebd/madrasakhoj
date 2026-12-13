@@ -131,6 +131,7 @@ return [
         'all_divisions' => 'সব বিভাগ',
         'all_districts' => 'সব জেলা',
         'all_upazilas' => 'সব উপজেলা (:district)',
+        'all_unions' => 'সব ইউনিয়ন (:upazila)',
         'upazila_pick_district' => 'উপজেলা — আগে জেলা বেছে নিন',
         'all_types' => 'সব ধরন',
         'gender_all' => 'ছেলে / মেয়ে — সব',
@@ -236,6 +237,10 @@ return [
         'other_cities' => 'অন্যান্য শহরের মাদ্রাসা',
         'back_to_district' => '← :district জেলার মাদ্রাসা',
         'city_intro' => ':place শহর ও আশেপাশের এলাকার যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।',
+        'empty_union' => 'এই ইউনিয়নে এখনো কোনো মাদ্রাসা যোগ হয়নি',
+        'other_unions' => ':upazila উপজেলার অন্যান্য ইউনিয়ন',
+        'back_to_upazila' => '← :upazila উপজেলার মাদ্রাসা',
+        'union_intro' => ':place যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।',
         'upazila_intro' => ':place যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।',
     ],
 

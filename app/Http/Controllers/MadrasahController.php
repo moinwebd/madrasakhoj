@@ -6,6 +6,7 @@ use App\Models\City;
 use App\Models\District;
 use App\Models\Division;
 use App\Models\Madrasah;
+use App\Models\Union;
 use App\Models\Upazila;
 use App\Support\BanglishSearch;
 use App\Support\BotCheck;
@@ -86,6 +87,17 @@ class MadrasahController extends Controller
             }
         }
 
+        // Union filter: applied only when it belongs to the selected
+        // upazila (same mismatch-ignoring rule as upazila/district).
+        $selectedUnion = null;
+        if ($request->filled('union')) {
+            $union = Union::where('slug', $request->string('union'))->first();
+            if ($union && ($selectedUpazila === null || $union->upazila_id === $selectedUpazila->id)) {
+                $query->where('union_id', $union->id);
+                $selectedUnion = $union;
+            }
+        }
+
         if ($request->filled('district')) {
             $query->whereHas('district', fn ($d) => $d->where('slug', $request->string('district')));
         }
@@ -147,6 +159,12 @@ class MadrasahController extends Controller
             'districtSlugs' => $districts->pluck('slug', 'id'),
             'selectedDistrict' => $selectedDistrict,
             'selectedUpazila' => $selectedUpazila,
+            'selectedUnion' => $selectedUnion,
+            // Unions of the selected upazila only (4,537 total is too
+            // many to render); empty until an upazila is chosen.
+            'unions' => $selectedUpazila
+                ? $selectedUpazila->unions()->orderBy('name_bn')->get()
+                : collect(),
             'types' => Madrasah::TYPES,
             'genders' => Madrasah::GENDERS,
             'levels' => Madrasah::LEVELS,

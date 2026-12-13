@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\City;
 use App\Models\District;
 use App\Models\Madrasah;
+use App\Models\Union;
 use App\Models\Upazila;
 use Illuminate\Http\Response;
 
@@ -45,6 +46,11 @@ class SitemapController extends Controller
 
         foreach (Upazila::orderBy('slug')->get(['slug']) as $u) {
             $urls[] = ['loc' => $base.'/upazila/'.$u->slug, 'priority' => '0.7', 'changefreq' => 'weekly'];
+        }
+
+        // Union pages only where verified madrasahs exist (no thin pages).
+        foreach (Union::whereHas('madrasahs', fn ($q) => $q->where('verified', true))->orderBy('slug')->get(['slug']) as $u) {
+            $urls[] = ['loc' => $base.'/union/'.$u->slug, 'priority' => '0.6', 'changefreq' => 'weekly'];
         }
 
         foreach (City::orderBy('slug')->get(['slug']) as $c) {

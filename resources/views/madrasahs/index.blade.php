@@ -89,6 +89,14 @@
                 <option value="{{ $upazila->slug }}" data-parent="{{ $districtSlugs[$upazila->district_id] }}" @selected(request('upazila') === $upazila->slug)>{{ $upazila->displayName() }}</option>
             @endforeach
         </select>
+        @if($selectedUpazila && $unions->isNotEmpty())
+        <select id="filter-union" name="union" class="field" aria-label="{{ __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) }}">
+            <option value="">{{ __('ui.listing.all_unions', ['upazila' => $selectedUpazila->displayName()]) }}</option>
+            @foreach($unions as $union)
+                <option value="{{ $union->slug }}" @selected(request('union') === $union->slug)>{{ $union->displayName() }}</option>
+            @endforeach
+        </select>
+        @endif
         <select name="gender" class="field" aria-label="{{ __('ui.listing.gender_all') }}">
             <option value="">{{ __('ui.listing.gender_all') }}</option>
             @foreach($genders as $key => $label)

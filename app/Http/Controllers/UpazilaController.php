@@ -32,9 +32,10 @@ class UpazilaController extends Controller
             ->where('id', '!=', $upazila->id)
             ->orderBy('name_bn')->get();
 
-        // Unions of this upazila (plain list — no dedicated union
-        // page yet; unions are address detail, not browse pages).
-        $unions = $upazila->unions()->orderBy('name_bn')->get();
+        // Unions of this upazila, linked to their union pages.
+        $unions = $upazila->unions()
+            ->withCount(['madrasahs' => fn ($q) => $q->where('verified', true)])
+            ->orderBy('name_bn')->get();
 
         return view('upazilas.show', compact('upazila', 'madrasahs', 'premiumMadrasahs', 'otherUpazilas', 'unions'));
     }

@@ -38,6 +38,7 @@ use App\Http\Controllers\Representative\VerificationRequestController as RepVeri
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\UnionController;
 use App\Http\Controllers\UpazilaController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
@@ -100,6 +101,9 @@ Route::post('/madrasahs/{slug}/pochondo', [FavoriteController::class, 'toggle'])
 
 // Upazila + city pages (SEO): all 503 upazilas, 12 city-corporation cities.
 Route::get('/upazila/{slug}', [UpazilaController::class, 'show'])->name('upazilas.show');
+
+// Union pages (SEO): /union/{upazila-slug}-{union-slug}.
+Route::get('/union/{slug}', [UnionController::class, 'show'])->name('unions.show');
 
 // On-demand cascade endpoints (Union / Village — too many rows to
 // embed in page HTML). Throttled, cached, id/name/slug only.
