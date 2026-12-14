@@ -208,7 +208,7 @@ class DecisionEmailsTest extends TestCase
                 && $mail->submission->status === 'approved';
         });
         $html = (new SubmissionDecisionMail($claim->fresh(), $madrasah))->render();
-        $this->assertStringContainsString(route('rep.register'), $html);
+        $this->assertStringContainsString('/dabi-grohon/', $html);
     }
 
     // --- Verification requests ---

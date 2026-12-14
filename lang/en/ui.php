@@ -377,6 +377,15 @@ return [
     ],
 
     'claim' => [
+        'accept_title' => 'Create representative account — MadrasaKhoj',
+        'accept_heading' => 'Your claim has been approved',
+        'accept_intro' => ':name — set a password to open your representative account for this madrasah. You can manage the profile right away.',
+        'accept_name' => 'Your name',
+        'accept_email' => 'Email',
+        'accept_password' => 'Password (at least 8 characters, letters and numbers)',
+        'accept_password_confirm' => 'Confirm password',
+        'accept_submit' => 'Create account and become representative',
+        'accept_link_label' => 'Account link (copy and send)',
         'title' => 'This Profile Is Mine — :name — MadrasaKhoj',
         'meta' => 'Claim your madrasah\'s profile. The admin will verify and contact you.',
         'heading' => 'This Profile Is Mine',
@@ -562,7 +571,11 @@ return [
 
     'flash' => [
         'submission_received' => 'Thank you! Your submission has been received. The admin will verify and publish it.',
-        'claim_received' => 'Your claim has been submitted. The admin will verify and contact you. Next, register to open a representative account.',
+        'claim_already_claimed' => 'This profile already has a representative — new claims are not accepted.',
+        'claim_duplicate' => 'A claim for this madrasah already exists — the same person cannot claim again.',
+        'claim_linked' => 'Congratulations! You are now the approved representative of this madrasah.',
+        'claim_deleted' => 'Claim deleted.',
+        'claim_received' => 'Your claim has been submitted. The admin will verify and let you know — if approved, an account link will be emailed to you.',
         'review_received' => 'Your review has been submitted. It will appear on the profile after verification.',
         'job_applied' => 'Your application has been submitted. The madrasah authorities will contact you if needed.',
         'favorite_added' => 'Added to favorites.',
@@ -575,7 +588,7 @@ return [
         'duplicate_blocked' => 'Possible duplicates found — not approved: :names. See the duplicates page.',
         'submission_approved_new' => 'Approved — the madrasah has been created, but is not verified yet. Verify it separately.',
         'claim_approved' => 'Claim approved — the claimant has been linked as a representative of the madrasah. No changes were made to the profile.',
-        'claim_approved_no_account' => 'Claim approved. The claimant has no account — ask them to register, then link them as a representative. No changes were made to the profile.',
+        'claim_approved_no_account' => 'Claim approved. An account link has been emailed to the claimant (if there is no email, copy the link from the claims list and send it).',
         'submission_rejected' => 'The submission has been rejected.',
         'submission_deleted' => 'The rejected submission has been deleted.',
         'madrasah_verified' => 'The madrasah has been verified and is now published.',

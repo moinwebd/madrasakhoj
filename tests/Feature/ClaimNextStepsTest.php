@@ -73,7 +73,7 @@ class ClaimNextStepsTest extends TestCase
             // The exact flash string contains the registration next step.
             ->assertSessionHas('success', __('ui.flash.claim_received'));
 
-        $this->assertStringContainsString('নিবন্ধন', __('ui.flash.claim_received'), 'Flash must point to registration as the next step');
+        $this->assertStringContainsString('লিংক', __('ui.flash.claim_received'), 'Flash must mention the account link sent on approval');
 
         $claim = Submission::where('kind', 'claim')->firstOrFail();
         $this->assertSame('pending', $claim->status);

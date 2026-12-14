@@ -76,7 +76,15 @@
                                     </form>
                                 </span>
                             @else
-                                <span class="text-sm text-stone-600">—</span>
+                                <span class="flex flex-wrap items-center gap-2">
+                                    @if($s->claimAcceptUrl())
+                                        <input type="text" readonly value="{{ $s->claimAcceptUrl() }}" class="field w-56 text-xs" onclick="this.select()" aria-label="{{ __('ui.claim.accept_link_label') }}">
+                                    @endif
+                                    <form action="{{ route('admin.madrasahs.claims.destroy', $s) }}" method="POST" class="inline" onsubmit="return confirm('{{ __('ui.flash.claim_deleted') }}?')">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn-danger btn-sm">{{ __('ui.common.delete') }}</button>
+                                    </form>
+                                </span>
                             @endif
                         </td>
                     </tr>

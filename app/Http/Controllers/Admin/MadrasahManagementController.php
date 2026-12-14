@@ -158,6 +158,14 @@ class MadrasahManagementController extends Controller
         ]);
     }
 
+    /** Delete a decided claim (pending claims must be decided first). */
+    public function destroyClaim(Submission $submission)
+    {
+        abort_unless($submission->kind === 'claim' && $submission->status !== 'pending', 403);
+        $submission->delete();
+        return back()->with('success', __('ui.flash.claim_deleted'));
+    }
+
     /** Reported Information — public wrong-info reports + rep correction requests. */
     public function reports(Request $request)
     {

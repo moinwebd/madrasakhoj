@@ -58,7 +58,7 @@ class SubmissionDecisionMail extends Mailable implements ShouldQueue
         $needsRegistration = $approved && $claim && ! $this->submission->user_id;
 
         $url = match (true) {
-            $needsRegistration => route('rep.register'),
+            $needsRegistration => $this->submission->claimAcceptUrl() ?? route('rep.register'),
             $approved && $this->submission->user_id && $this->madrasah => route('rep.dashboard'),
             $approved && $this->madrasah?->verified => route('madrasahs.show', $this->madrasah->slug),
             default => route('home'),

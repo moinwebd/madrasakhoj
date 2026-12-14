@@ -145,6 +145,9 @@ Route::post('/nibondhon', [\App\Http\Controllers\RepRegistrationController::clas
 Route::get('/madrasahs/{slug}/dabi', [ClaimController::class, 'create'])->name('claims.create');
 Route::post('/madrasahs/{slug}/dabi', [ClaimController::class, 'store'])
     ->middleware('throttle:10,1')->name('claims.store');
+Route::get('/dabi-grohon/{submission}', [ClaimController::class, 'accept'])->name('claims.accept');
+Route::post('/dabi-grohon/{submission}', [ClaimController::class, 'acceptStore'])
+    ->middleware('throttle:10,1')->name('claims.accept.store');
 
 // Reviews — public form, saves as pending (admin approves in the admin panel).
 Route::post('/madrasahs/{slug}/review', [ReviewController::class, 'store'])
@@ -309,6 +312,7 @@ Route::middleware(['admin'])->prefix('/'.config('admin.path', 'admin'))->group(f
     Route::get('/madrasahs/approved', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'approved'])->name('admin.madrasahs.approved');
     Route::get('/madrasahs/rejected', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'rejected'])->name('admin.madrasahs.rejected');
     Route::get('/madrasahs/claims', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'claims'])->name('admin.madrasahs.claims');
+    Route::delete('/madrasahs/claims/{submission}', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'destroyClaim'])->name('admin.madrasahs.claims.destroy');
     Route::get('/madrasahs/reports', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'reports'])->name('admin.madrasahs.reports');
     Route::post('/reports/{report}/resolve', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'resolveReport'])->name('admin.reports.resolve');
     Route::post('/reports/{report}/reject', [\App\Http\Controllers\Admin\MadrasahManagementController::class, 'rejectReport'])->name('admin.reports.reject');

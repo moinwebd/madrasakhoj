@@ -83,4 +83,13 @@ class Submission extends Model
     {
         return __('ui.status.'.$this->status);
     }
+
+    /** Signed 30-day link for an approved guest claim. */
+    public function claimAcceptUrl(): ?string
+    {
+        if ($this->kind !== 'claim' || $this->status !== 'approved' || $this->user_id) {
+            return null;
+        }
+        return \Illuminate\Support\Facades\URL::temporarySignedRoute('claims.accept', now()->addDays(30), ['submission' => $this->id]);
+    }
 }
