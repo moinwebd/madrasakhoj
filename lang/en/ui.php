@@ -38,7 +38,7 @@ return [
         'contact' => 'Contact',
         'quick' => 'At a glance',
         'coverage' => '64 districts · 503 upazilas · 12 cities',
-        'started' => 'Started with 20 madrasahs',
+        'started' => ':count verified madrasahs',
     ],
 
     'common' => [

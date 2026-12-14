@@ -90,10 +90,11 @@ class FooterTest extends TestCase
 
         // At a glance: real coverage from the About page.
         $this->assertStringContainsString('৬৪ জেলা · ৫০৩ উপজেলা · ১২ শহর', $footer);
-        $this->assertStringContainsString('২০টি মাদ্রাসা দিয়ে যাত্রা শুরু', $footer);
+        $this->assertStringContainsString('টি যাচাই করা মাদ্রাসা', $footer);
 
-        // No social account is invented — the site has none.
-        foreach (['facebook.com', 'twitter.com', 'instagram.com', 'youtube.com', 'linkedin.com'] as $domain) {
+        // Only the real Facebook page is listed; no other socials.
+        $this->assertStringContainsString('facebook.com/madrasakhoj.bd', $footer);
+        foreach (['twitter.com', 'instagram.com', 'youtube.com', 'linkedin.com'] as $domain) {
             $this->assertStringNotContainsString($domain, $footer);
         }
     }

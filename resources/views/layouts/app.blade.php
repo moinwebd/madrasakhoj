@@ -229,7 +229,8 @@
             <div class="lg:col-span-2">
                 <p class="text-xs font-bold tracking-[0.14em] text-emerald-700 uppercase">{{ __('ui.footer.quick') }}</p>
                 <p class="mt-4 text-base leading-relaxed font-semibold text-stone-600">{{ __('ui.footer.coverage') }}</p>
-                <p class="mt-2 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.started') }}</p>
+                <p class="mt-2"><a href="https://www.facebook.com/madrasakhoj.bd" target="_blank" rel="noopener" class="footer-link inline-flex items-center gap-1.5 font-semibold">Facebook</a></p>
+                <p class="mt-2 text-sm leading-relaxed text-stone-500">{{ __('ui.footer.started', ['count' => \App\Support\Numbers::format(cache()->remember('footer_madrasah_count', 3600, fn () => \App\Models\Madrasah::where('verified', true)->count()))]) }}</p>
             </div>
         </div>
         <div class="border-t border-line">
