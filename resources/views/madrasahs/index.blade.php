@@ -103,6 +103,12 @@
                 <option value="{{ $union->slug }}" @selected(request('union') === $union->slug)>{{ $union->displayName() }}</option>
             @endforeach
         </select>
+        <select name="board" class="field" aria-label="{{ __('ui.listing.all_boards') }}">
+            <option value="">{{ __('ui.listing.all_boards') }}</option>
+            @foreach($boards as $board)
+                <option value="{{ $board }}" @selected(request('board') === $board)>{{ $board }}</option>
+            @endforeach
+        </select>
         <select name="gender" class="field" aria-label="{{ __('ui.listing.gender_all') }}">
             <option value="">{{ __('ui.listing.gender_all') }}</option>
             @foreach($genders as $key => $label)

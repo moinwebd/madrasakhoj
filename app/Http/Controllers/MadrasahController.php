@@ -112,6 +112,13 @@ class MadrasahController extends Controller
         if ($request->filled('level') && in_array((string) $request->string('level'), array_keys(Madrasah::LEVELS), true)) {
             $query->where('level', $request->string('level'));
         }
+        // Board filter: exact board name, only if it exists among
+        // verified madrasahs (unknown values are ignored).
+        $boards = cache()->remember('madrasah_boards', 3600, fn () => Madrasah::where('verified', true)
+            ->whereNotNull('board')->distinct()->orderBy('board')->pluck('board')->all());
+        if ($request->filled('board') && in_array((string) $request->string('board'), $boards, true)) {
+            $query->where('board', (string) $request->string('board'));
+        }
         if ($request->boolean('residential')) {
             $query->where('residential', true);
         }
@@ -166,6 +173,7 @@ class MadrasahController extends Controller
                 ? $selectedUpazila->unions()->orderBy('name_bn')->get()
                 : collect(),
             'types' => Madrasah::TYPES,
+            'boards' => $boards,
             'genders' => Madrasah::GENDERS,
             'levels' => Madrasah::LEVELS,
             'favoriteIds' => Favorites::ids($request),

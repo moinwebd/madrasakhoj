@@ -68,6 +68,8 @@
         // Unread notification count, computed once per page and reused
         // by both the desktop bell and the mobile menu below.
         $unreadCount = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
+        $navBoards = cache()->remember('madrasah_boards', 3600, fn () => \App\Models\Madrasah::where('verified', true)
+            ->whereNotNull('board')->distinct()->orderBy('board')->pluck('board')->all());
     @endphp
     <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -84,6 +86,16 @@
                 @foreach($navLinks as $link)
                     <a href="{{ route($link['route']) }}" @class(['nav-link', 'nav-link-active' => $link['active']]) @if($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
                 @endforeach
+                @if($navBoards)
+                    <details class="group relative">
+                        <summary class="nav-link cursor-pointer list-none">{{ __('ui.nav.boards') }} ▾</summary>
+                        <div class="absolute left-0 z-50 mt-1 w-72 rounded-xl border border-line bg-white p-2 shadow-lg">
+                            @foreach($navBoards as $board)
+                                <a href="{{ route('madrasahs.index', ['board' => $board]) }}" class="block rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-emerald-50">{{ $board }}</a>
+                            @endforeach
+                        </div>
+                    </details>
+                @endif
             </nav>
 
             <div class="hidden items-center gap-2 lg:flex">
@@ -132,6 +144,16 @@
                 @foreach($navLinks as $link)
                     <a href="{{ route($link['route']) }}" @class(['nav-link', 'nav-link-active' => $link['active']]) @if($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a>
                 @endforeach
+                @if($navBoards)
+                    <details>
+                        <summary class="nav-link cursor-pointer list-none">{{ __('ui.nav.boards') }} ▾</summary>
+                        <div class="ml-3 flex flex-col gap-1">
+                            @foreach($navBoards as $board)
+                                <a href="{{ route('madrasahs.index', ['board' => $board]) }}" class="nav-link">{{ $board }}</a>
+                            @endforeach
+                        </div>
+                    </details>
+                @endif
                 <div class="mt-3 flex flex-col gap-1 border-t border-line pt-3">
                 @auth
                     <a href="{{ route('notifications.index') }}" class="nav-link flex items-center justify-between @if(request()->routeIs('notifications.*')) nav-link-active @endif">
