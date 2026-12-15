@@ -22,7 +22,7 @@ class Submission extends Model
         'kind', 'status', 'user_id',
         'name', 'name_bn', 'type', 'district_id', 'upazila_id', 'union_id', 'village_id',
         'address', 'phone', 'email', 'website', 'founded_year',
-        'level', 'gender', 'residential', 'muhtamim', 'description',
+        'level', 'gender', 'residential', 'muhtamim', 'description', 'board',
         'madrasah_id', 'claimant_name', 'claimant_phone', 'claimant_email',
         'relation', 'message',
         'admin_notes', 'reviewed_by', 'reviewed_at',

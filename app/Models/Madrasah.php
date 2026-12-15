@@ -40,6 +40,25 @@ class Madrasah extends Model
         'dawra' => 'দাওরা (স্নাতকোত্তর সমমান)',
     ];
 
+    /**
+     * Boards a submitter can pick on /joma and /nibondhon. The stored
+     * value is the Bengali board name itself, matching the values the
+     * board-list imports already wrote, so the board menu/filter and
+     * these submissions share one vocabulary. 'অন্যান্য' is stored as-is;
+     * admin can correct it in the edit form.
+     */
+    public const BOARDS = [
+        'বাংলাদেশ মাদ্রাসা শিক্ষা বোর্ড',
+        'বেফাকুল মাদারিসিল আরাবিয়া বাংলাদেশ',
+        'আযাদ দ্বীনি এদারায়ে তালীম বাংলাদেশ',
+        'গওহরডাঙ্গা বোর্ড',
+        'আঞ্জুমানে ইত্তেহাদুল মাদারিস বাংলাদেশ',
+        'তানযীমুল মাদারিসিদ দ্বীনিয়া বাংলাদেশ',
+        'জাতীয় দ্বীনি মাদরাসা শিক্ষা বোর্ড বাংলাদেশ',
+        'কওমী মাদরাসা বোর্ড হবিগঞ্জ',
+        'অন্যান্য',
+    ];
+
     protected $fillable = [
         'name', 'name_bn', 'slug', 'type', 'gender', 'level',
         'residential', 'admission_open', 'address',

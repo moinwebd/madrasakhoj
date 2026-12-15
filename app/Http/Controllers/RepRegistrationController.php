@@ -34,6 +34,7 @@ class RepRegistrationController extends Controller
             'types' => Madrasah::TYPES,
             'genders' => Madrasah::GENDERS,
             'levels' => Madrasah::LEVELS,
+            'boards' => Madrasah::BOARDS,
             'districts' => District::orderBy('name_bn')->get(),
             'upazilas' => Upazila::with('district')->orderBy('name_bn')->get(),
         ]);
@@ -63,6 +64,7 @@ class RepRegistrationController extends Controller
             'gender' => ['nullable', 'in:' . implode(',', array_keys(Madrasah::GENDERS))],
             'muhtamim' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'board' => ['nullable', Rule::in(Madrasah::BOARDS)],
         ]);
 
         // Account + submission are one unit: if the submission
@@ -102,6 +104,7 @@ class RepRegistrationController extends Controller
                 'gender' => $validated['gender'] ?? null,
                 'muhtamim' => $validated['muhtamim'] ?? null,
                 'description' => $validated['description'] ?? null,
+                'board' => $validated['board'] ?? null,
                 'residential' => $request->boolean('residential'),
             ]);
 

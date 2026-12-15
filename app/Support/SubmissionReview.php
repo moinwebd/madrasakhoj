@@ -130,6 +130,7 @@ class SubmissionReview
             'founded_year' => $submission->founded_year,
             'muhtamim' => $submission->muhtamim,
             'description' => $submission->description,
+            'board' => $submission->board,
             'verified' => false,
             'source' => 'user-submission',
             'data_notes' => 'জমা থেকে তৈরি — যাচাই বাকি।',

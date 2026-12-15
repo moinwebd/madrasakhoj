@@ -25,6 +25,7 @@ class SubmissionController extends Controller
             'types' => Madrasah::TYPES,
             'genders' => Madrasah::GENDERS,
             'levels' => Madrasah::LEVELS,
+            'boards' => Madrasah::BOARDS,
             'districts' => District::orderBy('name_bn')->get(),
             'upazilas' => Upazila::with('district')->orderBy('name_bn')->get(),
         ]);
@@ -55,6 +56,7 @@ class SubmissionController extends Controller
             'gender' => ['nullable', 'in:' . implode(',', array_keys(Madrasah::GENDERS))],
             'muhtamim' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'board' => ['nullable', Rule::in(Madrasah::BOARDS)],
         ]);
 
         $submission = Submission::create(array_merge($validated, [

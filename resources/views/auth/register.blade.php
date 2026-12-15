@@ -161,6 +161,15 @@
             </div>
         </div>
         <div>
+            <label for="board" class="field-label">{{ __('ui.fields.board') }}</label>
+            <select id="board" name="board" class="field">
+                <option value="">{{ __('ui.common.choose') }}</option>
+                @foreach($boards as $board)
+                    <option value="{{ $board }}" @selected(old('board') === $board)>{{ $board }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
             <label for="muhtamim" class="field-label">{{ __('ui.submit.muhtamim') }}</label>
             <input id="muhtamim" type="text" name="muhtamim" value="{{ old('muhtamim') }}" maxlength="255" class="field">
         </div>
