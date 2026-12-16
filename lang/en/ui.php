@@ -252,6 +252,12 @@ return [
         'board_empty' => 'No madrasahs from this board have been added yet',
         'other_boards' => 'Madrasahs of other boards',
         'upazila_intro' => 'Verified madrasahs in :place — with address, phone, type and admission info.',
+        'district_stats' => 'MadrasaKhoj lists :total verified madrasahs in :district district',
+        'district_stats_girls' => ':count of them are girls\' madrasahs',
+        'district_stats_admission' => ':count currently report admission open',
+        'district_by_type' => 'By type',
+        'district_by_board' => 'By board',
+        'district_mohila_link' => 'Girls\' madrasahs in :district district',
     ],
 
 

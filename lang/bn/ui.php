@@ -252,6 +252,12 @@ return [
         'board_empty' => 'এই বোর্ডের মাদ্রাসা এখনো যোগ হয়নি',
         'other_boards' => 'অন্যান্য বোর্ডের মাদ্রাসা',
         'upazila_intro' => ':place যাচাই করা মাদ্রাসার তালিকা — ঠিকানা, ফোন, ধরন ও ভর্তির তথ্যসহ।',
+        'district_stats' => ':district জেলায় মাদ্রাসাখোঁজে যাচাই করা মাদ্রাসা আছে :totalটি',
+        'district_stats_girls' => 'এর মধ্যে মহিলা (ছাত্রী) মাদ্রাসা :countটি',
+        'district_stats_admission' => ':countটিতে এখন ভর্তি চলছে বলে জানানো হয়েছে',
+        'district_by_type' => 'ধরন অনুযায়ী',
+        'district_by_board' => 'বোর্ড অনুযায়ী',
+        'district_mohila_link' => ':district জেলার মহিলা মাদ্রাসা',
     ],
 
 

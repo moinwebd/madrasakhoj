@@ -248,6 +248,23 @@ class MadrasahController extends Controller
             ->withCount(['madrasahs' => fn ($q) => $q->where('verified', true)])
             ->orderBy('name_bn')->get();
 
-        return view('districts.show', compact('district', 'madrasahs', 'premiumMadrasahs', 'nearbyDistricts', 'upazilas'));
+        // Real numbers for the intro (SEO + trust): verified total for
+        // the district including premium slots, girls' count, open
+        // admissions, and breakdowns by type and board. Nothing here
+        // is estimated — every figure is a live count.
+        $base = Madrasah::where('verified', true)->where('district_id', $district->id);
+        $stats = [
+            'total' => (clone $base)->count(),
+            'girls' => (clone $base)->where('gender', 'girls')->count(),
+            'admission_open' => (clone $base)->where('admission_open', true)->count(),
+            'by_type' => (clone $base)->whereNotNull('type')
+                ->selectRaw('type, COUNT(*) as total')->groupBy('type')
+                ->orderByDesc('total')->pluck('total', 'type'),
+            'by_board' => (clone $base)->whereNotNull('board')
+                ->selectRaw('board, COUNT(*) as total')->groupBy('board')
+                ->orderByDesc('total')->pluck('total', 'board'),
+        ];
+
+        return view('districts.show', compact('district', 'madrasahs', 'premiumMadrasahs', 'nearbyDistricts', 'upazilas', 'stats'));
     }
 }
