@@ -14,9 +14,9 @@ class MohilaController extends Controller
             ->where('verified', true)->where('gender', 'girls')
             ->orderBy('name_bn')->paginate(12);
 
-        $districts = District::withCount(['madrasahs' => fn ($q) => $q->where('verified', true)->where('gender', 'girls')])
-            ->having('madrasahs_count', '>', 0)
-            ->orderByDesc('madrasahs_count')->get();
+        $districts = District::whereHas('madrasahs', fn ($q) => $q->where('verified', true)->where('gender', 'girls'))
+            ->withCount(['madrasahs' => fn ($q) => $q->where('verified', true)->where('gender', 'girls')])
+            ->get()->sortByDesc('madrasahs_count')->values();
 
         return view('mohila.index', compact('madrasahs', 'districts'));
     }
@@ -31,10 +31,10 @@ class MohilaController extends Controller
             ->where('district_id', $district->id)
             ->orderBy('name_bn')->paginate(12);
 
-        $otherDistricts = District::withCount(['madrasahs' => fn ($q) => $q->where('verified', true)->where('gender', 'girls')])
-            ->having('madrasahs_count', '>', 0)
+        $otherDistricts = District::whereHas('madrasahs', fn ($q) => $q->where('verified', true)->where('gender', 'girls'))
+            ->withCount(['madrasahs' => fn ($q) => $q->where('verified', true)->where('gender', 'girls')])
             ->where('id', '!=', $district->id)
-            ->orderByDesc('madrasahs_count')->limit(20)->get();
+            ->get()->sortByDesc('madrasahs_count')->take(20)->values();
 
         return view('mohila.district', compact('district', 'madrasahs', 'otherDistricts'));
     }
