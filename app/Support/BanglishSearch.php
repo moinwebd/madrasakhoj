@@ -326,6 +326,17 @@ class BanglishSearch
                     ->orWhere('madrasahs.address', 'like', "%{$variant}%");
             }
             $w->orWhere('madrasahs.name_bn', 'like', "%{$token}%");
+            // EIIN / elhaqi number search (reps look up their own
+            // madrasah by number; Bengali digits accepted too).
+            $digits = strtr($token, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9']);
+            if (ctype_digit($digits)) {
+                $w->orWhere('madrasahs.eiin', $digits)
+                    ->orWhere('madrasahs.elhaqi_number', $digits);
+            }
+            // Befaq markaz code (e.g. M000001) lives in data_notes.
+            if (preg_match('/^[mfMF]\d{6}$/', $token)) {
+                $w->orWhere('madrasahs.data_notes', 'like', '%'.strtoupper($token).'%');
+            }
             $w->orWhereHas('district', fn ($d) => self::placeNameWhere($d, $variants, $token));
             $w->orWhereHas('division', fn ($d) => self::placeNameWhere($d, $variants, $token));
             $w->orWhereHas('upazila', fn ($d) => self::placeNameWhere($d, $variants, $token));
