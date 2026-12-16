@@ -62,7 +62,6 @@
             ['route' => 'favorites.index', 'label' => __('ui.nav.favorites'), 'active' => request()->routeIs('favorites.index')],
             ['route' => 'jobs.index', 'label' => __('ui.nav.jobs'), 'active' => request()->routeIs('jobs.index', 'jobs.show')],
             ['route' => 'notices.index', 'label' => __('ui.nav.notices'), 'active' => request()->routeIs('notices.index')],
-            ['route' => 'mohila.index', 'label' => __('ui.nav.mohila_madrasa'), 'active' => request()->routeIs('mohila.*')],
             ['route' => 'blog.index', 'label' => __('ui.nav.blog'), 'active' => request()->routeIs('blog.*')],
             ['route' => 'submissions.create', 'label' => __('ui.nav.submit_madrasah'), 'active' => request()->routeIs('submissions.create', 'submissions.store')],
         ];
