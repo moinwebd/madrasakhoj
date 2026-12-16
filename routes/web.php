@@ -111,6 +111,7 @@ Route::get('/locations/unions', [LocationController::class, 'unions'])
     ->middleware('throttle:60,1')->name('locations.unions');
 Route::get('/locations/villages', [LocationController::class, 'villages'])
     ->middleware('throttle:60,1')->name('locations.villages');
+Route::get('/board/{slug}', [\App\Http\Controllers\BoardController::class, 'show'])->name('boards.show');
 Route::get('/shohor/{slug}', [CityController::class, 'show'])->name('cities.show');
 
 // Sitemap for Google Search Console.

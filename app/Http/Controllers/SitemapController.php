@@ -57,6 +57,12 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $base.'/shohor/'.$c->slug, 'priority' => '0.8', 'changefreq' => 'weekly'];
         }
 
+        foreach (Madrasah::BOARD_SLUGS as $slug => $board) {
+            if (Madrasah::where('verified', true)->where('board', $board)->exists()) {
+                $urls[] = ['loc' => $base.'/board/'.$slug, 'priority' => '0.8', 'changefreq' => 'weekly'];
+            }
+        }
+
         $urls[] = ['loc' => $base.'/blog', 'priority' => '0.7', 'changefreq' => 'weekly'];
         foreach (\App\Models\BlogPost::published()->orderBy('slug')->get(['slug', 'updated_at']) as $post) {
             $urls[] = [

@@ -244,6 +244,9 @@ return [
         'other_unions' => 'Other unions in :upazila Upazila',
         'back_to_upazila' => '← Madrasahs in :upazila Upazila',
         'union_intro' => 'Verified madrasahs in :place — with address, phone, type and admission info.',
+        'board_intro' => 'Verified madrasahs under :board — with district, upazila, phone and type.',
+        'board_empty' => 'No madrasahs from this board have been added yet',
+        'other_boards' => 'Madrasahs of other boards',
         'upazila_intro' => 'Verified madrasahs in :place — with address, phone, type and admission info.',
     ],
 

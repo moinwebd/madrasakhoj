@@ -91,7 +91,7 @@
                         <summary class="nav-link cursor-pointer list-none">{{ __('ui.nav.boards') }} ▾</summary>
                         <div class="absolute left-0 z-50 mt-1 w-72 rounded-xl border border-line bg-white p-2 shadow-lg">
                             @foreach($navBoards as $board)
-                                <a href="{{ route('madrasahs.index', ['board' => $board]) }}" class="block rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-emerald-50">{{ $board }}</a>
+                                <a href="{{ \App\Models\Madrasah::boardSlug($board) ? route('boards.show', \App\Models\Madrasah::boardSlug($board)) : route('madrasahs.index', ['board' => $board]) }}" class="block rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-emerald-50">{{ $board }}</a>
                             @endforeach
                         </div>
                     </details>
@@ -149,7 +149,7 @@
                         <summary class="nav-link cursor-pointer list-none">{{ __('ui.nav.boards') }} ▾</summary>
                         <div class="ml-3 flex flex-col gap-1">
                             @foreach($navBoards as $board)
-                                <a href="{{ route('madrasahs.index', ['board' => $board]) }}" class="nav-link">{{ $board }}</a>
+                                <a href="{{ \App\Models\Madrasah::boardSlug($board) ? route('boards.show', \App\Models\Madrasah::boardSlug($board)) : route('madrasahs.index', ['board' => $board]) }}" class="nav-link">{{ $board }}</a>
                             @endforeach
                         </div>
                     </details>

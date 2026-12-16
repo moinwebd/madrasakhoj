@@ -59,6 +59,28 @@ class Madrasah extends Model
         'অন্যান্য',
     ];
 
+    /**
+     * Public board landing pages (/board/{slug}) — slug => board name.
+     * Only real boards; 'অন্যান্য' has no page.
+     */
+    public const BOARD_SLUGS = [
+        'alia' => 'বাংলাদেশ মাদ্রাসা শিক্ষা বোর্ড',
+        'befaq' => 'বেফাকুল মাদারিসিল আরাবিয়া বাংলাদেশ',
+        'azad-deeni' => 'আযাদ দ্বীনি এদারায়ে তালীম বাংলাদেশ',
+        'gawhardanga' => 'গওহরডাঙ্গা বোর্ড',
+        'ittehad' => 'আঞ্জুমানে ইত্তেহাদুল মাদারিস বাংলাদেশ',
+        'tanzim' => 'তানযীমুল মাদারিসিদ দ্বীনিয়া বাংলাদেশ',
+        'jatiya-deeni' => 'জাতীয় দ্বীনি মাদরাসা শিক্ষা বোর্ড বাংলাদেশ',
+        'habiganj' => 'কওমী মাদরাসা বোর্ড হবিগঞ্জ',
+    ];
+
+    public static function boardSlug(?string $board): ?string
+    {
+        $slug = array_search($board, self::BOARD_SLUGS, true);
+
+        return $slug === false ? null : $slug;
+    }
+
     protected $fillable = [
         'name', 'name_bn', 'slug', 'type', 'gender', 'level',
         'residential', 'admission_open', 'address',
