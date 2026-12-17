@@ -216,7 +216,6 @@
                         <li><a href="{{ route('jobs.index') }}" class="footer-link">{{ __('ui.nav.jobs') }}</a></li>
                         <li><a href="{{ route('notices.index') }}" class="footer-link">{{ __('ui.nav.notices') }}</a></li>
                         <li><a href="{{ route('mohila.index') }}" class="footer-link">{{ __('ui.nav.mohila_madrasa') }}</a></li>
-                        <li><a href="{{ route('ebtedayee.index') }}" class="footer-link">{{ __('ui.types.ebtedayee') }} {{ __('ui.site_name') === 'MadrasaKhoj' ? 'madrasahs' : 'মাদ্রাসা' }}</a></li>
                         <li><a href="{{ route('blog.index') }}" class="footer-link">{{ __('ui.nav.blog') }}</a></li>
                         <li><a href="{{ route('favorites.index') }}" class="footer-link">{{ __('ui.nav.favorites') }}</a></li>
                     </ul>
