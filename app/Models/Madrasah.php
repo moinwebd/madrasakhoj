@@ -16,6 +16,7 @@ class Madrasah extends Model
     public const TYPES = [
         'alia' => 'আলিয়া',
         'qawmi' => 'কওমি',
+        'salafi' => 'সালাফী',
         'nurani' => 'নূরানী',
         'hifz' => 'হিফজ',
         'kindergarten' => 'কিন্ডারগার্টেন',

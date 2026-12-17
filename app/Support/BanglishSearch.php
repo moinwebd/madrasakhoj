@@ -65,6 +65,7 @@ class BanglishSearch
     /** Word => madrasah type key (uses Madrasah::TYPES keys). */
     public const TYPE_WORDS = [
         'qawmi' => 'qawmi', 'kawmi' => 'qawmi', 'কওমি' => 'qawmi',
+        'salafi' => 'salafi', 'সালাফী' => 'salafi', 'আহলেহাদীছ' => 'salafi',
         'alia' => 'alia', 'আলিয়া' => 'alia',
         'nurani' => 'nurani', 'নূরানী' => 'nurani',
         'kindergarten' => 'kindergarten', 'কিন্ডারগার্টেন' => 'kindergarten',

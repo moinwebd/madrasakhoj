@@ -541,6 +541,7 @@ return [
     'types' => [
         'alia' => 'Alia',
         'qawmi' => 'Qawmi',
+        'salafi' => 'Salafi',
         'nurani' => 'Nurani',
         'hifz' => 'Hifz',
         'kindergarten' => 'Kindergarten',
