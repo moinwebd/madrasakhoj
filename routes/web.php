@@ -123,6 +123,7 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy.show');
 Route::get('/about', [PageController::class, 'about'])->name('about.show');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact.show');
+Route::post('/contact', [PageController::class, 'contactStore'])->middleware('throttle:5,10')->name('contact.store');
 
 // Jobs (চাকরি) — admin-approved vacancies only.
 Route::get('/chakri', [JobController::class, 'index'])->name('jobs.index');

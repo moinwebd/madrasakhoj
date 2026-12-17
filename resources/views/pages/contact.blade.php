@@ -31,4 +31,33 @@
         <li>{{ __('pages.contact.claim_text') }}</li>
     </ul>
 </section>
+
+<section class="card mt-6 p-6">
+    <h2 class="section-title">{{ __('pages.contact.form_heading') }}</h2>
+    @if(session('status'))
+        <p class="mt-3 rounded bg-emerald-50 p-3 text-emerald-900">{{ session('status') }}</p>
+    @endif
+    <form method="POST" action="{{ route('contact.store') }}" class="mt-4 space-y-4">
+        @csrf
+        <div>
+            <label for="contact-name" class="field-label">{{ __('pages.contact.form_name') }} *</label>
+            <input id="contact-name" name="name" value="{{ old('name') }}" required maxlength="100" class="field">
+            @error('name')<p class="field-hint text-red-700">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="contact-contact" class="field-label">{{ __('pages.contact.form_contact') }} *</label>
+            <input id="contact-contact" name="contact" value="{{ old('contact') }}" required maxlength="100" class="field">
+            @error('contact')<p class="field-hint text-red-700">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="contact-message" class="field-label">{{ __('pages.contact.form_message') }} *</label>
+            <textarea id="contact-message" name="message" required maxlength="3000" rows="5" class="field">{{ old('message') }}</textarea>
+            @error('message')<p class="field-hint text-red-700">{{ $message }}</p>@enderror
+        </div>
+        <div class="hidden" aria-hidden="true">
+            <label>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button type="submit" class="btn-primary">{{ __('pages.contact.form_send') }}</button>
+    </form>
+</section>
 @endsection

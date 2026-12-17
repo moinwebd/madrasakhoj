@@ -19,6 +19,21 @@ class PageController extends Controller
         return view('pages.contact');
     }
 
+    public function contactStore(\Illuminate\Http\Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'contact' => ['required', 'string', 'max:100'],
+            'message' => ['required', 'string', 'max:3000'],
+            'website' => ['nullable', 'string', 'max:0'], // honeypot
+        ]);
+
+        \Illuminate\Support\Facades\Mail::to('support@madrasakhoj.com')
+            ->queue(new \App\Mail\ContactMessageMail($data['name'], $data['contact'], $data['message']));
+
+        return back()->with('status', __('pages.contact.sent'));
+    }
+
     public function about()
     {
         return view('pages.about', [

@@ -17,6 +17,12 @@ return [
         'facebook_text' => 'You can message our Facebook page:',
         'quick_heading' => 'Quick links',
         'submit_text' => 'Submit your madrasah if it is not listed yet',
+        'form_heading' => 'Send a message',
+        'form_name' => 'Your name',
+        'form_contact' => 'Phone or email',
+        'form_message' => 'Message',
+        'form_send' => 'Send',
+        'sent' => 'Thank you! Your message has been sent.',
         'claim_text' => 'If you represent a listed madrasah, claim its profile from the claim button on the profile page',
     ],
     'privacy' => [
