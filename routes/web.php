@@ -112,6 +112,8 @@ Route::get('/locations/unions', [LocationController::class, 'unions'])
 Route::get('/locations/villages', [LocationController::class, 'villages'])
     ->middleware('throttle:60,1')->name('locations.villages');
 Route::get('/mohila-madrasa', [\App\Http\Controllers\MohilaController::class, 'index'])->name('mohila.index');
+Route::get('/ebtedayee', [\App\Http\Controllers\EbtedayeeController::class, 'index'])->name('ebtedayee.index');
+Route::get('/ebtedayee/{slug}', [\App\Http\Controllers\EbtedayeeController::class, 'district'])->name('ebtedayee.district');
 Route::get('/mohila-madrasa/{slug}', [\App\Http\Controllers\MohilaController::class, 'district'])->name('mohila.district');
 Route::get('/board/{slug}', [\App\Http\Controllers\BoardController::class, 'show'])->name('boards.show');
 Route::get('/shohor/{slug}', [CityController::class, 'show'])->name('cities.show');

@@ -69,6 +69,11 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $base.'/mohila-madrasa/'.$d->slug, 'priority' => '0.7', 'changefreq' => 'weekly'];
         }
 
+        $urls[] = ['loc' => $base.'/ebtedayee', 'priority' => '0.8', 'changefreq' => 'weekly'];
+        foreach (District::whereHas('madrasahs', fn ($q) => $q->where('verified', true)->where('type', 'ebtedayee'))->orderBy('slug')->get(['slug']) as $d) {
+            $urls[] = ['loc' => $base.'/ebtedayee/'.$d->slug, 'priority' => '0.7', 'changefreq' => 'weekly'];
+        }
+
         $urls[] = ['loc' => $base.'/blog', 'priority' => '0.7', 'changefreq' => 'weekly'];
         foreach (\App\Models\BlogPost::published()->orderBy('slug')->get(['slug', 'updated_at']) as $post) {
             $urls[] = [
