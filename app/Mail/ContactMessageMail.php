@@ -15,13 +15,14 @@ class ContactMessageMail extends Mailable implements ShouldQueue
 
     public function __construct(
         public string $senderName,
-        public string $senderContact,
+        public string $senderEmail,
+        public string $subjectText,
         public string $messageText,
     ) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'MadrasaKhoj contact form: '.$this->senderName);
+        return new Envelope(subject: 'MadrasaKhoj contact: '.$this->subjectText);
     }
 
     public function content(): Content
