@@ -20,6 +20,7 @@ return [
         'blog' => 'Blog',
         'submit_madrasah' => 'Submit a Madrasah',
         'about' => 'About Us',
+        'contact' => 'Contact',
         'privacy_policy' => 'Privacy Policy',
         'admin' => 'Admin',
         'rep_dashboard' => 'Representative Dashboard',

@@ -222,6 +222,7 @@
                     <ul class="space-y-2 text-base leading-relaxed">
                         <li><a href="{{ route('submissions.create') }}" class="footer-link">{{ __('ui.nav.submit_madrasah') }}</a></li>
                         <li><a href="{{ route('about.show') }}" class="footer-link">{{ __('ui.nav.about') }}</a></li>
+                        <li><a href="{{ route('contact.show') }}" class="footer-link">{{ __('ui.nav.contact') }}</a></li>
                         <li><a href="{{ route('privacy.show') }}" class="footer-link">{{ __('ui.nav.privacy_policy') }}</a></li>
                         @guest
                             <li><a href="{{ route('rep.register') }}" class="footer-link">{{ __('ui.nav.register') }}</a></li>

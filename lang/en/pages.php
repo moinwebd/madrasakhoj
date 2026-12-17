@@ -6,6 +6,19 @@
  */
 
 return [
+    'contact' => [
+        'title' => 'Contact',
+        'meta_description' => 'Contact MadrasaKhoj — email, Facebook page, and links to submit or claim a madrasah profile.',
+        'intro' => 'Contact us with questions, corrections or suggestions. We usually reply within 1-2 working days.',
+        'email_heading' => 'Email',
+        'support_label' => 'General support',
+        'admin_label' => 'Administrative matters',
+        'facebook_heading' => 'Facebook',
+        'facebook_text' => 'You can message our Facebook page:',
+        'quick_heading' => 'Quick links',
+        'submit_text' => 'Submit your madrasah if it is not listed yet',
+        'claim_text' => 'If you represent a listed madrasah, claim its profile from the claim button on the profile page',
+    ],
     'privacy' => [
         'title' => 'Privacy Policy',
         'meta_description' => 'What data MadrasaKhoj collects, how it uses cookies, and how to ask for your information to be corrected or deleted.',

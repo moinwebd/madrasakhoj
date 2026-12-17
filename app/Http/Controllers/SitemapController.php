@@ -29,6 +29,7 @@ class SitemapController extends Controller
                 'lastmod' => \App\Models\Notice::published()->latest('updated_at')->first(['updated_at'])?->updated_at?->toDateString()],
             ['loc' => $base.'/privacy-policy', 'priority' => '0.5', 'changefreq' => 'monthly', 'lastmod' => '2026-12-11'],
             ['loc' => $base.'/about', 'priority' => '0.5', 'changefreq' => 'monthly', 'lastmod' => '2026-12-11'],
+            ['loc' => $base.'/contact', 'priority' => '0.5', 'changefreq' => 'monthly', 'lastmod' => '2026-12-17'],
         ];
 
         foreach (Madrasah::where('verified', true)->orderBy('slug')->get(['slug', 'updated_at']) as $m) {

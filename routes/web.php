@@ -122,6 +122,7 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 // Static pages (Privacy Policy + About) — public, indexable.
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy.show');
 Route::get('/about', [PageController::class, 'about'])->name('about.show');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact.show');
 
 // Jobs (চাকরি) — admin-approved vacancies only.
 Route::get('/chakri', [JobController::class, 'index'])->name('jobs.index');
