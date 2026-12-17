@@ -200,7 +200,18 @@ class MadrasahController extends Controller
         $reviewsCount = $madrasah->approvedReviews->count();
         $isFavorite = Favorites::has(request(), $madrasah->id);
 
-        return view('madrasahs.show', compact('madrasah', 'averageRating', 'reviewsCount', 'isFavorite'));
+        // Related madrasahs: same upazila when known, otherwise same
+        // district — verified only, never the profile itself. Gives
+        // visitors a next step and links profiles to each other.
+        $relatedMadrasahs = Madrasah::with(['district', 'upazila'])
+            ->where('verified', true)
+            ->where('id', '!=', $madrasah->id)
+            ->when($madrasah->upazila_id,
+                fn ($q) => $q->where('upazila_id', $madrasah->upazila_id),
+                fn ($q) => $q->where('district_id', $madrasah->district_id))
+            ->orderBy('name_bn')->limit(6)->get();
+
+        return view('madrasahs.show', compact('madrasah', 'averageRating', 'reviewsCount', 'isFavorite', 'relatedMadrasahs'));
     }
 
     /**

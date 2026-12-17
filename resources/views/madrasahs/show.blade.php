@@ -402,4 +402,15 @@
         </section>
     </aside>
 </div>
+
+@if($relatedMadrasahs->isNotEmpty())
+    <section class="mt-10">
+        <h2 class="section-title">{{ __('ui.profile.related_heading') }}</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($relatedMadrasahs as $related)
+                @include('partials.madrasah-card', ['madrasah' => $related, 'variant' => 'link'])
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection

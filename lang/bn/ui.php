@@ -182,6 +182,7 @@ return [
         'admission_heading' => 'ভর্তির তথ্য',
         'admission_ongoing' => 'ভর্তি চলছে',
         'view_on_map' => 'ম্যাপে দেখুন',
+        'related_heading' => 'একই এলাকার আরো মাদ্রাসা',
         'jobs_at' => 'এই মাদ্রাসার চাকরির বিজ্ঞপ্তি',
         'reviews_heading' => 'রিভিউ',
         'no_reviews' => 'এখনো কোনো রিভিউ নেই — প্রথম রিভিউটি আপনিই লিখুন।',

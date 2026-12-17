@@ -182,6 +182,7 @@ return [
         'admission_heading' => 'Admission information',
         'admission_ongoing' => 'Admission open',
         'view_on_map' => 'View on map',
+        'related_heading' => 'More madrasahs in this area',
         'jobs_at' => 'Job posts at this madrasah',
         'reviews_heading' => 'Reviews',
         'no_reviews' => 'No reviews yet — be the first to write one.',
