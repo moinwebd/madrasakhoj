@@ -9,7 +9,7 @@
 {{-- JobPosting JSON-LD: only fields that actually exist are emitted. --}}
 @php
     $jobSchema = array_filter([
-        '@context' => 'https://schema.org',
+        '@'.'context' => 'https://schema.org',
         '@type' => 'JobPosting',
         'title' => $job->title,
         'description' => \App\Support\HtmlSanitizer::plainText($job->description),

@@ -10,7 +10,7 @@
 @push('head')
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@'.'context' => 'https://schema.org',
     '@type' => 'CollectionPage',
     'name' => $upazila->seoTitle(),
     'description' => $upazila->seoDescription($madrasahs->total()),

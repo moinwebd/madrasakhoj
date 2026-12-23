@@ -13,7 +13,7 @@
 <meta property="article:modified_time" content="{{ $post->updated_at->toIso8601String() }}">
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@'.'context' => 'https://schema.org',
     '@type' => 'BlogPosting',
     'headline' => $post->title,
     'description' => $post->excerpt,

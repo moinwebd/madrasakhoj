@@ -8,7 +8,7 @@
 @push('head')
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@'.'context' => 'https://schema.org',
     '@type' => 'WebSite',
     'name' => 'মাদ্রাসাখোঁজ',
     'alternateName' => 'MadrasaKhoj',

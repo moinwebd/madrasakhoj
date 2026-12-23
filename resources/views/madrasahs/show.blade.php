@@ -22,7 +22,7 @@
      Missing fields are left out entirely — never invented. --}}
 @php
     $schema = array_filter([
-        '@context' => 'https://schema.org',
+        '@'.'context' => 'https://schema.org',
         '@type' => 'EducationalOrganization',
         'name' => $madrasah->name,
         'alternateName' => $madrasah->name_bn,
